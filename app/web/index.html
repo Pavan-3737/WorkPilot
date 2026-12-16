@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WorkPilot Repair Proposal</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #17202a; }
+    label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+    input, select, textarea, button { box-sizing: border-box; width: 100%; padding: .65rem; font: inherit; }
+    button { margin-top: 1rem; cursor: pointer; }
+    .notice { padding: .75rem; background: #fff4d6; border-left: 4px solid #d99a00; }
+    pre { padding: 1rem; background: #f3f5f7; overflow: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Repair request</h1>
+  <p class="notice"><strong>Demo:</strong> service prices and appointment slots are simulated. Submitting creates a proposal only; it does not book an appointment.</p>
+  <form id="request-form">
+    <label for="service">Service</label>
+    <select id="service" name="service">
+      <option value="">Choose a service</option>
+      <option value="washing_machine">Washing machine repair</option>
+      <option value="air_conditioner">Air conditioner repair</option>
+      <option value="plumbing">Plumbing repair</option>
+    </select>
+    <label for="issue">Issue</label>
+    <textarea id="issue" name="issue" required placeholder="What needs repair?"></textarea>
+    <label for="location">Service location</label>
+    <input id="location" name="location" required placeholder="Address or area">
+    <label for="preferred_time">Preferred time (use a listed demo slot, e.g. 2026-12-15T10:00)</label>
+    <input id="preferred_time" name="preferred_time" placeholder="YYYY-MM-DDTHH:MM">
+    <button type="submit">Prepare proposal</button>
+  </form>
+  <h2>Proposal</h2>
+  <pre id="result">Fill in the request to see a proposal.</pre>
+  <script>
+    const form = document.querySelector('#request-form');
+    const result = document.querySelector('#result');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(form).entries());
+      try {
+        const response = await fetch('/api/repair-requests', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = `Could not prepare proposal: ${error}`;
+      }
+    });
+  </script>
+</body>
+</html>

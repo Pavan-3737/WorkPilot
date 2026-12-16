@@ -1,0 +1,23 @@
+{
+  "label": "SIMULATED SERVICE CATALOGUE — demo prices only",
+  "services": {
+    "washing_machine": {
+      "display_name": "Washing machine repair",
+      "currency": "INR",
+      "minimum": 600,
+      "maximum": 1800
+    },
+    "air_conditioner": {
+      "display_name": "Air conditioner repair",
+      "currency": "INR",
+      "minimum": 900,
+      "maximum": 2800
+    },
+    "plumbing": {
+      "display_name": "Plumbing repair",
+      "currency": "INR",
+      "minimum": 500,
+      "maximum": 2000
+    }
+  }
+}

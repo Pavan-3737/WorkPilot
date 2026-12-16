@@ -1,0 +1,9 @@
+{
+  "label": "SIMULATED AVAILABILITY — demo slots only",
+  "slots": [
+    {"starts_at": "2026-12-14T10:00", "services": ["washing_machine", "plumbing"]},
+    {"starts_at": "2026-12-14T14:00", "services": ["air_conditioner", "plumbing"]},
+    {"starts_at": "2026-12-15T10:00", "services": ["washing_machine", "air_conditioner"]},
+    {"starts_at": "2026-12-15T15:00", "services": ["plumbing", "air_conditioner"]}
+  ]
+}

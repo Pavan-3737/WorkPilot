@@ -1,0 +1,1 @@
+"""WorkPilot local demo application."""
