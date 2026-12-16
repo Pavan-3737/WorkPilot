@@ -1,6 +1,8 @@
-"""Standard-library local web server for the offline WorkPilot demo."""
+
+"""Standard-library web server for the WorkPilot demo."""
 
 import json
+import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -21,34 +23,46 @@ class WorkPilotHandler(BaseHTTPRequestHandler):
         if self.path not in ("/", "/index.html"):
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
-        self._send(200, WEB_PAGE.read_bytes(), "text/html; charset=utf-8")
+
+        self._send(
+            200,
+            WEB_PAGE.read_bytes(),
+            "text/html; charset=utf-8",
+        )
 
     def do_POST(self) -> None:
         if self.path != "/api/repair-requests":
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
+
         try:
             length = int(self.headers.get("Content-Length", "0"))
             payload = json.loads(self.rfile.read(length))
             proposal = prepare_repair_proposal(payload)
             body = json.dumps(proposal).encode("utf-8")
             self._send(200, body, "application/json; charset=utf-8")
+
         except (json.JSONDecodeError, ValueError) as exc:
             body = json.dumps({"error": str(exc)}).encode("utf-8")
             self._send(400, body, "application/json; charset=utf-8")
 
     def log_message(self, format: str, *args) -> None:
-        print("[local] " + format % args)
+        print("[workpilot] " + format % args)
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), WorkPilotHandler)
-    print("WorkPilot local demo: http://127.0.0.1:8000")
+    host = "0.0.0.0"
+    port = int(os.environ.get("PORT", "8000"))
+
+    server = ThreadingHTTPServer((host, port), WorkPilotHandler)
+
+    print(f"WorkPilot demo running on {host}:{port}")
     print("Simulated catalogue and availability only; no bookings are made.")
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("Stopping local server.")
+        print("Stopping WorkPilot server.")
     finally:
         server.server_close()
 
