@@ -286,6 +286,7 @@ def _resolve_alternative_selection(
     if not alternatives:
         return None
 
+    text = re.sub(r"^\s*@\w+\s*", "", text or "")
     normalized = normalize_intent_text(text)
     selection = normalized
     for prefix in (
@@ -481,13 +482,29 @@ def _handle_confirmation_reply_locked(text: str, session_id: str | None) -> dict
     if state and state.get("status") == "awaiting_time_selection" and action is None:
         alternatives = state.get("alternatives", [])
         selected = _resolve_alternative_selection(action_text, alternatives)
+        LOGGER.info(
+            "event=alternative_selection_outer selected=%r alternatives=%r action_text=%r",
+            selected,
+            alternatives,
+            action_text,
+        )
         if selected:
             schedule_snapshot = _active_schedule_snapshot(store)
             def choose_time(current: dict[str, Any]) -> TransitionDecision:
+                LOGGER.info(
+                    "event=alternative_selection_debug status=%s alternatives=%r",
+                    current.get("status"),
+                    current.get("alternatives", []),
+                )
                 if current.get("status") != "awaiting_time_selection":
+                    LOGGER.warning("event=alternative_selection_rejected reason=wrong_status")
                     return TransitionDecision(None)
                 current_alternatives = current.get("alternatives", [])
                 chosen = _resolve_alternative_selection(action_text, current_alternatives)
+                LOGGER.info("event=alternative_selection_debug chosen=%r", chosen)
+                if chosen is None:
+                    LOGGER.warning("event=alternative_selection_rejected reason=no_match")
+                    return TransitionDecision(None)
                 if chosen is None:
                     return TransitionDecision(None)
                 if schedule_snapshot is None:
