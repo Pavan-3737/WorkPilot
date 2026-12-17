@@ -5,6 +5,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.api.requests import prepare_repair_proposal
 
@@ -20,7 +21,8 @@ class WorkPilotHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if self.path not in ("/", "/index.html"):
+        path = urlsplit(self.path).path
+        if path not in ("/", "/index.html"):
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
 
@@ -31,7 +33,7 @@ class WorkPilotHandler(BaseHTTPRequestHandler):
         )
 
     def do_POST(self) -> None:
-        if self.path != "/api/repair-requests":
+        if urlsplit(self.path).path != "/api/repair-requests":
             self._send(404, b"Not found", "text/plain; charset=utf-8")
             return
 
