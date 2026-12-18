@@ -1,0 +1,54 @@
+﻿from fastapi import FastAPI, HTTPException
+from sqlalchemy import text
+
+from backend.app.core.config import get_settings
+from backend.app.db.session import engine
+from backend.app.api.auth import router as auth_router
+from backend.app.api.businesses import router as businesses_router
+from backend.app.api.team import router as team_router
+from backend.app.api.services import router as services_router
+
+
+settings = get_settings()
+
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    description="WorkPilot business operating platform API",
+)
+
+app.include_router(auth_router)
+app.include_router(businesses_router)
+app.include_router(team_router)
+app.include_router(services_router)
+
+
+@app.get("/")
+def root():
+    return {
+        "message": "Welcome to WorkPilot V3",
+        "status": "running",
+        "version": settings.app_version,
+    }
+
+
+@app.get("/health")
+def health():
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "healthy",
+            "application": settings.app_name,
+            "database": "connected",
+        }
+
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "unhealthy",
+                "database": "disconnected",
+            },
+        )
