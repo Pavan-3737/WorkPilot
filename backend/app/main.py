@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
 from backend.app.core.config import get_settings
@@ -8,6 +8,7 @@ from backend.app.api.businesses import router as businesses_router
 from backend.app.api.team import router as team_router
 from backend.app.api.services import router as services_router
 from backend.app.api.customers import router as customers_router
+from backend.app.api.service_requests import router as service_requests_router
 
 
 settings = get_settings()
@@ -23,6 +24,7 @@ app.include_router(businesses_router)
 app.include_router(team_router)
 app.include_router(services_router)
 app.include_router(customers_router)
+app.include_router(service_requests_router)
 
 
 @app.get("/")

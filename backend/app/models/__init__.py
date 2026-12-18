@@ -3,6 +3,7 @@ from backend.app.models.business import Business
 from backend.app.models.business_member import BusinessMember
 from backend.app.models.service import Service
 from backend.app.models.customer import Customer
+from backend.app.models.service_request import ServiceRequest
 
 __all__ = [
     "User",
@@ -10,4 +11,5 @@ __all__ = [
     "BusinessMember",
     "Service",
     "Customer",
+    "ServiceRequest",
 ]

@@ -12,6 +12,7 @@ ROLE_PERMISSIONS = {
         "view_business",
         "manage_services",
         "manage_customers",
+        "manage_requests",
         "manage_team",
         "manage_business_settings",
     },
@@ -19,6 +20,7 @@ ROLE_PERMISSIONS = {
         "view_business",
         "manage_services",
         "manage_customers",
+        "manage_requests",
     },
     BusinessRole.STAFF: {
         "view_business",
