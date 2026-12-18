@@ -11,12 +11,14 @@ ROLE_PERMISSIONS = {
     BusinessRole.OWNER: {
         "view_business",
         "manage_services",
+        "manage_customers",
         "manage_team",
         "manage_business_settings",
     },
     BusinessRole.MANAGER: {
         "view_business",
         "manage_services",
+        "manage_customers",
     },
     BusinessRole.STAFF: {
         "view_business",
