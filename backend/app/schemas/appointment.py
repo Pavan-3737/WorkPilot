@@ -37,3 +37,7 @@ class AppointmentResponse(BaseModel):
     customer_responded_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+
+class AppointmentReschedule(AppointmentCreate):
+    pass

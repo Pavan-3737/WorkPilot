@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 
 import pytest
 from fastapi import FastAPI
@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 
 from backend.app.api.appointments import (
     business_router as business_appointments_router,
+    request_appointment_router,
     customer_router as customer_appointments_router,
 )
 from backend.app.models.appointment import Appointment
@@ -132,6 +133,7 @@ def setup():
     test_app.include_router(service_requests_router)
     test_app.include_router(customer_service_requests_router)
     test_app.include_router(business_appointments_router)
+    test_app.include_router(request_appointment_router)
     test_app.include_router(customer_appointments_router)
 
     current_user = {"user": owner}
@@ -579,3 +581,205 @@ def test_customer_can_decline_appointment(setup):
 
     assert response.status_code == 200
     assert response.json()["status"] == "declined"
+
+
+def test_business_can_list_its_appointments(setup):
+    request = create_accepted_request(setup)
+
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+
+    response = setup["client"].get(
+        f"/api/v1/businesses/{setup['business'].id}/appointments"
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["id"] == created.json()["id"]
+
+
+def test_staff_cannot_manage_business_appointments(setup):
+    setup["current_user"]["user"] = setup["staff"]
+
+    response = setup["client"].get(
+        f"/api/v1/businesses/{setup['business'].id}/appointments"
+    )
+
+    assert response.status_code == 403
+
+
+def test_business_can_cancel_proposed_appointment(setup):
+    request = create_accepted_request(setup)
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/appointments/"
+        f"{created.json()['id']}/cancel"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancelled"
+
+
+def test_business_reschedule_requires_customer_reconfirmation(setup):
+    request = create_accepted_request(setup)
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+    appointment_id = created.json()["id"]
+
+    confirmed = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "confirmed"},
+    )
+    assert confirmed.status_code == 200
+
+    response = setup["client"].patch(
+        f"/api/v1/businesses/{setup['business'].id}/appointments/"
+        f"{appointment_id}",
+        json={
+            "proposed_start_at": "2030-06-16T11:00:00+05:30",
+            "duration_minutes": 90,
+            "business_notes": "Updated appointment time.",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "proposed"
+    assert response.json()["duration_minutes"] == 90
+    assert response.json()["customer_responded_at"] is None
+
+    reconfirmed = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "confirmed"},
+    )
+
+    assert reconfirmed.status_code == 200
+    assert reconfirmed.json()["status"] == "confirmed"
+
+
+def test_staff_cannot_cancel_or_reschedule_appointment(setup):
+    request = create_accepted_request(setup)
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+    appointment_id = created.json()["id"]
+
+    setup["current_user"]["user"] = setup["staff"]
+
+    cancelled = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/appointments/"
+        f"{appointment_id}/cancel"
+    )
+    assert cancelled.status_code == 403
+
+    rescheduled = setup["client"].patch(
+        f"/api/v1/businesses/{setup['business'].id}/appointments/"
+        f"{appointment_id}",
+        json={"proposed_start_at": "2030-06-16T11:00:00+05:30"},
+    )
+    assert rescheduled.status_code == 403
+
+
+def test_declined_appointment_cannot_be_rescheduled(setup):
+    request = create_accepted_request(setup)
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+    appointment_id = created.json()["id"]
+
+    declined = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "declined"},
+    )
+    assert declined.status_code == 200
+
+    response = setup["client"].patch(
+        f"/api/v1/businesses/{setup['business'].id}/appointments/"
+        f"{appointment_id}",
+        json={"proposed_start_at": "2030-06-16T11:00:00+05:30"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_customer_cannot_confirm_overlapping_appointment(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    first_request = create_accepted_request(setup)
+    second_response = create_test_request(client, business_id)
+    assert second_response.status_code == 201
+
+    second_request = setup["db"].get(
+        ServiceRequest,
+        uuid.UUID(second_response.json()["id"]),
+    )
+    second_request.customer_id = first_request.customer_id
+    second_request.status = "accepted"
+    setup["db"].commit()
+
+    first = client.post(
+        f"/api/v1/businesses/{business_id}/requests/"
+        f"{first_request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    second = client.post(
+        f"/api/v1/businesses/{business_id}/requests/"
+        f"{second_request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:30:00+05:30"},
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    first_confirmation = client.post(
+        f"/api/v1/customer/appointments/{first.json()['id']}/decision",
+        json={"status": "confirmed"},
+    )
+    assert first_confirmation.status_code == 200
+
+    second_confirmation = client.post(
+        f"/api/v1/customer/appointments/{second.json()['id']}/decision",
+        json={"status": "confirmed"},
+    )
+    assert second_confirmation.status_code == 409
+
+
+def test_customer_cannot_decide_appointment_after_request_cancelled(setup):
+    request = create_accepted_request(setup)
+
+    created = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert created.status_code == 201
+
+    request.status = "cancelled"
+    setup["db"].commit()
+
+    response = setup["client"].post(
+        f"/api/v1/customer/appointments/{created.json()['id']}/decision",
+        json={"status": "confirmed"},
+    )
+
+    assert response.status_code == 409
