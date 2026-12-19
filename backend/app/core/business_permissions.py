@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.dependencies import get_current_user
 from backend.app.db.session import get_db
+from backend.app.models.business import Business
 from backend.app.models.business_member import BusinessMember
 from backend.app.models.user import User
 from backend.app.services.business_service import get_business_membership
@@ -27,6 +28,14 @@ def require_business_permission(permission: str):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You do not belong to this business.",
+            )
+
+        business = db.get(Business, business_id)
+
+        if business is None or not business.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This business is inactive or unavailable.",
             )
 
         if not has_permission(membership.role, permission):

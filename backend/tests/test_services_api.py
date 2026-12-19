@@ -286,3 +286,16 @@ def test_deactivated_service_is_hidden_from_active_list(setup):
 
     assert list_response.status_code == 200
     assert list_response.json() == []
+
+def test_inactive_business_cannot_access_services(setup):
+    client = setup["client"]
+    business = setup["business"]
+
+    business.is_active = False
+    setup["db"].commit()
+
+    response = client.get(
+        f"/api/v1/businesses/{business.id}/services/"
+    )
+
+    assert response.status_code == 403
