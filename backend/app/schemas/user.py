@@ -58,3 +58,10 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int
+
+class EmailVerificationRequest(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+class EmailVerificationResendRequest(BaseModel):
+    email: EmailStr

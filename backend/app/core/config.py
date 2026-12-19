@@ -1,4 +1,4 @@
-﻿
+
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     db_password: SecretStr
 
     jwt_secret_key: SecretStr
+    resend_api_key: SecretStr | None = None
+    email_from: str | None = None
+    app_base_url: str = "http://localhost:8000"
+    email_verification_expire_minutes: int = Field(default=30, ge=5, le=1440)
     access_token_expire_minutes: int = Field(
         default=30,
         ge=5,
@@ -47,4 +51,3 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
