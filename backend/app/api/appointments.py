@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -271,10 +271,29 @@ def customer_decide_appointment(
         )
 
     if decision.status == "confirmed":
-        request = db.get(ServiceRequest, appointment.service_request_id)
+        if db.get_bind().dialect.name == "postgresql":
+            db.execute(
+                text(
+                    "SELECT pg_advisory_xact_lock("
+                    "hashtextextended(:business_id, 0))"
+                ),
+                {"business_id": str(request.business_id)},
+            )
 
-        if request is None:
-            raise HTTPException(status_code=404, detail="Service request not found.")
+        db.refresh(appointment)
+        db.refresh(request)
+
+        if request.status != "accepted":
+            raise HTTPException(
+                status_code=409,
+                detail="The service request must remain accepted to decide the appointment.",
+            )
+
+        if appointment.status != "proposed":
+            raise HTTPException(
+                status_code=409,
+                detail="Only a proposed appointment can be confirmed or declined.",
+            )
 
         other_appointments = db.scalars(
             select(Appointment)
