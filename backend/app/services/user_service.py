@@ -62,3 +62,4 @@ def authenticate_user(
 
     if not user.is_verified:
         return None
+    return user

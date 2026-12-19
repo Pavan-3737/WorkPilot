@@ -184,3 +184,4 @@ def resend_verification(
 
     return {
         "message": "If the account exists and needs verification, a verification email will be sent."
+    }
