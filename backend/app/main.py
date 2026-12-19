@@ -57,3 +57,11 @@ def health():
                 "database": "disconnected",
             },
         )
+
+from backend.app.api.appointments import (
+    business_router as business_appointments_router,
+    customer_router as customer_appointments_router,
+)
+
+app.include_router(business_appointments_router)
+app.include_router(customer_appointments_router)

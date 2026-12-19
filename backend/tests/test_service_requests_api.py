@@ -7,6 +7,12 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from backend.app.api.appointments import (
+    business_router as business_appointments_router,
+    customer_router as customer_appointments_router,
+)
+from backend.app.models.appointment import Appointment
+from backend.app.models.service_request import ServiceRequest
 from backend.app.api.service_requests import (
     customer_router as customer_service_requests_router,
     router as service_requests_router,
@@ -125,6 +131,8 @@ def setup():
     test_app = FastAPI()
     test_app.include_router(service_requests_router)
     test_app.include_router(customer_service_requests_router)
+    test_app.include_router(business_appointments_router)
+    test_app.include_router(customer_appointments_router)
 
     current_user = {"user": owner}
 
@@ -456,3 +464,118 @@ def test_customer_cannot_decide_request_before_quotation(setup):
     )
 
     assert response.status_code == 409
+
+
+def create_accepted_request(setup):
+    customer = create_linked_customer(setup)
+    response = create_test_request(
+        setup["client"],
+        setup["business"].id,
+    )
+    assert response.status_code == 201
+
+    request = setup["db"].get(
+        ServiceRequest,
+        uuid.UUID(response.json()["id"]),
+    )
+    request.customer_id = customer.id
+    request.status = "accepted"
+    setup["db"].commit()
+    return request
+
+
+def test_business_can_propose_appointment_for_accepted_request(setup):
+    request = create_accepted_request(setup)
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={
+            "proposed_start_at": "2030-06-15T10:00:00+05:30",
+            "duration_minutes": 60,
+            "business_notes": "Please arrive on time.",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "proposed"
+    assert response.json()["service_request_id"] == str(request.id)
+
+
+def test_business_cannot_propose_appointment_before_request_acceptance(setup):
+    response = create_test_request(
+        setup["client"],
+        setup["business"].id,
+    )
+    assert response.status_code == 201
+
+    request_id = response.json()["id"]
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request_id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_linked_customer_can_confirm_appointment(setup):
+    request = create_accepted_request(setup)
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert response.status_code == 201
+    appointment_id = response.json()["id"]
+
+    response = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "confirmed"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "confirmed"
+    assert response.json()["customer_responded_at"] is not None
+
+
+def test_unlinked_user_cannot_access_customer_appointment(setup):
+    request = create_accepted_request(setup)
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert response.status_code == 201
+    appointment_id = response.json()["id"]
+
+    setup["current_user"]["user"] = setup["outsider"]
+
+    response = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "confirmed"},
+    )
+
+    assert response.status_code == 404
+
+
+def test_customer_can_decline_appointment(setup):
+    request = create_accepted_request(setup)
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{setup['business'].id}/requests/"
+        f"{request.id}/appointment",
+        json={"proposed_start_at": "2030-06-15T10:00:00+05:30"},
+    )
+    assert response.status_code == 201
+    appointment_id = response.json()["id"]
+
+    response = setup["client"].post(
+        f"/api/v1/customer/appointments/{appointment_id}/decision",
+        json={"status": "declined"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "declined"
