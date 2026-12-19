@@ -1,10 +1,15 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.app.core.business_permissions import require_business_permission
+from backend.app.core.dependencies import get_current_user
 from backend.app.db.session import get_db
+from backend.app.models.business import Business
+from backend.app.models.customer import Customer
 from backend.app.schemas.customer import (
     CustomerCreate,
     CustomerResponse,
@@ -46,6 +51,85 @@ def add_customer(
     membership=Depends(require_business_permission("manage_customers")),
 ):
     return create_customer(db, business_id, customer_data)
+
+
+@router.post(
+    "/link-my-account",
+    response_model=CustomerResponse,
+)
+def link_my_customer_account(
+    business_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    business = db.get(Business, business_id)
+    if business is None or not business.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found or unavailable.",
+        )
+
+    if not current_user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Verify your account email before linking.",
+        )
+
+    matches = list(db.scalars(
+        select(Customer).where(
+            Customer.business_id == business_id,
+            Customer.is_active.is_(True),
+            func.lower(Customer.email) == current_user.email.lower(),
+        )
+    ).all())
+
+    if not matches:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No active customer record matches your account email.",
+        )
+
+    if len(matches) != 1:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Multiple customer records match this email. Contact the business.",
+        )
+
+    customer = matches[0]
+
+    if customer.user_id is not None and customer.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This customer record is already linked to another account.",
+        )
+
+    existing_link = db.scalar(
+        select(Customer).where(
+            Customer.business_id == business_id,
+            Customer.user_id == current_user.id,
+            Customer.id != customer.id,
+        )
+    )
+
+    if existing_link is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Your account is already linked to another customer record.",
+        )
+
+    customer.user_id = current_user.id
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This customer account could not be linked because of a conflict.",
+        )
+
+    db.refresh(customer)
+    return customer
 
 
 @router.patch("/{customer_id}", response_model=CustomerResponse)

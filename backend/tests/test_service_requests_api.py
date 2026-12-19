@@ -7,11 +7,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from backend.app.api.service_requests import router as service_requests_router
+from backend.app.api.service_requests import (
+    customer_router as customer_service_requests_router,
+    router as service_requests_router,
+)
 from backend.app.core.dependencies import get_current_user
 from backend.app.db.session import Base, get_db
 from backend.app.models.business import Business
 from backend.app.models.business_member import BusinessMember
+from backend.app.models.customer import Customer
 from backend.app.models.user import User
 
 
@@ -120,6 +124,7 @@ def setup():
 
     test_app = FastAPI()
     test_app.include_router(service_requests_router)
+    test_app.include_router(customer_service_requests_router)
 
     current_user = {"user": owner}
 
@@ -316,3 +321,138 @@ def test_request_update_cannot_be_empty(setup):
     )
 
     assert response.status_code == 422
+
+
+
+def create_linked_customer(setup):
+    customer = Customer(
+        id=uuid.uuid4(),
+        business_id=setup["business"].id,
+        user_id=setup["owner"].id,
+        full_name=setup["owner"].full_name,
+        email=setup["owner"].email,
+        is_active=True,
+    )
+    setup["db"].add(customer)
+    setup["db"].commit()
+    return customer
+
+
+def test_business_can_issue_quotation_with_amount(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    created = create_test_request(client, business_id)
+    assert created.status_code == 201
+    request_id = created.json()["id"]
+
+    reviewed = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "in_review"},
+    )
+    assert reviewed.status_code == 200
+
+    quoted = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={
+            "status": "quoted",
+            "quoted_amount": "1250.00",
+            "quote_currency": "INR",
+            "quote_notes": "Includes inspection and labour.",
+        },
+    )
+
+    assert quoted.status_code == 200
+    assert quoted.json()["status"] == "quoted"
+    assert quoted.json()["quoted_amount"] == "1250.00"
+    assert quoted.json()["quote_currency"] == "INR"
+    assert quoted.json()["quote_notes"] == "Includes inspection and labour."
+
+
+def test_business_cannot_quote_without_amount(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    created = create_test_request(client, business_id)
+    assert created.status_code == 201
+    request_id = created.json()["id"]
+
+    reviewed = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "in_review"},
+    )
+    assert reviewed.status_code == 200
+
+    response = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "quoted"},
+    )
+
+    assert response.status_code == 409
+
+
+def test_linked_customer_can_accept_business_quotation(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+    create_linked_customer(setup)
+
+    created = client.post(
+        f"/api/v1/customer/businesses/{business_id}/requests",
+        json={
+            "title": "Repair washing machine",
+            "description": "Machine is not draining water.",
+        },
+    )
+    assert created.status_code == 201
+    request_id = created.json()["id"]
+    assert created.json()["customer_id"] is not None
+
+    reviewed = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "in_review"},
+    )
+    assert reviewed.status_code == 200
+
+    quoted = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={
+            "status": "quoted",
+            "quoted_amount": "950.00",
+            "quote_currency": "INR",
+        },
+    )
+    assert quoted.status_code == 200
+
+    customer_list = client.get("/api/v1/customer/requests")
+    assert customer_list.status_code == 200
+    assert len(customer_list.json()) == 1
+
+    decision = client.post(
+        f"/api/v1/customer/requests/{request_id}/decision",
+        json={"status": "accepted"},
+    )
+
+    assert decision.status_code == 200
+    assert decision.json()["status"] == "accepted"
+
+
+def test_customer_cannot_decide_request_before_quotation(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+    create_linked_customer(setup)
+
+    created = client.post(
+        f"/api/v1/customer/businesses/{business_id}/requests",
+        json={
+            "title": "Repair washing machine",
+            "description": "Machine is not draining water.",
+        },
+    )
+    assert created.status_code == 201
+
+    response = client.post(
+        f"/api/v1/customer/requests/{created.json()['id']}/decision",
+        json={"status": "accepted"},
+    )
+
+    assert response.status_code == 409

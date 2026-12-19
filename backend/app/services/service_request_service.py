@@ -158,6 +158,22 @@ def update_service_request(
     )
 
     new_status = update_data.get("status")
+    quote_fields = {"quoted_amount", "quote_currency", "quote_notes"}
+
+    if quote_fields.intersection(update_data):
+        if new_status != "quoted":
+            raise InvalidRequestStatusTransition(
+                "Quote details can only be supplied when issuing a quotation."
+            )
+        if update_data.get("quoted_amount") is None:
+            raise InvalidRequestStatusTransition(
+                "A quotation amount is required."
+            )
+
+    if new_status == "quoted" and "quoted_amount" not in update_data:
+        raise InvalidRequestStatusTransition(
+            "A quotation amount is required before issuing a quotation."
+        )
 
     if new_status is not None and new_status != service_request.status:
         allowed = ALLOWED_STATUS_TRANSITIONS[service_request.status]

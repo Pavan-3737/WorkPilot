@@ -329,3 +329,53 @@ def test_customer_update_cannot_be_empty(setup):
     )
 
     assert response.status_code == 422
+
+def test_verified_customer_can_link_own_account(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    created = client.post(
+        f"/api/v1/businesses/{business_id}/customers/",
+        json={
+            "full_name": "Owner Customer",
+            "email": setup["owner"].email,
+        },
+    )
+    assert created.status_code == 201
+
+    response = client.post(
+        f"/api/v1/businesses/{business_id}/customers/link-my-account"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == created.json()["id"]
+
+    linked_customer = setup["db"].get(
+        __import__("backend.app.models.customer", fromlist=["Customer"]).Customer,
+        uuid.UUID(created.json()["id"]),
+    )
+    assert linked_customer.user_id == setup["owner"].id
+
+
+def test_unverified_customer_cannot_link_account(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    created = client.post(
+        f"/api/v1/businesses/{business_id}/customers/",
+        json={
+            "full_name": "Owner Customer",
+            "email": setup["owner"].email,
+        },
+    )
+    assert created.status_code == 201
+
+    setup["owner"].is_verified = False
+    setup["db"].commit()
+
+    response = client.post(
+        f"/api/v1/businesses/{business_id}/customers/link-my-account"
+    )
+
+    assert response.status_code == 403
+    assert "Verify your account email" in response.json()["detail"]

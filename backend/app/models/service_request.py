@@ -1,7 +1,8 @@
 ﻿import uuid
 from datetime import date, datetime
+from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -53,6 +54,22 @@ class ServiceRequest(Base):
         default="pending",
         nullable=False,
         index=True,
+    )
+
+    quoted_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2),
+        nullable=True,
+    )
+
+    quote_currency: Mapped[str] = mapped_column(
+        String(3),
+        default="INR",
+        nullable=False,
+    )
+
+    quote_notes: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
     )
 
     preferred_date: Mapped[date | None] = mapped_column(
