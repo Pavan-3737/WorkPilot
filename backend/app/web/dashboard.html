@@ -607,7 +607,15 @@ function renderServiceRequests(loading = false, error = "") {
           alert("Please enter a valid future date and time.");
           return;
         }
-        const duration = Number(prompt("Duration in minutes (15?480):", "60"));
+        let suggestedDuration = 60;
+        try {
+          const linkedService = await getWorkpilotServiceForRequest(item);
+          if (Number.isInteger(Number(linkedService?.duration_minutes))) suggestedDuration = Number(linkedService.duration_minutes);
+        } catch (error) {
+          alert("Could not load the linked service duration: " + error.message);
+          return;
+        }
+        const duration = Number(prompt("Appointment duration in minutes (suggested from service; editable):", String(suggestedDuration)));
         if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
           alert("Duration must be between 15 and 480 minutes.");
           return;
@@ -657,6 +665,22 @@ function createRequestForm() {
   title.maxLength = 200;
   title.placeholder = "Example: Washing Machine Repair";
 
+  const serviceLabel = requestElement("label", "", "Link a service (optional)");
+  const serviceSelect = requestElement("select");
+  const noService = requestElement("option");
+  noService.value = "";
+  noService.textContent = "No linked service";
+  serviceSelect.appendChild(noService);
+  if (selectedBusiness) {
+    api(`/api/v1/businesses/${encodeURIComponent(selectedBusiness.id)}/services/`)
+      .then(services => (Array.isArray(services) ? services : []).forEach(service => {
+        const option = requestElement("option");
+        option.value = service.id;
+        option.textContent = service.name;
+        serviceSelect.appendChild(option);
+      }))
+      .catch(error => console.warn("Could not load services:", error));
+  }
   const descriptionLabel = requestElement("label", "", "Problem description");
   const description = requestElement("textarea");
   description.maxLength = 5000;
@@ -671,9 +695,10 @@ function createRequestForm() {
   const message = requestElement("div", "request-meta");
 
   titleLabel.appendChild(title);
+  serviceLabel.appendChild(serviceSelect);
   descriptionLabel.appendChild(description);
   dateLabel.appendChild(date);
-  form.append(titleLabel, descriptionLabel, dateLabel, submit, message);
+  form.append(titleLabel, serviceLabel, descriptionLabel, dateLabel, submit, message);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -684,7 +709,8 @@ function createRequestForm() {
 
     const body = {
       title: title.value.trim(),
-      description: description.value.trim() || null
+      description: description.value.trim() || null,
+      service_id: serviceSelect.value || null
     };
     if (date.value) body.preferred_date = date.value;
 
@@ -738,27 +764,26 @@ async function updateRequestStatus(item, status) {
 }
 
 async function issueRequestQuote(item) {
-  const rawAmount = prompt("Enter the quotation amount in INR (for example: 1500):");
-  if (rawAmount === null) return;
-  const amount = Number(rawAmount.trim());
-  if (!Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(rawAmount.trim())) {
-    alert("Enter a valid non-negative amount with up to two decimal places.");
-    return;
-  }
-
-  const notes = prompt("Add quotation notes (optional):", "");
-  if (notes === null) return;
-
   try {
+    const service = await getWorkpilotServiceForRequest(item);
+    const currency = service?.currency || "INR";
+    const suggestion = service?.base_price == null ? "" : String(service.base_price);
+    const promptText = suggestion
+      ? `Suggested base price: ${currency} ${suggestion} (editable). Enter final quotation amount:`
+      : `Enter quotation amount in ${currency}:`;
+    const rawAmount = prompt(promptText, suggestion);
+    if (rawAmount === null) return;
+    const amount = Number(rawAmount.trim());
+    if (!Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(rawAmount.trim())) {
+      alert("Enter a valid non-negative amount with up to two decimal places.");
+      return;
+    }
+    const notes = prompt("Add quotation notes (optional):", "");
+    if (notes === null) return;
     const businessId = encodeURIComponent(selectedBusiness.id);
     await api(`/api/v1/businesses/${businessId}/requests/${encodeURIComponent(item.id)}`, {
       method: "PATCH",
-      body: JSON.stringify({
-        status: "quoted",
-        quoted_amount: amount,
-        quote_currency: "INR",
-        quote_notes: notes.trim() || null
-      })
+      body: JSON.stringify({status:"quoted", quoted_amount:amount, quote_currency:currency, quote_notes:notes.trim() || null})
     });
     await loadServiceRequests();
   } catch (error) {
@@ -1536,6 +1561,18 @@ $("logoutButton").addEventListener("click", () => {
   }
 })();
 
+// WORKPILOT_LINKED_SERVICE_DEFAULTS_V1
+let workpilotServiceCacheBusinessId = null;
+let workpilotServiceCache = [];
+async function getWorkpilotServiceForRequest(request) {
+  if (!request || !request.service_id || !selectedBusiness) return null;
+  if (workpilotServiceCacheBusinessId !== selectedBusiness.id) {
+    workpilotServiceCache = await api(`/api/v1/businesses/${encodeURIComponent(selectedBusiness.id)}/services/`);
+    workpilotServiceCacheBusinessId = selectedBusiness.id;
+  }
+  return workpilotServiceCache.find(service => service.id === request.service_id) || null;
+}
+
 // WORKPILOT_REQUESTS_UI_V1
 const workpilotOriginalShowPage = showPage;
 
@@ -1618,32 +1655,33 @@ async function loadBusinessRequests() {
             quote.textContent = "Issue quotation";
             quote.disabled = !["pending", "in_review"].includes(request.status);
             quote.addEventListener("click", async () => {
-                const amount = prompt("Enter quotation amount in INR:");
-                if (amount === null) return;
-                const value = Number(amount);
-                if (!Number.isFinite(value) || value < 0) {
-                    alert("Enter a valid non-negative amount.");
-                    return;
-                }
-                const notes = prompt("Quotation notes (optional):") || "";
                 try {
+                    const service = await getWorkpilotServiceForRequest(request);
+                    const currency = service?.currency || "INR";
+                    const suggestion = service?.base_price == null ? "" : String(service.base_price);
+                    const promptText = suggestion
+                        ? `Suggested base price: ${currency} ${suggestion} (editable). Enter final quotation amount:`
+                        : `Enter quotation amount in ${currency}:`;
+                    const amount = prompt(promptText, suggestion);
+                    if (amount === null) return;
+                    const value = Number(amount.trim());
+                    if (!Number.isFinite(value) || value < 0 || !/^\d+(\.\d{1,2})?$/.test(amount.trim())) {
+                        alert("Enter a valid non-negative amount with up to two decimal places.");
+                        return;
+                    }
+                    const notes = prompt("Quotation notes (optional):") || "";
                     await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}`, {
                         method: "PATCH",
-                        body: JSON.stringify({
-                            status: "quoted",
-                            quoted_amount: value,
-                            quote_currency: "INR",
-                            quote_notes: notes
-                        })
+                        body: JSON.stringify({status:"quoted", quoted_amount:value, quote_currency:currency, quote_notes:notes})
                     });
                     await loadBusinessRequests();
                 } catch (error) {
-                    alert(error.message);
+                    alert("Could not prepare quotation: " + error.message);
                 }
             });
 
 
-            const schedule = document.createElement("button");
+                        const schedule = document.createElement("button");
             schedule.className = "primary";
             schedule.textContent = "Schedule appointment";
             schedule.disabled = request.status !== "accepted";
@@ -1658,7 +1696,15 @@ async function loadBusinessRequests() {
                     alert("Please enter a valid future date and time.");
                     return;
                 }
-                const duration = Number(prompt("Duration in minutes:", "60"));
+                let suggestedDuration = 60;
+                try {
+                    const linkedService = await getWorkpilotServiceForRequest(request);
+                    if (Number.isInteger(Number(linkedService?.duration_minutes))) suggestedDuration = Number(linkedService.duration_minutes);
+                } catch (error) {
+                    alert("Could not load the linked service duration: " + error.message);
+                    return;
+                }
+                const duration = Number(prompt("Appointment duration in minutes (suggested from service; editable):", String(suggestedDuration)));
                 if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
                     alert("Duration must be between 15 and 480 minutes.");
                     return;

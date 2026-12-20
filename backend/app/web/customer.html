@@ -227,6 +227,7 @@ $("submitRequestBtn").onclick = async () => {
   const payload = {
     title,
     description: $("requestDescription").value.trim() || null,
+    service_id: $("requestService").value || null,
     preferred_date: $("preferredDate").value || null
   };
   try {
@@ -237,6 +238,7 @@ $("submitRequestBtn").onclick = async () => {
     $("requestMessage").textContent = "Your repair request has been submitted.";
     $("requestTitle").value = "";
     $("requestDescription").value = "";
+    $("requestService").value = "";
     $("preferredDate").value = "";
     await loadRequests();
   } catch (error) {
