@@ -292,7 +292,71 @@ async function loadBusinesses() {
     if (!businesses.length) {
       $("dashboardPage").classList.add("hidden");
       $("businessChooser").classList.remove("hidden");
-      $("businessList").innerHTML = '<div class="empty">No business workspace found for this account yet. Create a business through the WorkPilot API to get started.</div>';
+      $("businessList").innerHTML = `
+        <div style="background:white;padding:24px;border-radius:16px;max-width:620px;margin:20px auto;box-shadow:var(--shadow)">
+          <h2 style="margin-top:0">Create your business</h2>
+          <p class="subtitle">Set up your business workspace to start using WorkPilot.</p>
+          <form id="createBusinessForm">
+            <label for="newBusinessName">Business name *</label>
+            <input id="newBusinessName" required minlength="2" maxlength="200" placeholder="e.g. ABC Repair Services">
+            <label for="newBusinessSlug">Business URL *</label>
+            <input id="newBusinessSlug" required minlength="3" maxlength="220" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="abc-repair-services">
+            <p class="subtitle">Lowercase letters, numbers and hyphens only.</p>
+            <label for="newBusinessType">Business type *</label>
+            <input id="newBusinessType" required minlength="2" maxlength="100" placeholder="e.g. Repair Services">
+            <label for="newBusinessEmail">Business email (optional)</label>
+            <input id="newBusinessEmail" type="email" maxlength="255" placeholder="business@example.com">
+            <label for="newBusinessPhone">Phone (optional)</label>
+            <input id="newBusinessPhone" type="tel" maxlength="30" placeholder="Business phone number">
+            <label for="newBusinessAddress">Address (optional)</label>
+            <input id="newBusinessAddress" maxlength="500" placeholder="Business address">
+            <button class="primary full" id="createBusinessButton" type="submit" style="margin-top:18px">Create business workspace</button>
+            <p id="createBusinessError" class="error" role="alert"></p>
+          </form>
+        </div>`;
+
+      const nameInput = $("newBusinessName");
+      const slugInput = $("newBusinessSlug");
+      nameInput.addEventListener("input", () => {
+        if (!slugInput.dataset.edited) {
+          slugInput.value = nameInput.value.toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 220);
+        }
+      });
+      slugInput.addEventListener("input", () => {
+        slugInput.dataset.edited = "true";
+      });
+
+      $("createBusinessForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = $("createBusinessButton");
+        const error = $("createBusinessError");
+        button.disabled = true;
+        button.textContent = "Creating workspace...";
+        error.textContent = "";
+
+        try {
+          const created = await api("/api/v1/businesses/", {
+            method: "POST",
+            body: JSON.stringify({
+              name: nameInput.value.trim(),
+              slug: slugInput.value.trim(),
+              business_type: $("newBusinessType").value.trim(),
+              email: $("newBusinessEmail").value.trim() || null,
+              phone: $("newBusinessPhone").value.trim() || null,
+              address: $("newBusinessAddress").value.trim() || null
+            })
+          });
+
+          businesses = await api("/api/v1/businesses/");
+          renderBusinesses();
+          selectBusiness(created);
+        } catch (err) {
+          error.textContent = err.message || "Could not create your business. Please try again.";
+          button.disabled = false;
+          button.textContent = "Create business workspace";
+        }
+      });
       return;
     }
     renderBusinesses();
