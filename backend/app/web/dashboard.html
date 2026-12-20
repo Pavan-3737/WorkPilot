@@ -633,6 +633,47 @@ tr:hover td {
     scroll-behavior: auto !important;
   }
 }
+
+/* WorkPilot navigation icon system */
+.nav button { display:flex; align-items:center; gap:12px; }
+.nav-icon { width:19px; height:19px; flex:0 0 19px; display:block; }
+.nav button span { line-height:1.35; }
+
+/* WORKPILOT_LIVE_OVERVIEW_V1 */
+#overviewContent{display:flex;flex-direction:column;gap:22px}
+.wp-overview-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 32px;border:1px solid #e8eaf3;border-radius:20px;background:linear-gradient(115deg,#fff,#f2f5ff)}
+.wp-eyebrow{color:#7b83a0;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.wp-overview-hero h2{margin:9px 0 7px;color:#20243a;font-size:27px;letter-spacing:-.8px}
+.wp-overview-hero p{margin:0;color:#788099;font-size:13px}
+.wp-live-indicator{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dcefe5;border-radius:30px;background:#f3fbf6;color:#27754b;font-size:11px;font-weight:700;white-space:nowrap}
+.wp-live-indicator span{width:7px;height:7px;border-radius:50%;background:#35a66b}
+.wp-overview-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.wp-metric-card,.wp-overview-panel{min-width:0;padding:21px;border:1px solid #e9eaf1;border-radius:17px;background:#fff;box-shadow:0 3px 14px rgba(34,43,80,.035)}
+.wp-metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#747c95;font-size:12px;font-weight:650}
+.wp-metric-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#f0f2ff;color:#5968ce;font-size:17px}
+.wp-metric-card strong{display:block;margin:17px 0 5px;color:#20243a;font-size:32px;font-weight:750;letter-spacing:-1px}
+.wp-metric-card small{color:#8a90a4;font-size:11px}
+.wp-attention-card{background:linear-gradient(145deg,#fff,#fff9f2)}
+.wp-attention-card .wp-metric-symbol{background:#fff0dc;color:#c27b28}
+.wp-overview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wp-overview-panel{padding:23px 24px}
+.wp-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.wp-panel-heading h3{margin:5px 0 0;color:#252941;font-size:17px}
+.wp-text-action{padding:5px 0;border:0;background:none;color:#5968ce;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wp-status-list{display:flex;flex-direction:column}
+.wp-status-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f1f5;color:#626b83;font-size:12px}
+.wp-status-list>div:first-child{border-top:0}
+.wp-status-list strong{color:#252941;font-size:13px}
+.wp-status-list>div>span{display:flex;align-items:center;gap:10px}
+.wp-status-dot{width:8px;height:8px;border-radius:50%;background:#b6bdce}
+.wp-status-dot.pending{background:#e4a34e}
+.wp-status-dot.review{background:#7888df}
+.wp-status-dot.quoted{background:#9b7bd5}
+.wp-status-dot.completed,.wp-status-dot.confirmed{background:#4aa77a}
+.wp-overview-footer{display:flex;justify-content:space-between;gap:12px;padding:2px 3px;color:#9a9fb0;font-size:10px}
+@media(max-width:900px){.wp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wp-overview-hero{align-items:flex-start;flex-direction:column;padding:23px}.wp-overview-hero h2{font-size:23px}.wp-overview-bottom{grid-template-columns:1fr}.wp-overview-footer{flex-direction:column}}
+
 </style>
 
 </head>
@@ -664,14 +705,14 @@ tr:hover td {
     <div class="logo">WorkPilot<span>.</span></div>
     <div class="nav-label">WORKSPACE</div>
     <nav class="nav">
-      <button class="active" data-page="overview">â–¦ &nbsp;<span>Overview</span></button>
-      <button data-page="analytics">Analytics</button>
-      <button data-page="requests">â–¤ &nbsp;<span>Repair requests</span></button>
-      <button data-page="appointments">â–£ &nbsp;<span>Appointments</span></button>
-      <button data-page="customers">â™™ &nbsp;<span>Customers</span></button>
-      <button data-page="services">Services</button>
-      <button data-page="team">Team</button>
-      <button data-page="business">âš™ &nbsp;<span>Business</span></button>
+      <button class="active" data-page="overview"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+      <button data-page="analytics"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg><span>Analytics</span></button>
+      <button data-page="requests"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg><span>Repair requests</span></button>
+      <button data-page="appointments"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg><span>Appointments</span></button>
+      <button data-page="customers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
+      <button data-page="services"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg><span>Services</span></button>
+      <button data-page="team"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/></svg><span>Team</span></button>
+      <button data-page="business"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg><span>Business</span></button>
     </nav>
     <div class="sidebar-bottom"><button class="logout" id="logoutButton">Sign out</button></div>
   </aside>
@@ -696,18 +737,43 @@ tr:hover td {
           <button class="primary" id="switchBusiness">Switch business</button>
         </div>
         <div id="overviewContent">
-          <div class="grid">
-            <div class="card"><div class="metric-label">Business workspace</div><div class="metric" id="businessName">â€”</div><div class="metric-label">Selected business</div></div>
-            <div class="card"><div class="metric-label">Account status</div><div class="metric" style="font-size:21px;color:var(--green)">Connected</div><div class="metric-label">Signed in successfully</div></div>
-            <div class="card"><div class="metric-label">Platform</div><div class="metric">WorkPilot V3</div><div class="metric-label">Business operating platform</div></div>
-          </div>
-          <div class="section card">
-            <h2>Welcome to your workspace</h2>
-            <p class="muted">Your business dashboard is connected to the WorkPilot V3 backend.</p>
-            <div class="notice">This is the first dashboard foundation. Request, appointment and customer records will be connected to their existing APIs in the next development stage. No sample bookings or invented business statistics are displayed.</div>
-          </div>
-        </div>
-        <div id="otherContent" class="section card hidden"></div>
+  <section class="wp-overview-hero">
+    <div>
+      <div class="wp-eyebrow">WORKSPACE OVERVIEW</div>
+      <h2>Good to see you.</h2>
+      <p>Your business activity, requests and appointments ? all in one place.</p>
+    </div>
+    <div class="wp-live-indicator"><span></span> Live business data</div>
+  </section>
+  <section class="wp-overview-metrics">
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalRequests">?</strong><small id="wpOpenRequests">Loading requests</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalCustomers">?</strong><small>Customer records</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalAppointments">?</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
+    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol">?</span></div><strong id="wpNeedsAttention">?</strong><small>Requests and appointments awaiting action</small></article>
+  </section>
+  <section class="wp-overview-bottom">
+    <article class="wp-overview-panel">
+      <div class="wp-panel-heading"><div><span class="wp-eyebrow">YOUR WORK QUEUE</span><h3>Request status</h3></div><button type="button" class="wp-text-action" onclick="showPage('requests')">View requests ?</button></div>
+      <div class="wp-status-list">
+        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">?</strong></div>
+        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">?</strong></div>
+        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">?</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">?</strong></div>
+      </div>
+    </article>
+    <article class="wp-overview-panel">
+      <div class="wp-panel-heading"><div><span class="wp-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div><button type="button" class="wp-text-action" onclick="showPage('appointments')">View schedule ?</button></div>
+      <div class="wp-status-list">
+        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">?</strong></div>
+        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">?</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">?</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">?</strong></div>
+      </div>
+    </article>
+  </section>
+  <div class="wp-overview-footer"><span>WorkPilot Business Workspace</span><span id="wpOverviewUpdated">Connecting to business data?</span></div>
+</div>
+<div id="otherContent" class="section card hidden"></div>
       </section>
     </div>
   </main>
@@ -2025,6 +2091,47 @@ async function loadAnalytics() {
 }
 
 
+
+// WORKPILOT_LIVE_OVERVIEW_RENDERER_V1
+function renderLiveOverview(){
+  const requests=Array.isArray(serviceRequests)?serviceRequests:[];
+  const appointments=Array.isArray(businessAppointments)?businessAppointments:[];
+  const customers=Array.isArray(businessCustomers)?businessCustomers:[];
+  const count=(items,status)=>items.filter(x=>String(x.status||"").toLowerCase().replaceAll("-","_")===status).length;
+  const pending=count(requests,"pending"), review=count(requests,"in_review");
+  const proposed=count(appointments,"proposed"), confirmed=count(appointments,"confirmed");
+  const values={
+    wpTotalRequests:requests.length,
+    wpOpenRequests:pending+review+" awaiting review",
+    wpTotalCustomers:customers.length,
+    wpTotalAppointments:appointments.length,
+    wpConfirmedAppointments:confirmed+" confirmed",
+    wpNeedsAttention:pending+review+proposed,
+    wpPendingRequests:pending,
+    wpInReviewRequests:review,
+    wpQuotedRequests:count(requests,"quoted"),
+    wpCompletedRequests:count(requests,"completed"),
+    wpProposedAppointments:proposed,
+    wpConfirmedAppointmentsCount:confirmed,
+    wpDeclinedAppointments:count(appointments,"declined"),
+    wpCancelledAppointments:count(appointments,"cancelled")
+  };
+  Object.entries(values).forEach(([id,value])=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=value;
+  });
+  const updated=document.getElementById("wpOverviewUpdated");
+  if(updated)updated.textContent="Refreshed from your business records";
+}
+
+async function loadLiveOverview(){
+  if(!selectedBusiness)return;
+  const updated=document.getElementById("wpOverviewUpdated");
+  if(updated)updated.textContent="Loading live business data?";
+  await Promise.allSettled([loadServiceRequests(),loadAppointments(),loadCustomers()]);
+  renderLiveOverview();
+}
+
 function showPage(page) {
   document.querySelectorAll(".nav button").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
@@ -2045,7 +2152,8 @@ function showPage(page) {
 
   if (page === "overview") {
     $("pageTitle").textContent = "Business overview";
-    $("pageSubtitle").textContent = "Welcome to " + selectedBusiness.name + ". Manage your business from here.";
+    $("pageSubtitle").textContent = "Your live business workspace at a glance.";
+    loadLiveOverview();
     return;
   }
 
