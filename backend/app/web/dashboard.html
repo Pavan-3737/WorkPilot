@@ -1156,7 +1156,7 @@ function renderServiceRequests(loading = false, error = "") {
 
     card.appendChild(requestElement("div", "request-meta",
       "Preferred date: " + requestDate(item.preferred_date) +
-      " Â· Created: " + requestDate(item.created_at)
+      " | Created: " + requestDate(item.created_at)
     ));
 
     if (item.description) {
@@ -1243,7 +1243,7 @@ function renderServiceRequests(loading = false, error = "") {
 // WORKPILOT_CREATE_REQUEST_V1
 function createRequestForm() {
   const panel = requestElement("section", "new-request-panel");
-  panel.appendChild(requestElement("h3", "", "ï¼‹ New repair request"));
+  panel.appendChild(requestElement("h3", "", "+ New repair request"));
   panel.appendChild(requestElement("p", "request-meta",
     "Create a real request for this business. Customer and service links are optional."
   ));
@@ -1978,7 +1978,7 @@ function renderAppointments(loading = false, error = "") {
           alert("Please enter a valid future date and time.");
           return;
         }
-        const durationInput = prompt("Duration in minutes (15–480):", String(item.duration_minutes));
+        const durationInput = prompt("Duration in minutes (15-480):", String(item.duration_minutes));
         if (durationInput === null) return;
         const duration = Number(durationInput);
         if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
@@ -2068,7 +2068,7 @@ async function loadAnalytics() {
     });
     root.appendChild(grid);
 
-    const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+    const money = value => "â‚¹" + Number(value || 0).toLocaleString("en-IN", {
       minimumFractionDigits: 2, maximumFractionDigits: 2
     });
     const values = requestElement("div", "request-card");
