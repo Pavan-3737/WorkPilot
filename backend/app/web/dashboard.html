@@ -992,7 +992,8 @@ function selectBusiness(business) {
   $("businessChooser").classList.add("hidden");
   $("dashboardPage").classList.remove("hidden");
   $("topBusiness").textContent = business.name;
-  $("businessName").textContent = business.name;
+  const businessNameLabel = $("businessName");
+  if (businessNameLabel) businessNameLabel.textContent = business.name;
   $("pageTitle").textContent = "Business overview";
   $("pageSubtitle").textContent = "Welcome to " + business.name + ". Manage your business from here.";
   showPage("overview");
