@@ -85,6 +85,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <button class="secondary" id="refreshBtn">Refresh</button>
 </div>
 <div id="requestList"><p class="muted">Your requests will appear here.</p></div>
+<section class="request" id="serviceHistory"><h3>Service History</h3><div id="serviceHistoryList"><p class="muted">Completed services will appear here.</p></div></section>
 </section>
 </div>
 </main>
@@ -224,6 +225,12 @@ async function loadRequests() {
     }
     const host = $("requestList");
     host.replaceChildren();
+    const historyHost = $("serviceHistoryList");
+    historyHost.replaceChildren();
+    const completedRequests = requests.filter(request => request.status === "completed");
+    if (!completedRequests.length) {
+      historyHost.textContent = "No completed services yet.";
+    }
 
     const updates = [];
     requests.forEach(request => {
@@ -259,6 +266,26 @@ async function loadRequests() {
       return;
     }
     requests.forEach(request => {
+      if (request.status === "completed") {
+        const historyCard = document.createElement("article");
+        historyCard.className = "request";
+        const historyTitle = document.createElement("h4");
+        historyTitle.textContent = request.title;
+        const historyStatus = document.createElement("span");
+        historyStatus.className = "status";
+        historyStatus.textContent = "Completed";
+        const historyDescription = document.createElement("p");
+        historyDescription.textContent = request.description || "No additional description.";
+        historyCard.append(historyTitle, historyStatus, historyDescription);
+        if (request.preferred_date) {
+          const date = document.createElement("p");
+          date.className = "muted";
+          date.textContent = "Preferred date: " + request.preferred_date;
+          historyCard.append(date);
+        }
+        historyHost.append(historyCard);
+        return;
+      }
       const card = document.createElement("article");
       card.className = "request";
       const title = document.createElement("h3");
