@@ -147,6 +147,140 @@ button:focus-visible { outline: 3px solid rgba(104,119,224,.3); outline-offset: 
 </style>
 
 </head>
+
+<style id="workpilot-2-customer-layer">
+
+/* WORKPILOT 2.0 ? CUSTOMER EXPERIENCE */
+:root {
+  --customer-bg: #f5f7fc;
+  --customer-surface: #fff;
+  --customer-text: #202d48;
+  --customer-muted: #77839a;
+  --customer-border: #e5eaf3;
+  --customer-primary: #5267df;
+  --customer-primary-dark: #4054c8;
+}
+html { min-height: 100%; background: var(--customer-bg); }
+body {
+  margin: 0;
+  padding: 0 22px 50px;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(117,139,255,.10), transparent 32%),
+    var(--customer-bg);
+  color: var(--customer-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { width: min(100%, 790px); margin: 0 auto; }
+header { padding: 38px 0 25px; }
+header .brand { margin-bottom: 22px; color: #26365e; font-size: 25px; font-weight: 850; letter-spacing: -1px; }
+header .brand::after { content: "."; color: var(--customer-primary); }
+header h1 { margin: 0; color: #202d48; font-size: clamp(27px,4vw,35px); letter-spacing: -1.2px; }
+header p { margin: 9px 0 0; color: var(--customer-muted); font-size: 14px; line-height: 1.6; }
+.card {
+  margin: 0 0 17px;
+  padding: 25px;
+  border: 1px solid var(--customer-border);
+  border-radius: 17px;
+  background: var(--customer-surface);
+  box-shadow: 0 8px 28px rgba(35,52,91,.05);
+}
+.card h2 { margin: 0 0 18px; color: #293650; font-size: 18px; letter-spacing: -.35px; }
+.card h3 { color: #34415d; font-size: 15px; }
+label { display: block; margin: 15px 0 7px; color: #56637b; font-size: 12px; font-weight: 700; }
+input, select, textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dfe5f0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--customer-text);
+  font: inherit;
+  font-size: 13px;
+  transition: border-color .18s, box-shadow .18s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #8797ef;
+  box-shadow: 0 0 0 4px rgba(82,103,223,.09);
+}
+input::placeholder, textarea::placeholder { color: #a0a9bb; }
+textarea { min-height: 105px; resize: vertical; }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 41px;
+  margin-top: 13px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--customer-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .18s, transform .18s, box-shadow .18s;
+}
+button:hover { background: var(--customer-primary-dark); transform: translateY(-1px); box-shadow: 0 5px 12px rgba(82,103,223,.15); }
+button.secondary {
+  border-color: #e0e6f0;
+  background: #fff;
+  color: #5d6a83;
+  box-shadow: none;
+}
+button.secondary:hover { background: #f6f8fd; color: #35466f; }
+button.danger { background: #fff1f2; color: #c34d5d; border-color: #f6dfe2; }
+button.danger:hover { background: #ffe6e9; }
+.row { display: flex; justify-content: space-between; gap: 14px; }
+.row h2 { margin-bottom: 8px; }
+.muted { color: var(--customer-muted); font-size: 12px; line-height: 1.6; }
+.message { margin-top: 12px; color: #65718a; font-size: 12px; line-height: 1.6; }
+.hidden { display: none !important; }
+.request {
+  margin-top: 18px;
+  padding: 17px;
+  border: 1px solid var(--customer-border);
+  border-radius: 12px;
+  background: #fafbfe;
+}
+.request h3 { margin-top: 0; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #eef1ff;
+  color: #5265bd;
+  font-size: 11px;
+  font-weight: 750;
+}
+#businessInfo {
+  margin-top: 16px;
+  padding: 17px;
+  border: 1px solid #e4e9f5;
+  border-radius: 12px;
+  background: #f8faff;
+}
+#serviceHistory { margin-top: 22px; }
+#requestList > *, #serviceHistoryList > * { margin-top: 11px; }
+#requestList .request, #serviceHistoryList .request { background: #fff; }
+@media (max-width: 600px) {
+  body { padding: 0 14px 35px; }
+  header { padding: 28px 0 20px; }
+  .card { padding: 19px; border-radius: 14px; }
+  .row { align-items: flex-start; flex-wrap: wrap; }
+  .row button { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+</style>
+
 <body>
 <main>
 <header>
