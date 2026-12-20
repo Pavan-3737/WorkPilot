@@ -15,7 +15,7 @@ header p{color:#718096}
 .card{background:white;border:1px solid #e7eaf2;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 5px 20px #26344a0a}
 h2{font-size:19px;margin-top:0}
 label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
-input,textarea{width:100%;padding:12px;border:1px solid #dce2ed;border-radius:10px;font:inherit;background:#fff}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dce2ed;border-radius:10px;font:inherit;background:#fff}
 textarea{min-height:90px;resize:vertical}
 button{border:0;border-radius:10px;padding:12px 17px;background:#596ed0;color:white;font-weight:700;cursor:pointer;margin-top:14px}
 button.secondary{background:#edf0ff;color:#4659b0}
@@ -69,6 +69,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <section class="card hidden" id="requestCard">
 <h2>Submit a repair request</h2>
+<label for="requestService">Select a service offered by this business</label>
+<select id="requestService"><option value="">Other / not listed</option></select>
 <label>What do you need help with?</label>
 <input id="requestTitle" minlength="3" maxlength="200" placeholder="e.g. Washing machine not draining">
 <label>Describe the issue</label>
@@ -146,6 +148,34 @@ $("logoutBtn").onclick = () => {
   $("password").value = "";
 };
 
+
+async function loadBusinessServices() {
+  const select = $("requestService");
+  select.innerHTML = '<option value="">Other / not listed</option>';
+  try {
+    const services = await api(
+      "/api/v1/businesses/public/" +
+      encodeURIComponent(currentBusiness.slug) + "/services"
+    );
+    for (const service of services) {
+      const option = document.createElement("option");
+      option.value = service.id;
+      option.textContent = service.name;
+      option.dataset.name = service.name;
+      select.appendChild(option);
+    }
+  } catch (error) {
+    console.error("Could not load business services:", error);
+  }
+}
+
+$("requestService").onchange = () => {
+  const option = $("requestService").selectedOptions[0];
+  if (option && option.dataset.name) {
+    $("requestTitle").value = option.dataset.name;
+  }
+};
+
 $("findBtn").onclick = async () => {
   const slug = $("slug").value.trim().toLowerCase();
   $("businessMessage").textContent = "Searching...";
@@ -160,6 +190,7 @@ $("findBtn").onclick = async () => {
     );
     $("businessName").textContent = currentBusiness.name;
     $("businessType").textContent = currentBusiness.business_type;
+    await loadBusinessServices();
     $("businessMessage").textContent = "";
     show("businessInfo");
   } catch (error) {

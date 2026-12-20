@@ -10,6 +10,7 @@ from backend.app.schemas.business import (
     BusinessCreate,
     BusinessResponse,
 )
+from backend.app.services.service_service import get_business_services
 from backend.app.services.business_service import (
     BusinessSlugAlreadyExists,
     create_business,
@@ -84,3 +85,34 @@ def list_my_businesses(
         db=db,
         user=current_user,
     )
+
+
+@router.get("/public/{slug}/services")
+def get_public_business_services(
+    slug: str,
+    db: Session = Depends(get_db),
+):
+    """Return active services offered by a public business."""
+    business = db.query(Business).filter(
+        Business.slug == slug,
+        Business.is_active.is_(True),
+    ).first()
+
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found.",
+        )
+
+    services = get_business_services(db=db, business_id=business.id)
+    return [
+        {
+            "id": str(service.id),
+            "name": service.name,
+            "description": service.description,
+            "duration_minutes": service.duration_minutes,
+            "base_price": str(service.base_price) if service.base_price is not None else None,
+            "currency": service.currency,
+        }
+        for service in services
+    ]
