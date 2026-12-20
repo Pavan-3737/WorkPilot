@@ -216,6 +216,12 @@ async function loadRequests() {
   $("requestList").textContent = "Loading requests...";
   try {
     const requests = await api("/api/v1/customer/requests");
+    let appointments = [];
+    try {
+      appointments = await api("/api/v1/customer/appointments");
+    } catch (_) {
+      appointments = [];
+    }
     const host = $("requestList");
     host.replaceChildren();
     if (!requests.length) {
@@ -257,10 +263,54 @@ async function loadRequests() {
         decline.onclick = () => decideQuote(request.id, "declined");
         card.append(accept, decline);
       }
+
+      const appointment = appointments.find(
+        item => item.service_request_id === request.id
+      );
+      if (appointment) {
+        const appointmentInfo = document.createElement("p");
+        appointmentInfo.className = "muted";
+        appointmentInfo.textContent =
+          "Appointment: " + new Date(appointment.proposed_start_at).toLocaleString() +
+          " ? " + appointment.duration_minutes + " minutes ? Status: " +
+          appointment.status +
+          (appointment.business_notes ? " ? " + appointment.business_notes : "");
+        card.append(appointmentInfo);
+
+        if (appointment.status === "proposed") {
+          const confirmAppointment = document.createElement("button");
+          confirmAppointment.textContent = "Confirm appointment";
+          confirmAppointment.onclick = () =>
+            decideAppointment(appointment.id, "confirmed");
+
+          const declineAppointment = document.createElement("button");
+          declineAppointment.textContent = "Decline appointment";
+          declineAppointment.className = "danger";
+          declineAppointment.onclick = () =>
+            decideAppointment(appointment.id, "declined");
+
+          card.append(confirmAppointment, declineAppointment);
+        }
+      }
+
       host.append(card);
     });
   } catch (error) {
     $("requestList").textContent = error.message;
+  }
+}
+
+
+async function decideAppointment(appointmentId, decision) {
+  if (!confirm("Are you sure you want to " + decision + " this appointment?")) return;
+  try {
+    await api(
+      `/api/v1/customer/appointments/${appointmentId}/decision`,
+      {method: "POST", body: JSON.stringify({status: decision})}
+    );
+    await loadRequests();
+  } catch (error) {
+    alert(error.message);
   }
 }
 

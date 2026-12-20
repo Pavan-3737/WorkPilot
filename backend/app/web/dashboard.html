@@ -1477,6 +1477,49 @@ async function loadBusinessRequests() {
                 }
             });
 
+
+            const schedule = document.createElement("button");
+            schedule.className = "primary";
+            schedule.textContent = "Schedule appointment";
+            schedule.disabled = request.status !== "accepted";
+            schedule.addEventListener("click", async () => {
+                const startAt = prompt(
+                    "Appointment date and time (YYYY-MM-DDTHH:MM):",
+                    new Date(Date.now() + 86400000).toISOString().slice(0, 16)
+                );
+                if (!startAt) return;
+                const parsedDate = new Date(startAt);
+                if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
+                    alert("Please enter a valid future date and time.");
+                    return;
+                }
+                const duration = Number(prompt("Duration in minutes:", "60"));
+                if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
+                    alert("Duration must be between 15 and 480 minutes.");
+                    return;
+                }
+                const notes = prompt("Appointment notes (optional):") || "";
+                try {
+                    await api(
+                        `/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}/appointment`,
+                        {
+                            method: "POST",
+                            body: JSON.stringify({
+                                proposed_start_at: parsedDate.toISOString(),
+                                duration_minutes: duration,
+                                business_notes: notes
+                            })
+                        }
+                    );
+                    alert("Appointment proposed. The customer can now confirm or decline it.");
+                    await loadBusinessRequests();
+                    await loadAppointments();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+            actions.append(schedule);
+
             actions.append(review, quote);
             card.append(title, status, description, date, actions);
 
