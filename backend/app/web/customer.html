@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkPilot | Customer Portal</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#26344a;background:#f5f7fc}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px}
+main{max-width:760px;margin:auto}
+header{text-align:center;padding:25px 10px}
+.brand{font-size:30px;font-weight:800;color:#5268c9}
+header p{color:#718096}
+.card{background:white;border:1px solid #e7eaf2;border-radius:18px;padding:22px;margin:16px 0;box-shadow:0 5px 20px #26344a0a}
+h2{font-size:19px;margin-top:0}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid #dce2ed;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+button{border:0;border-radius:10px;padding:12px 17px;background:#596ed0;color:white;font-weight:700;cursor:pointer;margin-top:14px}
+button.secondary{background:#edf0ff;color:#4659b0}
+button.danger{background:#fff0f0;color:#a33}
+button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+.muted{color:#778399;font-size:13px}
+.message{font-size:14px;margin-top:12px;white-space:pre-wrap}
+.hidden{display:none!important}
+.request{border:1px solid #e7eaf2;border-radius:12px;padding:15px;margin:12px 0}
+.status{display:inline-block;background:#eef1ff;color:#495db7;border-radius:20px;padding:5px 10px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">WorkPilot</div>
+<h1>Customer Portal</h1>
+<p>Request a repair. Track progress. Manage quotations.</p>
+</header>
+
+<section class="card" id="loginCard">
+<h2>Sign in to your account</h2>
+<label>Email address</label>
+<input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+<button id="loginBtn">Sign in</button>
+<p class="muted">You need a registered account and verified email to link your customer record.</p>
+<div class="message" id="loginMessage"></div>
+</section>
+
+<div id="portal" class="hidden">
+<section class="card">
+<div class="row" style="align-items:center">
+<div><h2>Find your business</h2><p class="muted">Enter the business URL slug provided by the business.</p></div>
+<button class="secondary" id="logoutBtn">Sign out</button>
+</div>
+<label>Business URL slug</label>
+<input id="slug" placeholder="e.g. workpilot-demo-services">
+<button id="findBtn">Find business</button>
+<div id="businessMessage" class="message"></div>
+<div id="businessInfo" class="hidden">
+<h3 id="businessName"></h3>
+<p class="muted" id="businessType"></p>
+<button id="linkBtn">Link my customer account</button>
+<div id="linkMessage" class="message"></div>
+</div>
+</section>
+
+<section class="card hidden" id="requestCard">
+<h2>Submit a repair request</h2>
+<label>What do you need help with?</label>
+<input id="requestTitle" minlength="3" maxlength="200" placeholder="e.g. Washing machine not draining">
+<label>Describe the issue</label>
+<textarea id="requestDescription" maxlength="5000" placeholder="Tell the business what happened..."></textarea>
+<label>Preferred date</label>
+<input id="preferredDate" type="date">
+<button id="submitRequestBtn">Submit repair request</button>
+<div id="requestMessage" class="message"></div>
+</section>
+
+<section class="card hidden" id="requestsCard">
+<div class="row" style="align-items:center">
+<h2>My repair requests</h2>
+<button class="secondary" id="refreshBtn">Refresh</button>
+</div>
+<div id="requestList"><p class="muted">Your requests will appear here.</p></div>
+</section>
+</div>
+</main>
+
+<script>
+let token = "";
+let currentBusiness = null;
+let linked = false;
+
+const $ = id => document.getElementById(id);
+const show = id => $(id).classList.remove("hidden");
+const hide = id => $(id).classList.add("hidden");
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? {"Authorization": "Bearer " + token} : {}),
+      ...(options.headers || {})
+    }
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || "Request failed (" + response.status + ")");
+  }
+  return data;
+}
+
+$("loginBtn").onclick = async () => {
+  $("loginMessage").textContent = "Signing in...";
+  try {
+    const result = await api("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: $("email").value.trim(),
+        password: $("password").value
+      })
+    });
+    token = result.access_token;
+    hide("loginCard");
+    show("portal");
+    $("loginMessage").textContent = "";
+  } catch (error) {
+    $("loginMessage").textContent = error.message;
+  }
+};
+
+$("logoutBtn").onclick = () => {
+  token = "";
+  currentBusiness = null;
+  linked = false;
+  hide("portal");
+  show("loginCard");
+  hide("businessInfo");
+  hide("requestCard");
+  hide("requestsCard");
+  $("password").value = "";
+};
+
+$("findBtn").onclick = async () => {
+  const slug = $("slug").value.trim().toLowerCase();
+  $("businessMessage").textContent = "Searching...";
+  hide("businessInfo");
+  hide("requestCard");
+  hide("requestsCard");
+  currentBusiness = null;
+  linked = false;
+  try {
+    currentBusiness = await api(
+      "/api/v1/businesses/public/" + encodeURIComponent(slug)
+    );
+    $("businessName").textContent = currentBusiness.name;
+    $("businessType").textContent = currentBusiness.business_type;
+    $("businessMessage").textContent = "";
+    show("businessInfo");
+  } catch (error) {
+    $("businessMessage").textContent = error.message;
+  }
+};
+
+$("linkBtn").onclick = async () => {
+  if (!currentBusiness) return;
+  $("linkMessage").textContent = "Linking account...";
+  try {
+    await api(
+      `/api/v1/businesses/${currentBusiness.id}/customers/link-my-account`,
+      {method: "POST"}
+    );
+    linked = true;
+    $("linkMessage").textContent = "Account linked successfully.";
+    show("requestCard");
+    show("requestsCard");
+    await loadRequests();
+  } catch (error) {
+    $("linkMessage").textContent = error.message;
+  }
+};
+
+$("submitRequestBtn").onclick = async () => {
+  if (!currentBusiness || !linked) return;
+  const title = $("requestTitle").value.trim();
+  if (title.length < 3) {
+    $("requestMessage").textContent = "Please enter a request title of at least 3 characters.";
+    return;
+  }
+  $("requestMessage").textContent = "Submitting...";
+  const payload = {
+    title,
+    description: $("requestDescription").value.trim() || null,
+    preferred_date: $("preferredDate").value || null
+  };
+  try {
+    await api(
+      `/api/v1/customer/businesses/${currentBusiness.id}/requests`,
+      {method: "POST", body: JSON.stringify(payload)}
+    );
+    $("requestMessage").textContent = "Your repair request has been submitted.";
+    $("requestTitle").value = "";
+    $("requestDescription").value = "";
+    $("preferredDate").value = "";
+    await loadRequests();
+  } catch (error) {
+    $("requestMessage").textContent = error.message;
+  }
+};
+
+async function loadRequests() {
+  $("requestList").textContent = "Loading requests...";
+  try {
+    const requests = await api("/api/v1/customer/requests");
+    const host = $("requestList");
+    host.replaceChildren();
+    if (!requests.length) {
+      host.textContent = "No repair requests yet.";
+      return;
+    }
+    requests.forEach(request => {
+      const card = document.createElement("article");
+      card.className = "request";
+      const title = document.createElement("h3");
+      title.textContent = request.title;
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = request.status;
+      const description = document.createElement("p");
+      description.textContent = request.description || "No additional description.";
+      card.append(title, status, description);
+
+      if (request.preferred_date) {
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = "Preferred date: " + request.preferred_date;
+        card.append(date);
+      }
+
+      if (request.status === "quoted") {
+        const quote = document.createElement("p");
+        quote.textContent = "Quotation: " +
+          (request.quoted_amount ?? "Amount not provided") + " " +
+          (request.quote_currency || "INR");
+        card.append(quote);
+
+        const accept = document.createElement("button");
+        accept.textContent = "Accept quotation";
+        accept.onclick = () => decideQuote(request.id, "accepted");
+        const decline = document.createElement("button");
+        decline.textContent = "Decline";
+        decline.className = "danger";
+        decline.onclick = () => decideQuote(request.id, "declined");
+        card.append(accept, decline);
+      }
+      host.append(card);
+    });
+  } catch (error) {
+    $("requestList").textContent = error.message;
+  }
+}
+
+async function decideQuote(requestId, decision) {
+  if (!confirm("Are you sure you want to " + decision + " this quotation?")) return;
+  try {
+    await api(
+      `/api/v1/customer/requests/${requestId}/decision`,
+      {method: "POST", body: JSON.stringify({status: decision})}
+    );
+    await loadRequests();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+$("refreshBtn").onclick = loadRequests;
+</script>
+</body>
+</html>

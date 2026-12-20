@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from backend.app.core.dependencies import get_current_user
 from backend.app.db.session import get_db
 from backend.app.models.user import User
+from backend.app.models.business import Business
 from backend.app.schemas.business import (
     BusinessCreate,
     BusinessResponse,
@@ -20,6 +21,31 @@ router = APIRouter(
     prefix="/api/v1/businesses",
     tags=["Businesses"],
 )
+
+
+@router.get("/public/{slug}")
+def get_public_business_by_slug(
+    slug: str,
+    db: Session = Depends(get_db),
+):
+    """Return limited public information for an active business."""
+    business = db.query(Business).filter(
+        Business.slug == slug,
+        Business.is_active.is_(True),
+    ).first()
+
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found.",
+        )
+
+    return {
+        "id": str(business.id),
+        "name": business.name,
+        "slug": business.slug,
+        "business_type": business.business_type,
+    }
 
 
 @router.post(

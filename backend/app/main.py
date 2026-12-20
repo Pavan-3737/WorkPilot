@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from backend.app.core.config import get_settings
@@ -69,6 +70,12 @@ app.include_router(request_appointment_router)
 app.include_router(customer_appointments_router)
 from pathlib import Path
 from fastapi.responses import FileResponse
+
+
+
+@app.get("/customer", response_class=FileResponse, include_in_schema=False)
+def customer_portal():
+    return FileResponse("backend/app/web/customer.html")
 
 @app.get("/dashboard", response_class=FileResponse, include_in_schema=False)
 def business_dashboard():

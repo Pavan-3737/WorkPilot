@@ -1370,6 +1370,238 @@ $("logoutButton").addEventListener("click", () => {
     await loadBusinesses();
   }
 })();
+
+// WORKPILOT_REQUESTS_UI_V1
+const workpilotOriginalShowPage = showPage;
+
+showPage = function(page) {
+    workpilotOriginalShowPage(page);
+    if (page === "requests") loadBusinessRequests();
+};
+
+async function loadBusinessRequests() {
+    const target = $("otherContent");
+    target.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+                <h2>Incoming repair requests</h2>
+                <p class="muted">Live requests received by your business.</p>
+            </div>
+            <button class="primary" id="refreshBusinessRequests">Refresh</button>
+        </div>
+        <div id="businessRequestList" style="margin-top:20px">Loading requests...</div>
+    `;
+
+    $("refreshBusinessRequests").addEventListener("click", loadBusinessRequests);
+
+    const list = $("businessRequestList");
+
+    try {
+        const requests = await api(
+            `/api/v1/businesses/${selectedBusiness.id}/requests/`
+        );
+
+        list.innerHTML = "";
+
+        if (!requests.length) {
+            list.textContent = "No repair requests yet. New requests will appear here.";
+            list.className = "empty";
+            return;
+        }
+
+        requests.forEach(request => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.marginBottom = "14px";
+
+            const title = document.createElement("h2");
+            title.textContent = request.title;
+
+            const status = document.createElement("p");
+            status.textContent = "Status: " + request.status;
+
+            const description = document.createElement("p");
+            description.className = "muted";
+            description.textContent = request.description || "No description provided.";
+
+            const date = document.createElement("p");
+            date.className = "muted";
+            date.textContent = "Preferred date: " + (request.preferred_date || "Not specified");
+
+
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:15px";
+
+            const review = document.createElement("button");
+            review.className = "primary";
+            review.textContent = "Mark in review";
+            review.disabled = request.status !== "pending";
+            review.addEventListener("click", async () => {
+                try {
+                    await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}`, {
+                        method: "PATCH",
+                        body: JSON.stringify({status: "in_review"})
+                    });
+                    await loadBusinessRequests();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            const quote = document.createElement("button");
+            quote.className = "primary";
+            quote.textContent = "Issue quotation";
+            quote.disabled = !["pending", "in_review"].includes(request.status);
+            quote.addEventListener("click", async () => {
+                const amount = prompt("Enter quotation amount in INR:");
+                if (amount === null) return;
+                const value = Number(amount);
+                if (!Number.isFinite(value) || value < 0) {
+                    alert("Enter a valid non-negative amount.");
+                    return;
+                }
+                const notes = prompt("Quotation notes (optional):") || "";
+                try {
+                    await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}`, {
+                        method: "PATCH",
+                        body: JSON.stringify({
+                            status: "quoted",
+                            quoted_amount: value,
+                            quote_currency: "INR",
+                            quote_notes: notes
+                        })
+                    });
+                    await loadBusinessRequests();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            actions.append(review, quote);
+            card.append(title, status, description, date, actions);
+
+            list.appendChild(card);
+        });
+    } catch (error) {
+        list.textContent = "Could not load requests: " + error.message;
+        list.className = "error";
+    }
+}
+
+
+// WORKPILOT_CREATE_REQUEST_UI_V1
+const workpilotOriginalLoadRequests = loadBusinessRequests;
+
+loadBusinessRequests = async function() {
+  await workpilotOriginalLoadRequests();
+
+  const host = $("otherContent");
+  if (!host || !selectedBusiness) return;
+  if (document.getElementById("wpCreateRequestForm")) return;
+
+  const panel = document.createElement("section");
+  panel.className = "card";
+  panel.style.marginBottom = "18px";
+
+  panel.innerHTML = `
+    <h3>Create repair request</h3>
+    <form id="wpCreateRequestForm">
+      <label>Customer</label>
+      <select id="wpRequestCustomer">
+        <option value="">Select customer (optional)</option>
+      </select>
+
+      <label>Service</label>
+      <select id="wpRequestService">
+        <option value="">Select service (optional)</option>
+      </select>
+
+      <label>Request title</label>
+      <input id="wpRequestTitle" required minlength="3" maxlength="200"
+        placeholder="e.g. Washing machine not draining">
+
+      <label>Issue description</label>
+      <textarea id="wpRequestDescription" maxlength="5000"
+        placeholder="Describe the customer's issue"></textarea>
+
+      <label>Preferred date</label>
+      <input id="wpRequestDate" type="date">
+
+      <button type="submit">Create request</button>
+      <p id="wpRequestMessage" role="status"></p>
+    </form>
+  `;
+
+  host.prepend(panel);
+
+  const customerSelect = $("wpRequestCustomer");
+  const serviceSelect = $("wpRequestService");
+
+  const addOptions = (select, items, labelFn) => {
+    (Array.isArray(items) ? items : []).forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = labelFn(item);
+      select.appendChild(option);
+    });
+  };
+
+  try {
+    const [customers, services] = await Promise.all([
+      api(`/api/v1/businesses/${selectedBusiness.id}/customers/`),
+      api(`/api/v1/businesses/${selectedBusiness.id}/services/`)
+    ]);
+
+    addOptions(
+      customerSelect,
+      customers,
+      x => x.name || x.full_name || x.email || "Customer"
+    );
+
+    addOptions(
+      serviceSelect,
+      services,
+      x => x.name || x.title || "Service"
+    );
+  } catch (e) {
+    $("wpRequestMessage").textContent =
+      "Could not load customer/service choices: " + e.message;
+  }
+
+  $("wpCreateRequestForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const message = $("wpRequestMessage");
+
+    const payload = {
+      title: $("wpRequestTitle").value.trim(),
+      description: $("wpRequestDescription").value.trim() || null,
+      customer_id: customerSelect.value || null,
+      service_id: serviceSelect.value || null,
+      preferred_date: $("wpRequestDate").value || null
+    };
+
+    message.textContent = "Creating request...";
+
+    try {
+      await api(
+        `/api/v1/businesses/${selectedBusiness.id}/requests/`,
+        {
+          method: "POST",
+          body: JSON.stringify(payload)
+        }
+      );
+
+      message.textContent = "Repair request created successfully.";
+      $("wpCreateRequestForm").reset();
+      await workpilotOriginalLoadRequests();
+
+    } catch (e) {
+      message.textContent = "Could not create request: " + e.message;
+    }
+  });
+};
+
 </script>
 </body>
 </html>
