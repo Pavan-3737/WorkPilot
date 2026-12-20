@@ -598,6 +598,35 @@ function renderServiceRequests(loading = false, error = "") {
       addAction("Decline", () => updateRequestStatus(item, "declined"));
       addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
     } else if (item.status === "accepted") {
+      addAction("Schedule appointment", async () => {
+        const startAt = prompt("Appointment date and time (YYYY-MM-DDTHH:MM):");
+        if (!startAt) return;
+        const proposed = new Date(startAt);
+        if (Number.isNaN(proposed.getTime()) || proposed <= new Date()) {
+          alert("Please enter a valid future date and time.");
+          return;
+        }
+        const duration = Number(prompt("Duration in minutes (15?480):", "60"));
+        if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
+          alert("Duration must be between 15 and 480 minutes.");
+          return;
+        }
+        const notes = prompt("Business notes (optional):", "") || "";
+        try {
+          await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${item.id}/appointment`, {
+            method: "POST",
+            body: JSON.stringify({
+              proposed_start_at: proposed.toISOString(),
+              duration_minutes: duration,
+              business_notes: notes
+            })
+          });
+          alert("Appointment proposed successfully.");
+          window.location.reload();
+        } catch (error) {
+          alert("Could not schedule appointment: " + error.message);
+        }
+      });
       addAction("Mark completed", () => updateRequestStatus(item, "completed"));
       addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
     }
