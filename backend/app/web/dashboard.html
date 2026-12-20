@@ -676,6 +676,46 @@ tr:hover td {
 
 </style>
 
+
+<style id="workpilot-3-command-centre">
+.wp3-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px;margin:0 0 20px;border:1px solid #e6eaf5;border-radius:20px;background:linear-gradient(120deg,#f7f9ff,#f0f7ff)}
+.wp3-welcome h2{font-size:25px;letter-spacing:-.7px;margin:7px 0;color:#172554}
+.wp3-welcome p{margin:0;color:#64748b;font-size:13px}
+.wp3-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.25px;color:#6475b9}
+.wp3-refresh,.wp3-text-button{border:1px solid #dce4f5;background:#fff;color:#354a91;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.wp3-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.wp3-metric,.wp3-panel{background:#fff;border:1px solid #e8ecf4;border-radius:16px;padding:19px;box-shadow:0 4px 16px rgba(28,46,90,.035);min-width:0}
+.wp3-metric-top{display:flex;gap:8px;align-items:center;color:#64748b;font-size:12px;font-weight:650}
+.wp3-metric strong{display:block;font-size:30px;letter-spacing:-1px;color:#172554;margin:14px 0 5px}
+.wp3-metric small,.wp3-footer-note,.wp3-updated{color:#8290a7;font-size:11px}
+.wp3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:17px}
+.wp3-panel h3{font-size:16px;color:#1e2b4b;margin:7px 0 17px}
+.wp3-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.wp3-panel-heading h3{margin:5px 0 0}
+.wp3-pipeline>div{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2f7;color:#536078;font-size:13px}
+.wp3-pipeline strong{margin-left:auto;color:#1e2b4b}
+.wp3-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.wp3-dot.pending{background:#e9a23b}.wp3-dot.review{background:#6386d9}.wp3-dot.quoted{background:#8b78d6}.wp3-dot.completed{background:#35a985}
+.wp3-footer-note{padding-top:14px}
+.wp3-appointment-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wp3-appointment-stats>div{background:#f7f9fd;border-radius:12px;padding:13px}
+.wp3-appointment-stats strong{display:block;font-size:22px;color:#24386c}
+.wp3-appointment-stats span{font-size:11px;color:#77849b}
+.wp3-activity-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f2f7}
+.wp3-activity-row strong{display:block;color:#273653;font-size:12px}
+.wp3-activity-row small{display:block;color:#8a96a9;font-size:10px;margin-top:5px}
+.wp3-status{background:#f0f4ff;color:#5269a8;padding:5px 8px;border-radius:20px;font-size:10px;white-space:nowrap}
+.wp3-empty{color:#8a96a9;font-size:12px;padding:12px 0}
+.wp3-updated{padding:5px 2px}
+.wp3-bar-row{margin:15px 0}
+.wp3-bar-row>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#64748b;text-transform:capitalize;margin-bottom:7px}
+.wp3-bar-row strong{color:#273653}
+.wp3-bar-track{height:8px;background:#edf1f8;border-radius:10px;overflow:hidden}
+.wp3-bar-track span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8297e5,#69b6ce)}
+@media(max-width:900px){.wp3-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wp3-grid{grid-template-columns:1fr}.wp3-welcome{align-items:flex-start;flex-direction:column}.wp3-metrics{gap:9px}.wp3-metric{padding:14px}.wp3-metric strong{font-size:25px}}
+</style>
+
 </head>
 
 <style id="workpilot-2-design-layer">
@@ -2372,96 +2412,223 @@ function renderAppointments(loading = false, error = "") {
   root.appendChild(list);
 }
 
+
 async function loadAnalytics() {
   const root = $("otherContent");
-  root.innerHTML = "";
-  root.append(
-    requestElement("h2", "", "Business analytics"),
-    requestElement("p", "muted", "Live operational figures from your WorkPilot records.")
-  );
-  const refresh = requestElement("button", "", "Refresh analytics");
-  refresh.type = "button";
-  refresh.addEventListener("click", loadAnalytics);
-  root.appendChild(refresh);
+  if (!root || !selectedBusiness) return;
+
+  root.innerHTML = `
+    <section class="wp3-welcome">
+      <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
+      <h2>Analytics</h2><p>Understand request and appointment activity.</p></div>
+    </section>
+    <section class="wp3-panel"><p class="wp3-empty">Loading your business analytics?</p></section>`;
 
   try {
     const businessId = encodeURIComponent(selectedBusiness.id);
     const data = await api(`/api/v1/businesses/${businessId}/analytics`);
-    const requests = data.requests || {};
-    const appointments = data.appointments || {};
-    const cards = [
-      ["Total requests", Object.values(requests).reduce((a, b) => a + Number(b || 0), 0)],
-      ["Open requests", ["pending", "in_review", "quoted", "accepted"].reduce((n, key) => n + Number(requests[key] || 0), 0)],
-      ["Completed jobs", Number(requests.completed || 0)],
-      ["Confirmed appointments", Number(appointments.confirmed || 0)],
-      ["Pending confirmations", Number(appointments.proposed || 0)],
-      ["Cancelled appointments", Number(appointments.cancelled || 0)]
-    ];
-    const grid = requestElement("div", "request-summary");
-    cards.forEach(([label, value]) => {
-      const stat = requestElement("div", "request-stat");
-      stat.append(requestElement("span", "metric-label", label),
-        requestElement("strong", "", String(value)));
-      grid.appendChild(stat);
-    });
-    root.appendChild(grid);
 
+    const requestData = data.requests || {};
+    const appointmentData = data.appointments || {};
     const money = value => "\u20B9" + Number(value || 0).toLocaleString("en-IN", {
-      minimumFractionDigits: 2, maximumFractionDigits: 2
+      maximumFractionDigits: 0
     });
-    const values = requestElement("div", "request-card");
-    values.append(
-      requestElement("h3", "", "Quotation overview"),
-      requestElement("p", "", "Total quoted value (INR): " + money(data.quoted_value_inr)),
-      requestElement("p", "", "Completed jobs' quoted value (INR): " + money(data.completed_quoted_value_inr)),
-      requestElement("p", "muted", "These are quotation values, not collected payments or verified revenue.")
-    );
-    root.appendChild(values);
 
-    const history = requestElement("div", "request-card");
-    history.appendChild(requestElement("h3", "", "Request status breakdown"));
-    Object.entries(requests).sort(([a], [b]) => a.localeCompare(b)).forEach(([status, count]) => {
-      history.appendChild(requestElement("p", "", status.replaceAll("_", " ") + ": " + count));
-    });
-    root.appendChild(history);
+    const entries = object => Object.entries(object)
+      .filter(([, value]) => Number(value) > 0)
+      .sort((a, b) => Number(b[1]) - Number(a[1]));
+
+    const chart = (heading, values) => {
+      const rows = entries(values);
+      const max = Math.max(1, ...rows.map(([, value]) => Number(value)));
+      return `
+        <section class="wp3-panel">
+          <h3>${heading}</h3>
+          ${rows.length ? rows.map(([label, value]) => `
+            <div class="wp3-bar-row">
+              <div><span>${String(label).replaceAll("_", " ")}</span><strong>${Number(value)}</strong></div>
+              <div class="wp3-bar-track"><span style="width:${Math.max(3, Number(value) / max * 100)}%"></span></div>
+            </div>`).join("") : `<p class="wp3-empty">No data available yet.</p>`}
+        </section>`;
+    };
+
+    root.innerHTML = `
+      <section class="wp3-welcome">
+        <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
+        <h2>Analytics</h2><p>A snapshot of your recorded business activity.</p></div>
+        <button class="wp3-refresh" id="wp3AnalyticsRefresh" type="button">? Refresh</button>
+      </section>
+      <section class="wp3-metrics">
+        <article class="wp3-metric"><div class="wp3-metric-top">Quoted value</div>
+          <strong>${money(data.quoted_value_inr)}</strong><small>Total quotation value recorded</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Completed quote value</div>
+          <strong>${money(data.completed_quoted_value_inr)}</strong><small>Value associated with completed requests</small></article>
+      </section>
+      <div class="wp3-grid">
+        ${chart("Repair request status", requestData)}
+        ${chart("Appointment status", appointmentData)}
+      </div>
+      <p class="wp3-updated">Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.</p>
+    `;
+
+    $("wp3AnalyticsRefresh")?.addEventListener("click", () => loadAnalytics());
   } catch (error) {
-    root.appendChild(requestElement("div", "request-message request-error", error.message || "Could not load analytics."));
+    root.innerHTML = `
+      <section class="wp3-panel">
+        <h2>Analytics could not be loaded</h2>
+        <p class="wp3-empty">${String(error.message || "Please try again.")}</p>
+        <button class="wp3-refresh" id="wp3AnalyticsRetry" type="button">Try again</button>
+      </section>`;
+    $("wp3AnalyticsRetry")?.addEventListener("click", () => loadAnalytics());
   }
 }
 
 
 
-// WORKPILOT_LIVE_OVERVIEW_RENDERER_V1
-function renderLiveOverview(){
-  const requests=Array.isArray(serviceRequests)?serviceRequests:[];
-  const appointments=Array.isArray(businessAppointments)?businessAppointments:[];
-  const customers=Array.isArray(businessCustomers)?businessCustomers:[];
-  const count=(items,status)=>items.filter(x=>String(x.status||"").toLowerCase().replaceAll("-","_")===status).length;
-  const pending=count(requests,"pending"), review=count(requests,"in_review");
-  const proposed=count(appointments,"proposed"), confirmed=count(appointments,"confirmed");
-  const values={
-    wpTotalRequests:requests.length,
-    wpOpenRequests:pending+review+" awaiting review",
-    wpTotalCustomers:customers.length,
-    wpTotalAppointments:appointments.length,
-    wpConfirmedAppointments:confirmed+" confirmed",
-    wpNeedsAttention:pending+review+proposed,
-    wpPendingRequests:pending,
-    wpInReviewRequests:review,
-    wpQuotedRequests:count(requests,"quoted"),
-    wpCompletedRequests:count(requests,"completed"),
-    wpProposedAppointments:proposed,
-    wpConfirmedAppointmentsCount:confirmed,
-    wpDeclinedAppointments:count(appointments,"declined"),
-    wpCancelledAppointments:count(appointments,"cancelled")
+
+function renderLiveOverview() {
+  const root = $("overviewContent");
+  if (!root) return;
+
+  const requests = Array.isArray(serviceRequests) ? serviceRequests : [];
+  const appointments = Array.isArray(businessAppointments) ? businessAppointments : [];
+  const customers = Array.isArray(businessCustomers) ? businessCustomers : [];
+
+  const statusOf = item => String(item.status || "").toLowerCase().replaceAll("-", "_");
+  const count = (items, status) => items.filter(item => statusOf(item) === status).length;
+
+  const pending = count(requests, "pending");
+  const review = count(requests, "in_review");
+  const quoted = count(requests, "quoted");
+  const completed = count(requests, "completed");
+  const proposed = count(appointments, "proposed");
+  const confirmed = count(appointments, "confirmed");
+  const declined = count(appointments, "declined");
+  const cancelled = count(appointments, "cancelled");
+  const attention = pending + review + proposed;
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+
+  const dateLabel = value => {
+    if (!value) return "Date not set";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? escapeHtml(value)
+      : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
   };
-  Object.entries(values).forEach(([id,value])=>{
-    const el=document.getElementById(id);
-    if(el)el.textContent=value;
+
+  const recentRequests = [...requests]
+    .filter(item => ["pending", "in_review", "quoted"].includes(statusOf(item)))
+    .sort((a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0))
+    .slice(0, 5);
+
+  const recentAppointments = [...appointments]
+    .filter(item => ["proposed", "confirmed"].includes(statusOf(item)))
+    .sort((a, b) => new Date(a.proposed_start_at || 0) - new Date(b.proposed_start_at || 0))
+    .slice(0, 5);
+
+  const metric = (label, value, note, id, icon) => `
+    <article class="wp3-metric">
+      <div class="wp3-metric-top"><span>${icon}</span><span>${label}</span></div>
+      <strong id="${id}">${value}</strong>
+      <small>${note}</small>
+    </article>`;
+
+  root.innerHTML = `
+    <section class="wp3-welcome">
+      <div>
+        <span class="wp3-eyebrow">BUSINESS COMMAND CENTRE</span>
+        <h2>Your business at a glance</h2>
+        <p>Track customer requests, appointments and daily operations in one place.</p>
+      </div>
+      <button class="wp3-refresh" id="wp3Refresh" type="button">? Refresh data</button>
+    </section>
+
+    <section class="wp3-metrics">
+      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "?")}
+      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "?")}
+      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "?")}
+      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "?")}
+    </section>
+
+    <div class="wp3-grid">
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">WORK QUEUE</span><h3>Request pipeline</h3></div>
+          <button class="wp3-text-button" data-wp3-page="requests">View requests ?</button>
+        </div>
+        <div class="wp3-pipeline">
+          <div><span class="wp3-dot pending"></span><span>Pending</span><strong id="wpPendingRequests">${pending}</strong></div>
+          <div><span class="wp3-dot review"></span><span>In review</span><strong id="wpInReviewRequests">${review}</strong></div>
+          <div><span class="wp3-dot quoted"></span><span>Quoted</span><strong id="wpQuotedRequests">${quoted}</strong></div>
+          <div><span class="wp3-dot completed"></span><span>Completed</span><strong id="wpCompletedRequests">${completed}</strong></div>
+        </div>
+        <div class="wp3-footer-note">Open requests: <strong id="wpOpenRequests">${pending + review}</strong></div>
+      </section>
+
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div>
+          <button class="wp3-text-button" data-wp3-page="appointments">View calendar ?</button>
+        </div>
+        <div class="wp3-appointment-stats">
+          <div><strong id="wpProposedAppointments">${proposed}</strong><span>Proposed</span></div>
+          <div><strong id="wpConfirmedAppointmentsCount">${confirmed}</strong><span>Confirmed</span></div>
+          <div><strong id="wpDeclinedAppointments">${declined}</strong><span>Declined</span></div>
+          <div><strong id="wpCancelledAppointments">${cancelled}</strong><span>Cancelled</span></div>
+        </div>
+        <div class="wp3-footer-note">Customer confirmation remains part of the booking process.</div>
+      </section>
+    </div>
+
+    <div class="wp3-grid">
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">LATEST ACTIVITY</span><h3>Requests needing attention</h3></div>
+        </div>
+        <div class="wp3-activity">
+          ${recentRequests.length ? recentRequests.map(item => `
+            <div class="wp3-activity-row">
+              <div><strong>${escapeHtml(item.title || "Service request")}</strong>
+                <small>${escapeHtml(statusOf(item).replaceAll("_", " "))} ? ${dateLabel(item.created_at)}</small>
+              </div>
+              <span class="wp3-status">${escapeHtml(statusOf(item).replaceAll("_", " "))}</span>
+            </div>`).join("") : `<p class="wp3-empty">No active requests at the moment.</p>`}
+        </div>
+      </section>
+
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">UPCOMING WORK</span><h3>Appointments</h3></div>
+        </div>
+        <div class="wp3-activity">
+          ${recentAppointments.length ? recentAppointments.map(item => `
+            <div class="wp3-activity-row">
+              <div><strong>${escapeHtml(item.service_name || item.title || "Service appointment")}</strong>
+                <small>${dateLabel(item.proposed_start_at)}</small>
+              </div>
+              <span class="wp3-status">${escapeHtml(statusOf(item))}</span>
+            </div>`).join("") : `<p class="wp3-empty">No proposed or confirmed appointments.</p>`}
+        </div>
+      </section>
+    </div>
+
+    <p class="wp3-updated" id="wpOverviewUpdated">Dashboard data loaded from your business records.</p>
+  `;
+
+  root.querySelector("#wp3Refresh")?.addEventListener("click", () => loadLiveOverview());
+  root.querySelectorAll("[data-wp3-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.wp3Page));
   });
-  const updated=document.getElementById("wpOverviewUpdated");
-  if(updated)updated.textContent="Refreshed from your business records";
+
+  const confirmedNode = $("wpConfirmedAppointments");
+  if (confirmedNode) confirmedNode.textContent = String(confirmed);
 }
+
+
+
 
 async function loadLiveOverview(){
   if(!selectedBusiness)return;
