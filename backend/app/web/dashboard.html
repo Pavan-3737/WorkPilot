@@ -120,13 +120,17 @@ h2{font-size:17px;margin:0 0 8px}
     <h2 style="margin-top:30px">Welcome back</h2>
     <p class="subtitle">Sign in to manage your repair service business.</p>
     <form id="loginForm">
+      <label id="fullNameLabel" for="fullName" class="hidden">Full name</label>
+      <input id="fullName" class="hidden" type="text" autocomplete="name" minlength="2" maxlength="150" placeholder="Your full name">
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
       <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+      <input id="password" type="password" autocomplete="current-password" minlength="12" required placeholder="At least 12 characters">
       <button class="primary full" id="loginButton" type="submit">Sign in</button>
-      <p style="text-align:right;font-size:13px;margin-top:14px;"><a href="/api/v1/auth/forgot-password" style="color:#5267df;text-decoration:none;">Forgot password?</a></p>
+      <p id="forgotPasswordLink" style="text-align:right;font-size:13px;margin-top:14px;"><a href="/api/v1/auth/forgot-password" style="color:#5267df;text-decoration:none;">Forgot password?</a></p>
+      <p style="font-size:13px;margin-top:14px;text-align:center;"><span id="authToggleText">Don't have an account?</span> <a href="#" id="toggleAuthMode" style="color:#5267df;text-decoration:none;">Create account</a></p>
       <p id="loginError" class="error"></p>
+      <p id="loginSuccess" style="color:#16804a;font-size:14px;" role="status"></p>
     </form>
   </div>
 </div>
@@ -223,6 +227,28 @@ async function api(path, options = {}) {
   return data;
 }
 
+let authMode = "login";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signingUp = mode === "signup";
+  $("fullNameLabel").classList.toggle("hidden", !signingUp);
+  $("fullName").classList.toggle("hidden", !signingUp);
+  $("fullName").required = signingUp;
+  $("password").autocomplete = signingUp ? "new-password" : "current-password";
+  $("loginButton").textContent = signingUp ? "Create account" : "Sign in";
+  $("authToggleText").textContent = signingUp ? "Already have an account?" : "Don't have an account?";
+  $("toggleAuthMode").textContent = signingUp ? "Sign in" : "Create account";
+  $("forgotPasswordLink").classList.toggle("hidden", signingUp);
+  $("loginError").textContent = "";
+  $("loginSuccess").textContent = "";
+}
+
+$("toggleAuthMode").addEventListener("click", event => {
+  event.preventDefault();
+  setAuthMode(authMode === "login" ? "signup" : "login");
+});
+
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
   const button = $("loginButton");
@@ -230,16 +256,22 @@ $("loginForm").addEventListener("submit", async event => {
   button.textContent = "Signing in...";
   $("loginError").textContent = "";
   try {
-    const response = await fetch("/api/v1/auth/login", {
+    const response = await fetch(authMode === "signup" ? "/api/v1/auth/register" : "/api/v1/auth/login", {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({
-        email: $("email").value.trim(),
-        password: $("password").value
-      })
+      body: JSON.stringify(authMode === "signup"
+        ? {full_name: $("fullName").value.trim(), email: $("email").value, password: $("password").value}
+        : {email: $("email").value, password: $("password").value})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Login failed.");
+    if (authMode === "signup") {
+      $("loginSuccess").textContent = "Account created. Check your email for the verification link before signing in.";
+      $("loginForm").reset();
+      setAuthMode("login");
+      $("loginSuccess").textContent = "Account created. Check your email for the verification link before signing in.";
+      return;
+    }
     accessToken = data.access_token;
     sessionStorage.setItem("workpilot_token", accessToken);
     await loadBusinesses();
@@ -247,7 +279,7 @@ $("loginForm").addEventListener("submit", async event => {
     $("loginError").textContent = error.message;
   } finally {
     button.disabled = false;
-    button.textContent = "Sign in";
+    button.textContent = authMode === "signup" ? "Create account" : "Sign in";
   }
 });
 
