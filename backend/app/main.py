@@ -10,6 +10,7 @@ from backend.app.api.team import router as team_router
 from backend.app.api.services import router as services_router
 from backend.app.api.customers import router as customers_router
 from backend.app.api.service_requests import customer_router as customer_service_requests_router, router as service_requests_router
+from backend.app.api.analytics import router as analytics_router
 
 
 settings = get_settings()
@@ -27,6 +28,7 @@ app.include_router(services_router)
 app.include_router(customers_router)
 app.include_router(service_requests_router)
 app.include_router(customer_service_requests_router)
+app.include_router(analytics_router)
 
 
 @app.get("/")

@@ -224,8 +224,38 @@ async function loadRequests() {
     }
     const host = $("requestList");
     host.replaceChildren();
+
+    const updates = [];
+    requests.forEach(request => {
+      if (request.status === "quoted") updates.push("A quotation is ready for " + request.title + ".");
+      if (request.status === "accepted") updates.push("Your quotation was accepted for " + request.title + ".");
+      if (request.status === "completed") updates.push(request.title + " was marked completed by the business.");
+    });
+    appointments.forEach(appointment => {
+      const related = requests.find(request => request.id === appointment.service_request_id);
+      const title = related ? related.title : "Your service request";
+      if (appointment.status === "proposed") updates.push("A new appointment time is waiting for your confirmation for " + title + ".");
+      if (appointment.status === "confirmed") updates.push("Your appointment is confirmed for " + title + ".");
+      if (appointment.status === "declined") updates.push("The appointment proposal was declined for " + title + ".");
+      if (appointment.status === "cancelled") updates.push("The appointment was cancelled for " + title + ".");
+    });
+    if (updates.length) {
+      const updatePanel = document.createElement("section");
+      updatePanel.className = "request";
+      const updateHeading = document.createElement("h3");
+      updateHeading.textContent = "Your updates";
+      updatePanel.appendChild(updateHeading);
+      updates.slice(0, 8).forEach(message => {
+        const line = document.createElement("p");
+        line.className = "muted";
+        line.textContent = "• " + message;
+        updatePanel.appendChild(line);
+      });
+      host.appendChild(updatePanel);
+    }
+
     if (!requests.length) {
-      host.textContent = "No repair requests yet.";
+      if (!updates.length) host.textContent = "No repair requests yet.";
       return;
     }
     requests.forEach(request => {
@@ -291,6 +321,14 @@ async function loadRequests() {
 
           card.append(confirmAppointment, declineAppointment);
         }
+
+        if (["proposed", "confirmed"].includes(appointment.status)) {
+          const cancelAppointment = document.createElement("button");
+          cancelAppointment.textContent = "Cancel appointment";
+          cancelAppointment.className = "danger";
+          cancelAppointment.onclick = () => cancelCustomerAppointment(appointment.id);
+          card.append(cancelAppointment);
+        }
       }
 
       host.append(card);
@@ -313,6 +351,20 @@ async function decideAppointment(appointmentId, decision) {
     alert(error.message);
   }
 }
+
+async function cancelCustomerAppointment(appointmentId) {
+  if (!confirm("Cancel this appointment? The business will see the cancellation.")) return;
+  try {
+    await api(
+      `/api/v1/customer/appointments/${appointmentId}/cancel`,
+      {method: "POST"}
+    );
+    await loadRequests();
+  } catch (error) {
+    alert(error.message || "Could not cancel the appointment.");
+  }
+}
+
 
 async function decideQuote(requestId, decision) {
   if (!confirm("Are you sure you want to " + decision + " this quotation?")) return;

@@ -141,6 +141,7 @@ h2{font-size:17px;margin:0 0 8px}
     <div class="nav-label">WORKSPACE</div>
     <nav class="nav">
       <button class="active" data-page="overview">â–¦ &nbsp;<span>Overview</span></button>
+      <button data-page="analytics">Analytics</button>
       <button data-page="requests">â–¤ &nbsp;<span>Repair requests</span></button>
       <button data-page="appointments">â–£ &nbsp;<span>Appointments</span></button>
       <button data-page="customers">â™™ &nbsp;<span>Customers</span></button>
@@ -1196,6 +1197,7 @@ function renderTeam(members) {
 // WORKPILOT_APPOINTMENTS_V1
 let businessAppointments = [];
 let appointmentsLoading = false;
+let appointmentStatusFilter = "all";
 
 async function loadAppointments() {
   if (!selectedBusiness || appointmentsLoading) return;
@@ -1235,6 +1237,26 @@ function renderAppointments(loading = false, error = "") {
   refresh.disabled = loading || appointmentsLoading;
   refresh.addEventListener("click", loadAppointments);
   toolbar.appendChild(refresh);
+  const statusFilter = requestElement("select");
+  statusFilter.setAttribute("aria-label", "Filter appointment history by status");
+  [
+    ["all", "All appointment history"],
+    ["proposed", "Proposed"],
+    ["confirmed", "Confirmed"],
+    ["declined", "Declined"],
+    ["cancelled", "Cancelled"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    statusFilter.appendChild(option);
+  });
+  statusFilter.value = appointmentStatusFilter;
+  statusFilter.addEventListener("change", () => {
+    appointmentStatusFilter = statusFilter.value;
+    renderAppointments(false);
+  });
+  toolbar.appendChild(statusFilter);
   root.appendChild(toolbar);
 
   if (error) {
@@ -1270,8 +1292,16 @@ function renderAppointments(loading = false, error = "") {
   }
 
   const list = requestElement("div", "request-list");
+  const visibleAppointments = appointmentStatusFilter === "all"
+    ? businessAppointments
+    : businessAppointments.filter(item => item.status === appointmentStatusFilter);
 
-  businessAppointments.forEach(item => {
+  if (!visibleAppointments.length) {
+    root.appendChild(requestElement("div", "request-message", "No appointments match this history filter."));
+    return;
+  }
+
+  visibleAppointments.forEach(item => {
     const card = requestElement("article", "request-card");
     const heading = requestElement("h3", "", "Appointment");
     const date = item.proposed_start_at
@@ -1288,6 +1318,48 @@ function renderAppointments(loading = false, error = "") {
     );
 
     if (["proposed", "confirmed"].includes(item.status)) {
+      const reschedule = requestElement("button", "", "Reschedule appointment");
+      reschedule.type = "button";
+      reschedule.addEventListener("click", async () => {
+        const current = new Date(item.proposed_start_at);
+        const localDefault = new Date(current.getTime() - current.getTimezoneOffset() * 60000)
+          .toISOString().slice(0, 16);
+        const startAt = prompt("New appointment date and time (YYYY-MM-DDTHH:MM):", localDefault);
+        if (!startAt) return;
+        const proposed = new Date(startAt);
+        if (Number.isNaN(proposed.getTime()) || proposed <= new Date()) {
+          alert("Please enter a valid future date and time.");
+          return;
+        }
+        const durationInput = prompt("Duration in minutes (15–480):", String(item.duration_minutes));
+        if (durationInput === null) return;
+        const duration = Number(durationInput);
+        if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
+          alert("Duration must be between 15 and 480 minutes.");
+          return;
+        }
+        const notes = prompt("Business notes (optional):", item.business_notes || "");
+        if (notes === null) return;
+        reschedule.disabled = true;
+        try {
+          const businessId = encodeURIComponent(selectedBusiness.id);
+          await api(`/api/v1/businesses/${businessId}/appointments/${encodeURIComponent(item.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              proposed_start_at: proposed.toISOString(),
+              duration_minutes: duration,
+              business_notes: notes
+            })
+          });
+          alert("New time proposed. The customer must confirm it again.");
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message || "Could not reschedule the appointment.");
+          reschedule.disabled = false;
+        }
+      });
+      card.appendChild(reschedule);
+
       const cancel = requestElement("button", "", "Cancel appointment");
       cancel.type = "button";
       cancel.addEventListener("click", async () => {
@@ -1315,6 +1387,64 @@ function renderAppointments(loading = false, error = "") {
   root.appendChild(list);
 }
 
+async function loadAnalytics() {
+  const root = $("otherContent");
+  root.innerHTML = "";
+  root.append(
+    requestElement("h2", "", "Business analytics"),
+    requestElement("p", "muted", "Live operational figures from your WorkPilot records.")
+  );
+  const refresh = requestElement("button", "", "Refresh analytics");
+  refresh.type = "button";
+  refresh.addEventListener("click", loadAnalytics);
+  root.appendChild(refresh);
+
+  try {
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    const data = await api(`/api/v1/businesses/${businessId}/analytics`);
+    const requests = data.requests || {};
+    const appointments = data.appointments || {};
+    const cards = [
+      ["Total requests", Object.values(requests).reduce((a, b) => a + Number(b || 0), 0)],
+      ["Open requests", ["pending", "in_review", "quoted", "accepted"].reduce((n, key) => n + Number(requests[key] || 0), 0)],
+      ["Completed jobs", Number(requests.completed || 0)],
+      ["Confirmed appointments", Number(appointments.confirmed || 0)],
+      ["Pending confirmations", Number(appointments.proposed || 0)],
+      ["Cancelled appointments", Number(appointments.cancelled || 0)]
+    ];
+    const grid = requestElement("div", "request-summary");
+    cards.forEach(([label, value]) => {
+      const stat = requestElement("div", "request-stat");
+      stat.append(requestElement("span", "metric-label", label),
+        requestElement("strong", "", String(value)));
+      grid.appendChild(stat);
+    });
+    root.appendChild(grid);
+
+    const money = value => "₹" + Number(value || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+    const values = requestElement("div", "request-card");
+    values.append(
+      requestElement("h3", "", "Quotation overview"),
+      requestElement("p", "", "Total quoted value (INR): " + money(data.quoted_value_inr)),
+      requestElement("p", "", "Completed jobs' quoted value (INR): " + money(data.completed_quoted_value_inr)),
+      requestElement("p", "muted", "These are quotation values, not collected payments or verified revenue.")
+    );
+    root.appendChild(values);
+
+    const history = requestElement("div", "request-card");
+    history.appendChild(requestElement("h3", "", "Request status breakdown"));
+    Object.entries(requests).sort(([a], [b]) => a.localeCompare(b)).forEach(([status, count]) => {
+      history.appendChild(requestElement("p", "", status.replaceAll("_", " ") + ": " + count));
+    });
+    root.appendChild(history);
+  } catch (error) {
+    root.appendChild(requestElement("div", "request-message request-error", error.message || "Could not load analytics."));
+  }
+}
+
+
 function showPage(page) {
   document.querySelectorAll(".nav button").forEach(button => {
     button.classList.toggle("active", button.dataset.page === page);
@@ -1325,7 +1455,8 @@ function showPage(page) {
 
   const pages = {
     requests: ["Repair requests", "Manage customer repair enquiries and service requests."],
-    appointments: ["Appointments", "Manage and review your business appointments."],
+    appointments: ["Appointments", "Manage appointments and review appointment history."],
+    analytics: ["Analytics", "Track live requests, appointments and quotation values."],
     customers: ["Customers", "View and manage your customer relationships."],
     services: ["Services", "Manage the services your business offers."],
     team: ["Team", "Manage your business team members."],
@@ -1346,6 +1477,11 @@ function showPage(page) {
 
   if (page === "appointments") {
     loadAppointments();
+    return;
+  }
+
+  if (page === "analytics") {
+    loadAnalytics();
     return;
   }
 

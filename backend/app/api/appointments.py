@@ -148,6 +148,7 @@ def business_cancel_appointment(
         )
 
     appointment.status = "cancelled"
+    appointment.customer_responded_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(appointment)
     return appointment
@@ -326,6 +327,55 @@ def customer_decide_appointment(
     appointment.status = decision.status
     appointment.customer_responded_at = datetime.now(timezone.utc)
 
+    db.commit()
+    db.refresh(appointment)
+    return appointment
+
+
+@customer_router.post(
+    "/api/v1/customer/appointments/{appointment_id}/cancel",
+    response_model=AppointmentResponse,
+)
+def customer_cancel_appointment(
+    appointment_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
+):
+    statement = (
+        select(Appointment)
+        .join(
+            ServiceRequest,
+            Appointment.service_request_id == ServiceRequest.id,
+        )
+        .join(Customer, ServiceRequest.customer_id == Customer.id)
+        .join(Business, ServiceRequest.business_id == Business.id)
+        .where(
+            Appointment.id == appointment_id,
+            Customer.user_id == current_user.id,
+            Customer.is_active.is_(True),
+            Business.is_active.is_(True),
+        )
+    )
+    appointment = db.scalar(statement)
+
+    if appointment is None:
+        raise HTTPException(status_code=404, detail="Appointment not found.")
+
+    request = db.get(ServiceRequest, appointment.service_request_id)
+    if request is None or request.status != "accepted":
+        raise HTTPException(
+            status_code=409,
+            detail="The service request must remain accepted to cancel the appointment.",
+        )
+
+    if appointment.status not in ("proposed", "confirmed"):
+        raise HTTPException(
+            status_code=409,
+            detail="Only proposed or confirmed appointments can be cancelled.",
+        )
+
+    appointment.status = "cancelled"
+    appointment.customer_responded_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(appointment)
     return appointment
