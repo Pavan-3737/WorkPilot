@@ -67,3 +67,10 @@ from backend.app.api.appointments import (
 app.include_router(business_appointments_router)
 app.include_router(request_appointment_router)
 app.include_router(customer_appointments_router)
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+@app.get("/dashboard", response_class=FileResponse, include_in_schema=False)
+def business_dashboard():
+    dashboard_file = Path(__file__).parent / "web" / "dashboard.html"
+    return FileResponse(dashboard_file, media_type="text/html")

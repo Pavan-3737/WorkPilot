@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     email_from: str | None = None
     app_base_url: str = "http://localhost:8000"
     email_verification_expire_minutes: int = Field(default=30, ge=5, le=1440)
+    password_reset_expire_minutes: int = Field(default=30, ge=5, le=1440)
     access_token_expire_minutes: int = Field(
         default=30,
         ge=5,

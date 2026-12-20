@@ -33,10 +33,11 @@ router = APIRouter(
 @router.get("/", response_model=list[CustomerResponse])
 def list_customers(
     business_id: uuid.UUID,
+    include_inactive: bool = False,
     db: Session = Depends(get_db),
     membership=Depends(require_business_permission("view_business")),
 ):
-    return get_business_customers(db, business_id)
+    return get_business_customers(db, business_id, include_inactive=include_inactive)
 
 
 @router.post(
