@@ -2456,7 +2456,7 @@ async function loadAnalytics() {
       <section class="wp3-welcome">
         <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
         <h2>Analytics</h2><p>A snapshot of your recorded business activity.</p></div>
-        <button class="wp3-refresh" id="wp3AnalyticsRefresh" type="button">? Refresh</button>
+        <button class="wp3-refresh" id="wp3AnalyticsRefresh" type="button">Refresh</button>
       </section>
       <section class="wp3-metrics">
         <article class="wp3-metric"><div class="wp3-metric-top">Quoted value</div>
@@ -2543,21 +2543,21 @@ function renderLiveOverview() {
         <h2>Your business at a glance</h2>
         <p>Track customer requests, appointments and daily operations in one place.</p>
       </div>
-      <button class="wp3-refresh" id="wp3Refresh" type="button">? Refresh data</button>
+      <button class="wp3-refresh" id="wp3Refresh" type="button">Refresh data</button>
     </section>
 
     <section class="wp3-metrics">
-      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "?")}
-      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "?")}
-      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "?")}
-      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "?")}
+      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "REQ")}
+      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "!")}
+      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "CUS")}
+      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "CAL")}
     </section>
 
     <div class="wp3-grid">
       <section class="wp3-panel">
         <div class="wp3-panel-heading">
           <div><span class="wp3-eyebrow">WORK QUEUE</span><h3>Request pipeline</h3></div>
-          <button class="wp3-text-button" data-wp3-page="requests">View requests ?</button>
+          <button class="wp3-text-button" data-wp3-page="requests">Open requests</button>
         </div>
         <div class="wp3-pipeline">
           <div><span class="wp3-dot pending"></span><span>Pending</span><strong id="wpPendingRequests">${pending}</strong></div>
@@ -2571,7 +2571,7 @@ function renderLiveOverview() {
       <section class="wp3-panel">
         <div class="wp3-panel-heading">
           <div><span class="wp3-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div>
-          <button class="wp3-text-button" data-wp3-page="appointments">View calendar ?</button>
+          <button class="wp3-text-button" data-wp3-page="appointments">Open calendar</button>
         </div>
         <div class="wp3-appointment-stats">
           <div><strong id="wpProposedAppointments">${proposed}</strong><span>Proposed</span></div>
