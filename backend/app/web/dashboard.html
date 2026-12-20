@@ -589,6 +589,7 @@ function renderServiceRequests(loading = false, error = "") {
     };
 
     if (item.status === "pending") {
+      addAction("Issue quotation", () => issueRequestQuote(item));
       addAction("Start review", () => updateRequestStatus(item, "in_review"));
       addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
     } else if (item.status === "in_review") {
@@ -768,26 +769,56 @@ async function issueRequestQuote(item) {
     const service = await getWorkpilotServiceForRequest(item);
     const currency = service?.currency || "INR";
     const suggestion = service?.base_price == null ? "" : String(service.base_price);
+
     const promptText = suggestion
       ? `Suggested base price: ${currency} ${suggestion} (editable). Enter final quotation amount:`
       : `Enter quotation amount in ${currency}:`;
+
     const rawAmount = prompt(promptText, suggestion);
     if (rawAmount === null) return;
-    const amount = Number(rawAmount.trim());
-    if (!Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(rawAmount.trim())) {
+
+    const amountText = rawAmount.trim();
+    const amount = Number(amountText);
+
+    if (!Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(amountText)) {
       alert("Enter a valid non-negative amount with up to two decimal places.");
       return;
     }
+
     const notes = prompt("Add quotation notes (optional):", "");
     if (notes === null) return;
+
     const businessId = encodeURIComponent(selectedBusiness.id);
-    await api(`/api/v1/businesses/${businessId}/requests/${encodeURIComponent(item.id)}`, {
+    const requestUrl = `/api/v1/businesses/${businessId}/requests/${encodeURIComponent(item.id)}`;
+
+    if (item.status === "pending") {
+      await api(requestUrl, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "in_review" })
+      });
+    } else if (item.status !== "in_review") {
+      alert("This request is no longer available for quotation. Refresh the requests and try again.");
+      await loadServiceRequests();
+      return;
+    }
+
+    await api(requestUrl, {
       method: "PATCH",
-      body: JSON.stringify({status:"quoted", quoted_amount:amount, quote_currency:currency, quote_notes:notes.trim() || null})
+      body: JSON.stringify({
+        status: "quoted",
+        quoted_amount: amount,
+        quote_currency: currency,
+        quote_notes: notes.trim() || null
+      })
     });
+
+    alert("Quotation issued successfully. The customer must accept it before an appointment can be scheduled.");
     await loadServiceRequests();
   } catch (error) {
-    if (error.message !== "Session expired") alert(error.message);
+    if (error.message !== "Session expired") {
+      alert("Could not issue quotation: " + error.message);
+    }
+    await loadServiceRequests();
   }
 }
 
