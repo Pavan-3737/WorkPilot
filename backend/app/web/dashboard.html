@@ -2595,6 +2595,7 @@ function renderLiveOverview() {
   const pending = count(requests, "pending");
   const review = count(requests, "in_review");
   const quoted = count(requests, "quoted");
+  const accepted = count(requests, "accepted");
   const completed = count(requests, "completed");
   const proposed = count(appointments, "proposed");
   const confirmed = count(appointments, "confirmed");
@@ -2665,9 +2666,10 @@ function renderLiveOverview() {
           <div><span class="wp3-dot pending"></span><span>Pending</span><strong id="wpPendingRequests">${pending}</strong></div>
           <div><span class="wp3-dot review"></span><span>In review</span><strong id="wpInReviewRequests">${review}</strong></div>
           <div><span class="wp3-dot quoted"></span><span>Quoted</span><strong id="wpQuotedRequests">${quoted}</strong></div>
+          <div><span class="wp3-dot review"></span><span>Accepted</span><strong id="wpAcceptedRequests">${accepted}</strong></div>
           <div><span class="wp3-dot completed"></span><span>Completed</span><strong id="wpCompletedRequests">${completed}</strong></div>
         </div>
-        <div class="wp3-footer-note">Open requests: <strong id="wpOpenRequests">${pending + review}</strong></div>
+        <div class="wp3-footer-note">Awaiting action: <strong id="wpOpenRequests">${pending + review}</strong> ? Accepted requests awaiting scheduling: <strong>${accepted}</strong></div>
       </section>
 
       <section class="wp3-panel">
