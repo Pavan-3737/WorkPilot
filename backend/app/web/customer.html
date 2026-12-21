@@ -513,6 +513,8 @@ $("findBtn").onclick = async () => {
     $("businessName").textContent = currentBusiness.name;
     $("businessType").textContent = currentBusiness.business_type;
     await loadBusinessServices();
+    show("linkBtn");
+    $("linkMessage").textContent = "";
     $("businessMessage").textContent = "";
     show("businessInfo");
   } catch (error) {
@@ -529,6 +531,7 @@ $("linkBtn").onclick = async () => {
       {method: "POST"}
     );
     linked = true;
+    hide("linkBtn");
     $("linkMessage").textContent = "Account linked successfully.";
     show("requestCard");
     show("requestsCard");
