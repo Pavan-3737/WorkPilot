@@ -3091,6 +3091,7 @@ function renderTeam(members) {
 }
 let businessAppointments = [];
 let appointmentsLoading = false;
+let appointmentStatusFilter = "all";
 
 async function loadAppointments() {
   if (!selectedBusiness || appointmentsLoading) return;
