@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WorkPilot | Business & Customer Services</title>
+<title>WorkPilot | Service Management Platform</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f7f9fc;color:#17243a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
 main{width:100%;max-width:920px;text-align:center}
-.brand{font-size:17px;font-weight:750;letter-spacing:.5px;color:#2865c7}
+.brand{font-size:17px;font-weight:750;letter-spacing:1px;color:#2865c7}
 h1{font-size:clamp(38px,7vw,64px);letter-spacing:-2px;margin:22px 0 12px}
 .sub{font-size:18px;color:#64748b;line-height:1.6;max-width:620px;margin:0 auto}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:48px 0 25px;text-align:left}
 .card{background:white;border:1px solid #e4eaf2;border-radius:20px;padding:30px;box-shadow:0 12px 35px rgba(28,49,82,.06)}
-.icon{font-size:28px}
+.icon{width:48px;height:48px;border-radius:14px;background:#eaf1ff;color:#2865c7;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:750}
+.card:nth-child(2) .icon{background:#edf1f7;color:#172b4d}
 h2{font-size:23px;margin:18px 0 10px}
 p{color:#64748b;line-height:1.6}
 a{display:inline-block;margin-top:18px;background:#2865c7;color:white;text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:650}
 .card:nth-child(2) a{background:#172b4d}
+a:hover{opacity:.9}
 footer{font-size:13px;color:#94a3b8;margin-top:35px}
 @media(max-width:650px){.cards{grid-template-columns:1fr}.card{padding:24px}}
 </style>
@@ -29,19 +31,19 @@ footer{font-size:13px;color:#94a3b8;margin-top:35px}
 <div class="sub">A connected platform bringing customers and service businesses together, from repair requests to quotes and appointments.</div>
 <section class="cards">
 <div class="card">
-<div class="icon">CUSTOMER</div>
+<div class="icon">C</div>
 <h2>I'm a Customer</h2>
 <p>Find your service business, request a repair, review quotes and manage your appointments.</p>
-<a href="/customer">Open Customer Portal BUSINESS</a>
+<a href="/customer">Open Customer Portal</a>
 </div>
 <div class="card">
-<div class="icon">BUSINESS</div>
+<div class="icon">B</div>
 <h2>I'm a Business</h2>
 <p>Manage repair requests, customers, services, appointments and your team in one place.</p>
-<a href="/dashboard">Open Business Dashboard BUSINESS</a>
+<a href="/dashboard">Open Business Dashboard</a>
 </div>
 </section>
-<footer>WorkPilot BUSINESS One platform for customers and service businesses</footer>
+<footer>WorkPilot | One platform for customers and service businesses</footer>
 </main>
 </body>
 </html>
