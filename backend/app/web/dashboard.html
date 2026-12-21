@@ -4478,7 +4478,10 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
       });
       if (element.tagName === "OPTION") {
         if (element.dataset.wpOriginalText === undefined) element.dataset.wpOriginalText = element.textContent;
-        element.textContent = dict[element.dataset.wpOriginalText] || element.dataset.wpOriginalText;
+        const translatedOption = dict[element.dataset.wpOriginalText] || element.dataset.wpOriginalText;
+        if (element.textContent !== translatedOption) {
+          element.textContent = translatedOption;
+        }
       }
       if (element.matches('input[type="button"], input[type="submit"]')) {
         const original = element.dataset.wpOriginalValue || element.value;
