@@ -1289,6 +1289,53 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
   .wp-customer-search, .wp-customer-status-filter { width: 100%; box-sizing: border-box; }
 }
 
+
+/* Services Management 2.0 */
+.wp-services-v2 { display:flex; flex-direction:column; gap:22px; }
+.wp-services-heading { margin-bottom:2px; }
+.wp-services-heading h2 { margin:7px 0 5px; }
+.wp-services-heading p, .wp-services-add > p { color:var(--muted,#64748b); margin:0; }
+.wp-services-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.wp-services-metric { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); display:flex; flex-direction:column; gap:7px; min-width:0; }
+.wp-services-metric span { font-size:12px; color:var(--muted,#64748b); }
+.wp-services-metric strong { font-size:27px; line-height:1.2; }
+.wp-services-metric small { color:var(--muted,#64748b); font-size:11px; }
+.wp-services-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:16px; }
+.wp-services-form > div { min-width:0; }
+.wp-services-form button { align-self:end; justify-self:start; }
+.wp-services-primary { border:0; border-radius:9px; padding:11px 17px; font-weight:600; cursor:pointer; }
+.wp-services-directory { display:flex; flex-direction:column; gap:14px; }
+.wp-services-directory-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wp-services-directory-heading h3 { margin:0; }
+.wp-services-directory-heading p { color:var(--muted,#64748b); font-size:13px; margin:0; }
+.wp-services-toolbar { display:flex; gap:10px; }
+.wp-services-toolbar input, .wp-services-toolbar select { min-width:0; padding:11px 12px; border:1px solid var(--border,#e2e8f0); border-radius:9px; background:var(--card,#fff); }
+.wp-services-toolbar input { flex:1; }
+.wp-services-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.wp-services-card { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); min-width:0; }
+.wp-services-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.wp-services-card-top h4 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+.wp-services-status { flex-shrink:0; padding:4px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+.wp-services-status.is-active { color:#166534; background:#dcfce7; }
+.wp-services-status.is-inactive { color:#64748b; background:#e2e8f0; }
+.wp-services-description { color:var(--muted,#64748b); font-size:13px; min-height:20px; margin:10px 0 15px; overflow-wrap:anywhere; }
+.wp-services-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.wp-services-details > div { padding:11px; border-radius:9px; background:var(--surface,#f8fafc); display:flex; flex-direction:column; gap:5px; min-width:0; }
+.wp-services-details span { font-size:11px; color:var(--muted,#64748b); }
+.wp-services-details strong { font-size:13px; overflow-wrap:anywhere; }
+.wp-services-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px; }
+.wp-services-inactive-note { color:var(--muted,#64748b); font-size:12px; margin:14px 0 0; }
+.wp-services-empty { padding:22px; text-align:center; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; }
+@media(max-width:760px) {
+  .wp-services-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wp-services-grid { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+  .wp-services-form { grid-template-columns:1fr; }
+  .wp-services-toolbar { flex-direction:column; }
+  .wp-services-directory-heading { align-items:flex-start; flex-direction:column; }
+}
+
 </style>
 
 
@@ -2457,113 +2504,319 @@ function renderServices(services) {
   const root = $("otherContent");
   root.innerHTML = "";
 
-  const panel = wpPanel("Add a service");
+  services = Array.isArray(services) ? services : [];
+
+  const active = services.filter(s => s.is_active);
+  const inactive = services.filter(s => !s.is_active);
+  const priced = services.filter(s => s.base_price != null);
+
+  const page = document.createElement("section");
+  page.className = "wp-services-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-services-heading";
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "SERVICE CATALOGUE";
+  const title = document.createElement("h2");
+  title.textContent = "Services";
+  const subtitle = document.createElement("p");
+  subtitle.textContent = "Manage the services your business offers, including pricing and appointment duration.";
+  heading.append(eyebrow, title, subtitle);
+  page.appendChild(heading);
+
+  const metrics = document.createElement("div");
+  metrics.className = "wp-services-metrics";
+
+  [
+    ["Total services", services.length, "All catalogue records"],
+    ["Active services", active.length, "Available for new requests"],
+    ["Inactive services", inactive.length, "Deactivated records"],
+    ["Priced services", priced.length, "Services with a base price"]
+  ].forEach(([label, value, detail]) => {
+    const card = document.createElement("article");
+    card.className = "wp-services-metric";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const number = document.createElement("strong");
+    number.textContent = value;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(name, number, caption);
+    metrics.appendChild(card);
+  });
+  page.appendChild(metrics);
+
+  const addPanel = wpPanel("Add a service");
+  addPanel.classList.add("wp-services-add");
+  const intro = document.createElement("p");
+  intro.textContent = "Add a service with its standard duration and optional starting price.";
+  addPanel.appendChild(intro);
+
   const form = document.createElement("form");
+  form.className = "wp-services-form";
+
   const name = wpField("Service name", "text", "", true);
+  name.minLength = 2;
+  name.maxLength = 120;
+  name.placeholder = "Example: Washing machine repair";
+
   const description = wpField("Description", "text", "", false);
-  const duration = wpField("Duration in minutes", "number", "60", true);
+  description.maxLength = 1000;
+  description.placeholder = "What does this service include?";
+
+  const duration = wpField("Duration (minutes)", "number", "60", true);
   duration.min = "5";
   duration.max = "1440";
+  duration.step = "1";
+
   const price = wpField("Base price (optional)", "number", "", false);
   price.min = "0";
   price.step = "0.01";
-  const currency = wpField("Currency", "text", "INR", true);
+  price.placeholder = "Leave blank if not set";
 
-  [name, description, duration, price, currency].forEach(x => form.appendChild(x.parentElement));
+  const currency = wpField("Currency", "text", "INR", true);
+  currency.maxLength = 3;
+
+  [name, description, duration, price, currency].forEach(field => {
+    form.appendChild(field.parentElement);
+  });
 
   const submit = document.createElement("button");
   submit.type = "submit";
+  submit.className = "wp-services-primary";
   submit.textContent = "Add service";
   form.appendChild(submit);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    const serviceName = name.value.trim();
+    const minutes = Number(duration.value);
+    const amount = price.value.trim() === "" ? null : Number(price.value);
+    const currencyCode = currency.value.trim().toUpperCase();
+
+    if (serviceName.length < 2 || serviceName.length > 120 ||
+        !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 ||
+        (amount !== null && (!Number.isFinite(amount) || amount < 0)) ||
+        !/^[A-Z]{3}$/.test(currencyCode)) {
+      alert("Please check the service name, duration, price and three-letter currency code.");
+      return;
+    }
+
     submit.disabled = true;
+    submit.textContent = "Adding service...";
+
     try {
       await api(`/api/v1/businesses/${selectedBusiness.id}/services/`, {
         method: "POST",
         body: JSON.stringify({
-          name: name.value.trim(),
+          name: serviceName,
           description: description.value.trim() || null,
-          duration_minutes: Number(duration.value),
-          base_price: price.value.trim() === "" ? null : Number(price.value),
-          currency: currency.value.trim().toUpperCase()
+          duration_minutes: minutes,
+          base_price: amount,
+          currency: currencyCode
         })
       });
-      alert("Service added.");
+      alert("Service added successfully.");
       await loadServices();
     } catch (e) {
       alert(e.message);
     } finally {
       submit.disabled = false;
+      submit.textContent = "Add service";
     }
   });
 
-  panel.appendChild(form);
-  root.appendChild(panel);
-  root.appendChild(wpPanel("Your services"));
+  addPanel.appendChild(form);
+  page.appendChild(addPanel);
 
-  if (!services.length) {
-    root.appendChild(document.createTextNode("No services added yet."));
-    return;
+  const directory = document.createElement("section");
+  directory.className = "wp-services-directory";
+
+  const directoryHeading = document.createElement("div");
+  directoryHeading.className = "wp-services-directory-heading";
+  const directoryTitle = document.createElement("h3");
+  directoryTitle.textContent = "Service directory";
+  const directoryCount = document.createElement("p");
+  directoryCount.textContent = `${services.length} service records`;
+  directoryHeading.append(directoryTitle, directoryCount);
+  directory.appendChild(directoryHeading);
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "wp-services-toolbar";
+
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search services...";
+  search.setAttribute("aria-label", "Search services");
+
+  const filter = document.createElement("select");
+  filter.setAttribute("aria-label", "Filter services by status");
+  [
+    ["all", "All services"],
+    ["active", "Active services"],
+    ["inactive", "Inactive services"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    filter.appendChild(option);
+  });
+
+  toolbar.append(search, filter);
+  directory.appendChild(toolbar);
+
+  const grid = document.createElement("div");
+  grid.className = "wp-services-grid";
+  directory.appendChild(grid);
+
+  const empty = document.createElement("p");
+  empty.className = "wp-services-empty";
+  empty.hidden = true;
+  directory.appendChild(empty);
+
+  function drawServices() {
+    grid.innerHTML = "";
+    const query = search.value.trim().toLowerCase();
+    const status = filter.value;
+
+    const visible = services.filter(service => {
+      const matchesStatus = status === "all" ||
+        (status === "active" && service.is_active) ||
+        (status === "inactive" && !service.is_active);
+      const text = [
+        service.name,
+        service.description,
+        service.currency
+      ].join(" ").toLowerCase();
+      return matchesStatus && text.includes(query);
+    });
+
+    visible.forEach(service => {
+      const card = document.createElement("article");
+      card.className = "wp-services-card";
+
+      const top = document.createElement("div");
+      top.className = "wp-services-card-top";
+
+      const serviceName = document.createElement("h4");
+      serviceName.textContent = service.name || "Unnamed service";
+
+      const badge = document.createElement("span");
+      badge.className = service.is_active
+        ? "wp-services-status is-active"
+        : "wp-services-status is-inactive";
+      badge.textContent = service.is_active ? "Active" : "Inactive";
+
+      top.append(serviceName, badge);
+      card.appendChild(top);
+
+      const desc = document.createElement("p");
+      desc.className = "wp-services-description";
+      desc.textContent = service.description || "No description provided.";
+      card.appendChild(desc);
+
+      const details = document.createElement("div");
+      details.className = "wp-services-details";
+
+      [
+        ["Duration", `${service.duration_minutes} minutes`],
+        ["Base price", service.base_price == null
+          ? "Not set"
+          : `${service.currency || "INR"} ${Number(service.base_price).toFixed(2)}`]
+      ].forEach(([label, value]) => {
+        const item = document.createElement("div");
+        const key = document.createElement("span");
+        key.textContent = label;
+        const val = document.createElement("strong");
+        val.textContent = value;
+        item.append(key, val);
+        details.appendChild(item);
+      });
+      card.appendChild(details);
+
+      if (service.is_active) {
+        const actions = document.createElement("div");
+        actions.className = "wp-services-actions";
+
+        actions.appendChild(wpButton("Edit service", async () => {
+          const n = prompt("Service name:", service.name);
+          if (n === null) return;
+          const d = prompt("Description:", service.description || "");
+          if (d === null) return;
+          const t = prompt("Duration in minutes:", service.duration_minutes);
+          if (t === null) return;
+          const p = prompt("Base price (blank for none):", service.base_price ?? "");
+          if (p === null) return;
+          const c = prompt("Currency:", service.currency || "INR");
+          if (c === null) return;
+
+          const minutes = Number(t);
+          const amount = p.trim() === "" ? null : Number(p);
+          const currencyCode = c.trim().toUpperCase();
+
+          if (n.trim().length < 2 || n.trim().length > 120 ||
+              !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 ||
+              (amount !== null && (!Number.isFinite(amount) || amount < 0)) ||
+              !/^[A-Z]{3}$/.test(currencyCode)) {
+            alert("Invalid service details. Check the name, duration, price and currency.");
+            return;
+          }
+
+          try {
+            await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                name: n.trim(),
+                description: d.trim() || null,
+                duration_minutes: minutes,
+                base_price: amount,
+                currency: currencyCode
+              })
+            });
+            await loadServices();
+          } catch (e) {
+            alert(e.message);
+          }
+        }));
+
+        actions.appendChild(wpButton("Deactivate", async () => {
+          if (!confirm(`Deactivate ${service.name}? Existing records will be preserved.`)) return;
+          try {
+            await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}/deactivate`, {
+              method: "PATCH"
+            });
+            await loadServices();
+          } catch (e) {
+            alert(e.message);
+          }
+        }));
+
+        card.appendChild(actions);
+      } else {
+        const note = document.createElement("p");
+        note.className = "wp-services-inactive-note";
+        note.textContent = "This service is inactive and is not available for new selections.";
+        card.appendChild(note);
+      }
+
+      grid.appendChild(card);
+    });
+
+    empty.hidden = visible.length > 0;
+    empty.textContent = services.length === 0
+      ? "No services added yet. Add your first service above."
+      : "No services match your search or selected filter.";
   }
 
-  services.forEach(service => {
-    const card = wpPanel(service.name);
-    const info = document.createElement("p");
-    info.textContent = `${service.description || "No description"} | ${service.duration_minutes} minutes | ${service.base_price == null ? "Price not set" : service.currency + " " + service.base_price} | ${service.is_active ? "Active" : "Inactive"}`;
-    card.appendChild(info);
+  search.addEventListener("input", drawServices);
+  filter.addEventListener("change", drawServices);
+  drawServices();
 
-    if (service.is_active) {
-      card.appendChild(wpButton("Edit", async () => {
-        const n = prompt("Service name:", service.name);
-        if (n === null) return;
-        const d = prompt("Description:", service.description || "");
-        if (d === null) return;
-        const t = prompt("Duration in minutes:", service.duration_minutes);
-        if (t === null) return;
-        const p = prompt("Base price (blank for none):", service.base_price ?? "");
-        if (p === null) return;
-        const c = prompt("Currency:", service.currency);
-        if (c === null) return;
-
-        const minutes = Number(t);
-        const amount = p.trim() === "" ? null : Number(p);
-        if (n.trim().length < 2 || !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 || (amount !== null && (!Number.isFinite(amount) || amount < 0))) {
-          alert("Invalid service details.");
-          return;
-        }
-        try {
-          await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}`, {
-            method: "PATCH",
-            body: JSON.stringify({
-              name: n.trim(),
-              description: d.trim() || null,
-              duration_minutes: minutes,
-              base_price: amount,
-              currency: c.trim().toUpperCase()
-            })
-          });
-          await loadServices();
-        } catch (e) {
-          alert(e.message);
-        }
-      }));
-
-      card.appendChild(wpButton("Deactivate", async () => {
-        if (!confirm(`Deactivate ${service.name}?`)) return;
-        try {
-          await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}/deactivate`, { method: "PATCH" });
-          await loadServices();
-        } catch (e) {
-          alert(e.message);
-        }
-      }));
-    }
-    root.appendChild(card);
-  });
+  page.appendChild(directory);
+  root.appendChild(page);
 }
-
 async function loadTeam() {
   const id = selectedBusiness.id;
   $("otherContent").textContent = "Loading team...";
