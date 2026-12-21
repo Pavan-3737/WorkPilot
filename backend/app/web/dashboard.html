@@ -1751,6 +1751,7 @@ function selectBusiness(business) {
   $("pageTitle").textContent = "Business overview";
   $("pageSubtitle").textContent = "Welcome to " + business.name + ". Manage your business from here.";
   showPage("overview");
+  window.__workpilotTranslatePage?.();
 }
 
 
@@ -4194,6 +4195,7 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
     localStorage.setItem("workpilot_language", lang);
   }
 
+  window.__workpilotTranslatePage = translatePage;
   select.addEventListener("change", translatePage);
   const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
   host.appendChild(select);
