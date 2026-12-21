@@ -4149,16 +4149,16 @@ async function getWorkpilotServiceForRequest(request) {
     "font-size:13px;box-shadow:0 1px 4px #0001;margin:8px 12px 8px auto;max-width:120px;";
 
 
-function addLanguageOption(value, label) {
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = label;
-  select.appendChild(option);
-}
-addLanguageOption("en", "English");
-addLanguageOption("kn", "\u0C95\u0CA8\u0CCD\u0CA8\u0CA1");
-addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
-&#3240;&#3277;&#3240;&#3233;</option>' + '<option value="hi">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</option>';
+  const addLanguageOption = (value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  };
+  select.replaceChildren();
+  addLanguageOption("en", "English");
+  addLanguageOption("kn", String.fromCodePoint(0x0C95, 0x0CA8, 0x0CCD, 0x0CA8, 0x0CA1));
+  addLanguageOption("hi", String.fromCodePoint(0x0939, 0x093F, 0x0928, 0x094D, 0x0926, 0x0940));
 
   const saved = localStorage.getItem("workpilot_language");
   select.value = dictionaries[saved] ? saved : "en";
