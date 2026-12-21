@@ -279,6 +279,28 @@ button.danger:hover { background: #ffe6e9; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
+
+.portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.portal-nav button {
+  flex: 1 1 135px;
+  margin-top: 0;
+}
+.portal-nav button.active {
+  background: #354bb9;
+  color: white;
+}
+.portal-overview {
+  padding: 22px;
+  border: 1px solid #e5eaf3;
+  border-radius: 13px;
+  background: #f8faff;
+}
+
 </style>
 
 <body>
@@ -334,28 +356,56 @@ button.danger:hover { background: #ffe6e9; }
 </div>
 </section>
 
+
+<nav id="portalNav" class="portal-nav hidden" aria-label="Customer portal sections">
+  <button type="button" class="active" data-customer-target="overviewCard">Overview</button>
+  <button type="button" class="secondary" data-customer-target="requestCard">New repair request</button>
+  <button type="button" class="secondary" data-customer-target="requestsCard">My requests &amp; quotations</button>
+  <button type="button" class="secondary" data-customer-target="appointmentsCard">Appointments</button>
+  <button type="button" class="secondary" data-customer-target="serviceHistoryCard">Service history</button>
+</nav>
+
+<section class="card hidden" id="overviewCard">
+  <h2>Customer overview</h2>
+  <div class="portal-overview">
+    <h3 id="overviewBusinessName">Your linked business</h3>
+    <p class="muted">Your customer account is linked successfully. Use the sections above to manage your repair requests and appointments.</p>
+  </div>
+  <p class="muted">You can submit a new repair request, review quotations, manage appointments and check completed services.</p>
+</section>
+
 <section class="card hidden" id="requestCard">
-<h2>Submit a repair request</h2>
-<label for="requestService">Select a service offered by this business</label>
-<select id="requestService"><option value="">Other / not listed</option></select>
-<label>What do you need help with?</label>
-<input id="requestTitle" minlength="3" maxlength="200" placeholder="e.g. Washing machine not draining">
-<label>Describe the issue</label>
-<textarea id="requestDescription" maxlength="5000" placeholder="Tell the business what happened..."></textarea>
-<label>Preferred date</label>
-<input id="preferredDate" type="date">
-<button id="submitRequestBtn">Submit repair request</button>
-<div id="requestMessage" class="message"></div>
+  <h2>Submit a repair request</h2>
+  <label for="requestService">Select a service offered by this business</label>
+  <select id="requestService"><option value="">Other / not listed</option></select>
+  <label>What do you need help with?</label>
+  <input id="requestTitle" minlength="3" maxlength="200" placeholder="e.g. Washing machine not draining">
+  <label>Describe the issue</label>
+  <textarea id="requestDescription" maxlength="5000" placeholder="Tell the business what happened..."></textarea>
+  <label>Preferred date</label>
+  <input id="preferredDate" type="date">
+  <button id="submitRequestBtn">Submit repair request</button>
+  <div id="requestMessage" class="message"></div>
 </section>
 
 <section class="card hidden" id="requestsCard">
-<div class="row" style="align-items:center">
-<h2>My repair requests</h2>
-<button class="secondary" id="refreshBtn">Refresh</button>
-</div>
-<div id="requestList"><p class="muted">Your requests will appear here.</p></div>
-<section class="request" id="serviceHistory"><h3>Service History</h3><div id="serviceHistoryList"><p class="muted">Completed services will appear here.</p></div></section>
+  <div class="row" style="align-items:center">
+    <h2>My requests &amp; quotations</h2>
+    <button class="secondary" id="refreshBtn">Refresh</button>
+  </div>
+  <div id="requestList"><p class="muted">Your requests will appear here.</p></div>
 </section>
+
+<section class="card hidden" id="appointmentsCard">
+  <h2>My appointments</h2>
+  <div id="appointmentsList"><p class="muted">Your appointments will appear here.</p></div>
+</section>
+
+<section class="card hidden" id="serviceHistoryCard">
+  <h2>Service history</h2>
+  <div id="serviceHistoryList"><p class="muted">Completed services will appear here.</p></div>
+</section>
+
 </div>
 </main>
 
@@ -502,8 +552,12 @@ $("findBtn").onclick = async () => {
   const slug = $("slug").value.trim().toLowerCase();
   $("businessMessage").textContent = "Searching...";
   hide("businessInfo");
+  hide("portalNav");
+  hide("overviewCard");
   hide("requestCard");
   hide("requestsCard");
+  hide("appointmentsCard");
+  hide("serviceHistoryCard");
   currentBusiness = null;
   linked = false;
   try {
@@ -533,8 +587,13 @@ $("linkBtn").onclick = async () => {
     linked = true;
     hide("linkBtn");
     $("linkMessage").textContent = "Account linked successfully.";
-    show("requestCard");
-    show("requestsCard");
+    $("overviewBusinessName").textContent = currentBusiness.name;
+    show("portalNav");
+    show("overviewCard");
+    hide("requestCard");
+    hide("requestsCard");
+    hide("appointmentsCard");
+    hide("serviceHistoryCard");
     await loadRequests();
   } catch (error) {
     $("linkMessage").textContent = error.message;
@@ -572,7 +631,14 @@ $("submitRequestBtn").onclick = async () => {
 };
 
 async function loadRequests() {
-  $("requestList").textContent = "Loading requests...";
+  const host = $("requestList");
+  const appointmentHost = $("appointmentsList");
+  const historyHost = $("serviceHistoryList");
+
+  host.textContent = "Loading requests...";
+  appointmentHost.textContent = "Loading appointments...";
+  historyHost.textContent = "Loading service history...";
+
   try {
     const requests = await api("/api/v1/customer/requests");
     let appointments = [];
@@ -581,68 +647,50 @@ async function loadRequests() {
     } catch (_) {
       appointments = [];
     }
-    const host = $("requestList");
+
     host.replaceChildren();
-    const historyHost = $("serviceHistoryList");
+    appointmentHost.replaceChildren();
     historyHost.replaceChildren();
-    const completedRequests = requests.filter(request => request.status === "completed");
-    if (!completedRequests.length) {
-      historyHost.textContent = "No completed services yet.";
-    }
 
     const updates = [];
     requests.forEach(request => {
-      if (request.status === "quoted") updates.push("A quotation is ready for " + request.title + ".");
+      if (request.status === "quoted") {
+        updates.push("A quotation is ready for " + request.title + ".");
+      }
     });
     appointments.forEach(appointment => {
-      const related = requests.find(request => request.id === appointment.service_request_id);
-      const title = related ? related.title : "Your service request";
-      if (appointment.status === "proposed") updates.push("A new appointment time is waiting for your confirmation for " + title + ".");
+      if (appointment.status === "proposed") {
+        const related = requests.find(r => r.id === appointment.service_request_id);
+        updates.push("An appointment needs your confirmation for " +
+          (related ? related.title : "your service request") + ".");
+      }
     });
-    const uniqueUpdates = [...new Set(updates)];
 
+    const uniqueUpdates = [...new Set(updates)];
     if (uniqueUpdates.length) {
-      const updatePanel = document.createElement("section");
-      updatePanel.className = "request";
-      const updateHeading = document.createElement("h3");
-      updateHeading.textContent = "Action needed";
-      updatePanel.appendChild(updateHeading);
-      uniqueUpdates.slice(0, 8).forEach(message => {
+      const panel = document.createElement("section");
+      panel.className = "request";
+      const heading = document.createElement("h3");
+      heading.textContent = "Action needed";
+      panel.appendChild(heading);
+      uniqueUpdates.forEach(message => {
         const line = document.createElement("p");
         line.className = "muted";
-        line.textContent = "\\u2022 " + message;
-        updatePanel.appendChild(line);
+        line.textContent = "? " + message;
+        panel.appendChild(line);
       });
-      host.appendChild(updatePanel);
+      host.appendChild(panel);
     }
 
-    if (!requests.length) {
-      if (!updates.length) host.textContent = "No repair requests yet.";
-      return;
+    const activeRequests = requests.filter(r => r.status !== "completed");
+    if (!activeRequests.length && !uniqueUpdates.length) {
+      host.textContent = "No active repair requests yet.";
     }
-    requests.forEach(request => {
-      if (request.status === "completed") {
-        const historyCard = document.createElement("article");
-        historyCard.className = "request";
-        const historyTitle = document.createElement("h4");
-        historyTitle.textContent = request.title;
-        const historyStatus = document.createElement("span");
-        historyStatus.className = "status";
-        historyStatus.textContent = "Completed";
-        const historyDescription = document.createElement("p");
-        historyDescription.textContent = request.description || "No additional description.";
-        historyCard.append(historyTitle, historyStatus, historyDescription);
-        if (request.preferred_date) {
-          const date = document.createElement("p");
-          date.className = "muted";
-          date.textContent = "Preferred date: " + request.preferred_date;
-          historyCard.append(date);
-        }
-        historyHost.append(historyCard);
-        return;
-      }
+
+    activeRequests.forEach(request => {
       const card = document.createElement("article");
       card.className = "request";
+
       const title = document.createElement("h3");
       title.textContent = request.title;
       const status = document.createElement("span");
@@ -656,7 +704,7 @@ async function loadRequests() {
         const date = document.createElement("p");
         date.className = "muted";
         date.textContent = "Preferred date: " + request.preferred_date;
-        card.append(date);
+        card.appendChild(date);
       }
 
       if (request.status === "quoted") {
@@ -664,11 +712,12 @@ async function loadRequests() {
         quote.textContent = "Quotation: " +
           (request.quoted_amount ?? "Amount not provided") + " " +
           (request.quote_currency || "INR");
-        card.append(quote);
+        card.appendChild(quote);
 
         const accept = document.createElement("button");
         accept.textContent = "Accept quotation";
         accept.onclick = () => decideQuote(request.id, "accepted");
+
         const decline = document.createElement("button");
         decline.textContent = "Decline";
         decline.className = "danger";
@@ -676,80 +725,101 @@ async function loadRequests() {
         card.append(accept, decline);
       }
 
-      const appointment = appointments.find(
-        item => item.service_request_id === request.id
-      );
+      host.appendChild(card);
+    });
 
-      if (appointment) {
-        const appointmentHeading = document.createElement("h4");
-        appointmentHeading.textContent = "Appointment details";
-        card.append(appointmentHeading);
+    if (!appointments.length) {
+      appointmentHost.textContent = "No appointments yet.";
+    } else {
+      appointments.forEach(appointment => {
+        const related = requests.find(r => r.id === appointment.service_request_id);
+        const card = document.createElement("article");
+        card.className = "request";
 
-        const appointmentDate = document.createElement("p");
-        appointmentDate.className = "muted";
+        const heading = document.createElement("h3");
+        heading.textContent = related ? related.title : "Service appointment";
+
+        const date = document.createElement("p");
+        date.className = "muted";
         const startDate = new Date(appointment.proposed_start_at);
-        appointmentDate.textContent = "Date and time: " +
+        date.textContent = "Date and time: " +
           (Number.isNaN(startDate.getTime()) ? "Not available" :
             startDate.toLocaleString(undefined, {
               dateStyle: "medium",
               timeStyle: "short"
             }));
-        card.append(appointmentDate);
 
         const duration = document.createElement("p");
         duration.className = "muted";
         duration.textContent = "Duration: " + appointment.duration_minutes + " minutes";
-        card.append(duration);
 
-        const appointmentStatus = document.createElement("p");
-        appointmentStatus.className = "status";
-        const statusLabels = {
+        const status = document.createElement("span");
+        status.className = "status";
+        const labels = {
           proposed: "Awaiting your confirmation",
           confirmed: "Confirmed",
           declined: "Declined",
           cancelled: "Cancelled"
         };
-        appointmentStatus.textContent =
-          statusLabels[appointment.status] || appointment.status;
-        card.append(appointmentStatus);
+        status.textContent = labels[appointment.status] || appointment.status;
+        card.append(heading, date, duration, status);
 
         if (appointment.business_notes) {
           const notes = document.createElement("p");
           notes.className = "muted";
           notes.textContent = "Business notes: " + appointment.business_notes;
-          card.append(notes);
+          card.appendChild(notes);
         }
 
         if (appointment.status === "proposed") {
-          const confirmAppointment = document.createElement("button");
-          confirmAppointment.textContent = "Confirm appointment";
-          confirmAppointment.onclick = () =>
+          const confirmButton = document.createElement("button");
+          confirmButton.textContent = "Confirm appointment";
+          confirmButton.onclick = () =>
             decideAppointment(appointment.id, "confirmed");
 
-          const declineAppointment = document.createElement("button");
-          declineAppointment.textContent = "Decline appointment";
-          declineAppointment.className = "danger";
-          declineAppointment.onclick = () =>
+          const declineButton = document.createElement("button");
+          declineButton.textContent = "Decline appointment";
+          declineButton.className = "danger";
+          declineButton.onclick = () =>
             decideAppointment(appointment.id, "declined");
-
-          card.append(confirmAppointment, declineAppointment);
+          card.append(confirmButton, declineButton);
         } else if (appointment.status === "confirmed") {
-          const cancelAppointment = document.createElement("button");
-          cancelAppointment.textContent = "Cancel appointment";
-          cancelAppointment.className = "danger";
-          cancelAppointment.onclick = () =>
+          const cancelButton = document.createElement("button");
+          cancelButton.textContent = "Cancel appointment";
+          cancelButton.className = "danger";
+          cancelButton.onclick = () =>
             cancelCustomerAppointment(appointment.id);
-          card.append(cancelAppointment);
+          card.appendChild(cancelButton);
         }
-      }
 
-      host.append(card);
-    });
+        appointmentHost.appendChild(card);
+      });
+    }
+
+    const completed = requests.filter(r => r.status === "completed");
+    if (!completed.length) {
+      historyHost.textContent = "No completed services yet.";
+    } else {
+      completed.forEach(request => {
+        const card = document.createElement("article");
+        card.className = "request";
+        const heading = document.createElement("h3");
+        heading.textContent = request.title;
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = "Completed";
+        const description = document.createElement("p");
+        description.textContent = request.description || "No additional description.";
+        card.append(heading, status, description);
+        historyHost.appendChild(card);
+      });
+    }
   } catch (error) {
-    $("requestList").textContent = error.message;
+    host.textContent = error.message;
+    appointmentHost.textContent = "Could not load appointments.";
+    historyHost.textContent = "Could not load service history.";
   }
 }
-
 
 async function decideAppointment(appointmentId, decision) {
   if (!confirm("Are you sure you want to " + decision + " this appointment?")) return;
@@ -790,6 +860,23 @@ async function decideQuote(requestId, decision) {
     alert(error.message);
   }
 }
+
+
+document.querySelectorAll("[data-customer-target]").forEach(button => {
+  button.addEventListener("click", () => {
+    const target = button.dataset.customerTarget;
+    ["overviewCard", "requestCard", "requestsCard",
+     "appointmentsCard", "serviceHistoryCard"].forEach(id => hide(id));
+    show(target);
+
+    document.querySelectorAll("[data-customer-target]").forEach(item => {
+      item.classList.remove("active");
+      item.classList.add("secondary");
+    });
+    button.classList.add("active");
+    button.classList.remove("secondary");
+  });
+});
 
 $("refreshBtn").onclick = loadRequests;
 </script>
