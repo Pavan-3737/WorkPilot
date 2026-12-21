@@ -3143,6 +3143,128 @@ a {
   }
 }
 /* END WORKPILOT PREMIUM SAAS DESIGN */
+
+/* WORKPILOT GLOBAL PRODUCT DESIGN SYSTEM — 2026 */
+:root{
+  --primary:#4f5bd5;--primary-light:#eef0ff;--bg:#f5f7fb;--surface:#fff;
+  --text:#172033;--muted:#69758a;--border:#e6eaf1;--green:#0f9f79;
+  --shadow:0 8px 28px rgba(24,39,75,.055);
+  --wp-ink:#172033;--wp-indigo:#4f5bd5;--wp-indigo-soft:#eef0ff;
+  --wp-line:#e6eaf1;--wp-canvas:#f5f7fb;--wp-muted:#69758a;
+}
+html{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:var(--wp-canvas);color:var(--wp-ink);letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit}
+.app{min-height:100vh}
+.sidebar{
+ width:258px;flex:0 0 258px;padding:27px 17px 20px;background:#fff;
+ border-right:1px solid var(--wp-line);box-shadow:5px 0 24px rgba(24,39,75,.025);
+ position:sticky;top:0;height:100vh;overflow-y:auto
+}
+.sidebar .logo{padding:2px 13px 34px;font-size:25px;letter-spacing:-1.2px;color:#25315a}
+.logo span{color:var(--wp-indigo)}
+.nav-label{padding:11px 13px 9px;color:#9aa4b4;font-size:10px;letter-spacing:1.35px}
+.nav button{
+ min-height:44px;display:flex;align-items:center;gap:12px;padding:11px 13px;
+ border-radius:11px;color:#68758b;font-size:13px;font-weight:620;letter-spacing:0;
+ transition:background .18s,color .18s,transform .18s
+}
+.nav button .nav-icon{width:18px;height:18px;opacity:.82;flex:0 0 18px}
+.nav button:hover{background:#f5f6ff;color:#3949b5;transform:translateX(2px)}
+.nav button.active{background:#eef0ff;color:#4653c7;box-shadow:inset 3px 0 #5966dc}
+.sidebar-bottom{padding:16px 8px 0;border-top:1px solid #eef0f4}
+.logout{border:1px solid var(--wp-line);border-radius:10px;background:#fff;color:#667287;font-size:13px;font-weight:600}
+.logout:hover{background:#fff5f5;border-color:#f2dada;color:#b34a4a}
+.main{min-width:0;background:var(--wp-canvas)}
+.topbar{
+ height:72px;padding:0 clamp(20px,3vw,42px);background:rgba(255,255,255,.94);
+ border-bottom:1px solid var(--wp-line);position:sticky;top:0;z-index:20;
+ backdrop-filter:blur(14px)
+}
+.topbar strong{font-size:14px;font-weight:700;color:#27334a}
+.topbar small{font-size:11px;color:#8a95a7;letter-spacing:.02em}
+.user-pill{border:1px solid #e4e8f7;background:#f4f5ff;color:#4d59c9;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:650}
+.content{max-width:1440px;padding:clamp(22px,3vw,40px);width:100%}
+.heading{margin-bottom:28px;align-items:center}
+.heading h1{font-size:clamp(24px,2.4vw,31px);font-weight:760;letter-spacing:-1.1px;color:#19243a}
+.heading .muted{font-size:13px;color:#7c8799}
+.primary{background:#4f5bd5;border-radius:10px;padding:11px 17px;font-size:13px;font-weight:680;box-shadow:0 3px 8px rgba(79,91,213,.16)}
+.primary:hover{background:#414dc4;transform:translateY(-1px);box-shadow:0 6px 14px rgba(79,91,213,.2)}
+.card,.wp-overview-panel,.wp-metric-card,.wp3-panel,.wp3-metric{
+ border:1px solid var(--wp-line);border-radius:15px;background:#fff;
+ box-shadow:0 3px 12px rgba(25,40,75,.025)
+}
+.wp-overview-hero,.wp3-welcome{
+ border:1px solid #e4e8f7;border-radius:18px;
+ background:linear-gradient(112deg,#fff 0%,#f7f8ff 58%,#f0f5ff 100%);
+ box-shadow:0 5px 18px rgba(36,50,100,.035);padding:30px 32px
+}
+.wp-overview-hero h2,.wp3-welcome h2{font-size:26px;letter-spacing:-1px;color:#1d2940}
+.wp-eyebrow,.wp3-eyebrow{color:#6572c8;font-size:10px;letter-spacing:1.4px}
+.wp-live-indicator{border:1px solid #d9eee7;background:#f1fbf7;color:#168264;border-radius:999px;font-size:11px;font-weight:650}
+.wp-metric-card,.wp3-metric{padding:21px;border-radius:15px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.wp-metric-card:hover,.wp3-metric:hover,.wp-overview-panel:hover,.wp3-panel:hover{
+ transform:translateY(-2px);border-color:#d9def1;box-shadow:0 10px 26px rgba(30,45,90,.065)
+}
+.wp-metric-card strong,.wp3-metric strong{font-size:30px;letter-spacing:-1.2px;color:#1b2941}
+.wp-metric-top{font-size:12px;color:#758196}
+.wp-metric-symbol{background:#f0f2ff;color:#5663cf;border-radius:10px}
+.wp-overview-panel,.wp3-panel{padding:22px}
+.wp-panel-heading,.wp3-panel-heading{color:#26334a}
+input,select,textarea{
+ border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:#26334a;
+ padding:12px 13px;transition:border-color .15s,box-shadow .15s
+}
+input:focus,select:focus,textarea:focus{border-color:#7b86e3;box-shadow:0 0 0 3px rgba(79,91,213,.12);outline:0}
+label{font-size:12px;font-weight:650;color:#526078}
+table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--wp-line);border-radius:12px;background:#fff}
+th{background:#f8f9fc;color:#778398;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:750}
+td,th{padding:13px 15px;border-bottom:1px solid #edf0f4;text-align:left}
+tr:last-child td{border-bottom:0}
+a{color:#4f5bd5}
+.error{color:#bd4854}
+.login-page{
+ background:radial-gradient(ellipse at 18% 18%,rgba(110,125,230,.13),transparent 36%),
+            radial-gradient(ellipse at 85% 82%,rgba(90,190,170,.10),transparent 34%),#f5f7fb
+}
+.login-card{
+ width:min(440px,100%);padding:42px 40px;border:1px solid #e8ebf3;border-radius:20px;
+ box-shadow:0 24px 70px rgba(31,44,83,.10)
+}
+.login-card h2{font-size:25px;letter-spacing:-.8px;color:#1b2940}
+.login-card .subtitle{font-size:13px}
+.login-card input{min-height:47px}
+.login-card .logo{font-size:27px}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .sidebar{width:220px;flex-basis:220px;padding-left:12px;padding-right:12px}
+ .content{padding:24px}
+}
+@media(max-width:700px){
+ .app{display:block}
+ .sidebar{position:relative;width:100%;height:auto;min-height:0;padding:12px 14px;border-right:0;border-bottom:1px solid var(--wp-line)}
+ .sidebar .logo{padding:5px 8px 12px}
+ .nav-label{display:none}
+ .nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}
+ .nav button{white-space:nowrap;width:auto;flex:0 0 auto;margin:0;padding:9px 11px}
+ .nav button.active{box-shadow:inset 0 -2px #5966dc}
+ .sidebar-bottom{display:none}
+ .topbar{height:60px;padding:0 18px}
+ .content{padding:20px 15px 34px}
+ .heading{align-items:flex-start;flex-direction:column}
+ .heading>button{width:100%}
+ .wp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wp-overview-hero,.wp3-welcome{padding:22px}
+ .login-card{padding:32px 24px}
+}
+@media(max-width:420px){
+ .wp-overview-metrics,.wp3-metrics{grid-template-columns:1fr 1fr}
+ .wp-metric-card,.wp3-metric{padding:15px}
+ .wp-metric-card strong,.wp3-metric strong{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
 </style></head><body>
 <h1>Business Profile Report</h1>
 <p>Generated by WorkPilot on ${safe(new Date().toLocaleString())}</p>

@@ -426,6 +426,77 @@ a {
   }
 }
 /* END WORKPILOT PREMIUM SAAS DESIGN */
+
+/* WORKPILOT GLOBAL CUSTOMER EXPERIENCE SYSTEM — 2026 */
+:root{
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:#1b2940;background:#f5f7fb;font-synthesis:none;
+ --wp-ink:#1b2940;--wp-muted:#718096;--wp-line:#e5eaf2;--wp-indigo:#4f5bd5;
+}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{
+ min-height:100vh;padding:0 18px 70px;
+ background:radial-gradient(ellipse at 50% -8%,rgba(100,116,220,.12),transparent 38%),#f5f7fb
+}
+main{max-width:900px;margin:0 auto}
+header{
+ position:relative;text-align:left;padding:48px 4px 26px;margin-bottom:8px;
+ border-bottom:1px solid #e7ebf2
+}
+.brand{font-size:17px;font-weight:820;letter-spacing:-.6px;color:#4f5bd5}
+header h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.5px;color:#1b2940;margin:14px 0 7px;font-weight:770}
+header p{font-size:14px;color:#748197;margin:0}
+#wp-language-picker{margin-top:14px;border:1px solid var(--wp-line);border-radius:9px;padding:8px 10px;background:#fff;color:#46536a;font-size:12px}
+.card{
+ background:#fff;border:1px solid var(--wp-line);border-radius:16px;padding:26px;
+ margin:18px 0;box-shadow:0 5px 18px rgba(26,42,76,.035)
+}
+.card h2{font-size:18px;font-weight:730;letter-spacing:-.45px;color:#202d43;margin:0 0 9px}
+.card h3{color:#273650}
+.muted{font-size:13px;color:#7b8799;line-height:1.6}
+label{font-size:12px;font-weight:680;color:#4e5c73;margin:17px 0 7px}
+input,textarea,select{
+ min-height:45px;padding:12px 13px;border:1px solid #dfe5ee;border-radius:10px;
+ background:#fff;color:#27364d;font:inherit;font-size:13px;transition:border-color .15s,box-shadow .15s
+}
+textarea{min-height:112px;line-height:1.55}
+input:focus,textarea:focus,select:focus{outline:0;border-color:#7b86e3;box-shadow:0 0 0 3px rgba(79,91,213,.12)}
+button{
+ border-radius:10px;padding:11px 16px;background:#4f5bd5;color:#fff;
+ font-size:13px;font-weight:680;letter-spacing:0;box-shadow:0 3px 8px rgba(79,91,213,.13);
+ transition:transform .16s,background .16s,box-shadow .16s
+}
+button:hover:not(:disabled){background:#414dc4;transform:translateY(-1px);box-shadow:0 6px 13px rgba(79,91,213,.18)}
+button.secondary{background:#f0f2ff;color:#4b58c5;box-shadow:none;border:1px solid #e4e7fb}
+button.secondary:hover:not(:disabled){background:#e8ebff}
+button.danger{background:#fff1f1;color:#ad4545;box-shadow:none}
+button:disabled{opacity:.52;cursor:not-allowed;transform:none}
+.row{gap:12px}
+.message{font-size:13px;line-height:1.55;color:#56647a}
+.request{border:1px solid #e7ebf2;border-radius:12px;padding:17px;margin:13px 0;background:#fff}
+.status{background:#eef0ff;color:#4c59c7;border:1px solid #e2e5ff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:680}
+.portal-nav{
+ display:flex;gap:7px;overflow-x:auto;padding:8px;margin:20px 0 18px;
+ border:1px solid #e7ebf2;border-radius:13px;background:#fff;
+ box-shadow:0 3px 12px rgba(26,42,76,.025)
+}
+.portal-nav button{flex:0 0 auto;margin:0;padding:10px 13px;background:transparent;color:#6c7890;box-shadow:none;border:1px solid transparent;font-size:12px}
+.portal-nav button.active{background:#eef0ff;color:#4d59c7;border-color:#e2e5ff}
+.portal-overview{padding:20px;border:1px solid #e5e9fb;border-radius:13px;background:linear-gradient(115deg,#f8f9ff,#f2f6ff)}
+#businessResults>*,#businessInfo{margin-top:14px}
+.hidden{display:none!important}
+@media(max-width:600px){
+ body{padding:0 13px 45px}
+ header{padding:32px 3px 22px}
+ .card{padding:20px;border-radius:14px}
+ .row{align-items:stretch}
+ .row>*{min-width:100%}
+ .portal-nav{margin-left:-2px;margin-right:-2px}
+ .portal-nav button{min-width:max-content}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;scroll-behavior:auto!important;animation:none!important}
+}
 </style>
 
 <body>

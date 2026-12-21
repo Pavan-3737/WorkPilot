@@ -3,47 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WorkPilot | Service Management Platform</title>
+<meta name="theme-color" content="#f6f8fc">
+<meta name="description" content="WorkPilot connects service businesses and customers, making service requests, quotations and appointments easier to manage.">
+<title>WorkPilot — Run your service business with clarity</title>
 <style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17243a;background:#f6f8fc;font-synthesis:none}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f7f9fc;color:#17243a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
-main{width:100%;max-width:920px;text-align:center}
-.brand{font-size:17px;font-weight:750;letter-spacing:1px;color:#2865c7}
-h1{font-size:clamp(38px,7vw,64px);letter-spacing:-2px;margin:22px 0 12px}
-.sub{font-size:18px;color:#64748b;line-height:1.6;max-width:620px;margin:0 auto}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:48px 0 25px;text-align:left}
-.card{background:white;border:1px solid #e4eaf2;border-radius:20px;padding:30px;box-shadow:0 12px 35px rgba(28,49,82,.06)}
-.icon{width:48px;height:48px;border-radius:14px;background:#eaf1ff;color:#2865c7;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:750}
-.card:nth-child(2) .icon{background:#edf1f7;color:#172b4d}
-h2{font-size:23px;margin:18px 0 10px}
-p{color:#64748b;line-height:1.6}
-a{display:inline-block;margin-top:18px;background:#2865c7;color:white;text-decoration:none;padding:13px 20px;border-radius:10px;font-weight:650}
-.card:nth-child(2) a{background:#172b4d}
-a:hover{opacity:.9}
-footer{font-size:13px;color:#94a3b8;margin-top:35px}
-@media(max-width:650px){.cards{grid-template-columns:1fr}.card{padding:24px}}
+body{margin:0;background:radial-gradient(ellipse at 70% -10%,rgba(103,119,226,.14),transparent 35%),#f6f8fc;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.shell{max-width:1180px;margin:auto;padding:0 28px}
+nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e7ebf2}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:820;letter-spacing:-.8px;color:#202d48}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#4f5bd5;color:white;box-shadow:0 5px 12px #4f5bd52b}
+.brand-mark svg{width:19px;height:19px}
+.nav-links{display:flex;align-items:center;gap:10px}
+.nav-links a{font-size:13px;font-weight:650;color:#5f6c82;padding:10px 14px;border-radius:9px}
+.nav-links a:hover{background:#eef0ff;color:#4653c7}
+.nav-links .nav-cta{background:#4f5bd5;color:white;padding:11px 16px}
+.hero{padding:90px 0 68px;display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #e2e6f4;border-radius:999px;background:#fff;padding:7px 11px;color:#5966bd;font-size:11px;font-weight:750;letter-spacing:.55px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#27a780}
+h1{font-size:clamp(42px,5.5vw,66px);line-height:1.04;letter-spacing:-3.3px;margin:23px 0 18px;color:#17243a}
+h1 span{color:#4f5bd5}
+.lead{font-size:17px;line-height:1.7;color:#69768b;max-width:560px;margin:0}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 19px;border-radius:11px;font-size:13px;font-weight:720;transition:transform .18s,box-shadow .18s,background .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:#4f5bd5;color:white;box-shadow:0 8px 18px #4f5bd52b}
+.btn-primary:hover{background:#414dc4;box-shadow:0 10px 22px #4f5bd53b}
+.btn-secondary{background:white;border:1px solid #e1e6ef;color:#34425b}
+.trust-note{margin-top:18px;font-size:11px;color:#929caf}
+.preview{position:relative;border:1px solid #e3e8f2;border-radius:20px;background:#fff;padding:15px;box-shadow:0 24px 70px rgba(31,48,91,.11);transform:rotate(1deg)}
+.preview-top{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 16px;border-bottom:1px solid #edf0f5}
+.preview-title{font-size:12px;font-weight:750;color:#26344d}
+.preview-pill{font-size:10px;font-weight:700;color:#178467;background:#eaf8f2;padding:6px 9px;border-radius:999px}
+.preview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 0}
+.preview-stat{padding:15px;border:1px solid #edf0f5;border-radius:12px}
+.preview-stat small{display:block;color:#8490a3;font-size:10px}
+.preview-stat strong{display:block;font-size:24px;letter-spacing:-1px;margin-top:8px;color:#1e2b42}
+.preview-panel{padding:15px;border:1px solid #edf0f5;border-radius:12px}
+.preview-panel-head{display:flex;justify-content:space-between;font-size:11px;font-weight:720;color:#35425a}
+.activity{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #f0f2f6}
+.activity:last-child{border:0;padding-bottom:0}
+.dot{width:29px;height:29px;border-radius:9px;background:#eef0ff;color:#5663ce;display:grid;place-items:center;font-size:11px;font-weight:800}
+.activity b{display:block;font-size:10px;color:#39465c}
+.activity small{font-size:9px;color:#8a95a7}
+.activity em{margin-left:auto;font-style:normal;font-size:9px;color:#168267;background:#eff9f5;padding:5px 7px;border-radius:20px}
+.section{padding:34px 0 72px}
+.section-head{text-align:center;max-width:630px;margin:0 auto 30px}
+.section-head h2{font-size:30px;letter-spacing:-1.2px;margin:0 0 10px}
+.section-head p{font-size:14px;line-height:1.65;color:#78859a;margin:0}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.feature{padding:23px;border:1px solid #e5eaf2;background:#fff;border-radius:15px}
+.feature-icon{width:38px;height:38px;display:grid;place-items:center;background:#eff1ff;color:#5360cb;border-radius:11px;font-size:16px;font-weight:800}
+.feature h3{font-size:14px;margin:17px 0 7px;color:#25334b}
+.feature p{font-size:12px;line-height:1.65;color:#7a879a;margin:0}
+.audience{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:75px}
+.audience-card{padding:27px;border:1px solid #e3e8f1;border-radius:17px;background:white}
+.audience-card h3{font-size:19px;letter-spacing:-.5px;margin:14px 0 8px}
+.audience-card p{font-size:13px;line-height:1.65;color:#748197;margin:0 0 16px}
+.text-link{font-size:12px;font-weight:750;color:#4f5bd5}
+footer{border-top:1px solid #e6eaf1;padding:25px 0 32px;color:#929caf;font-size:11px}
+footer .shell{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:35px;padding:62px 0 50px}.preview{max-width:580px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.shell{padding:0 17px}nav{height:68px}.nav-links a:not(.nav-cta){display:none}h1{letter-spacing:-2px}.lead{font-size:15px}.hero{padding:48px 0 42px}.features,.audience{grid-template-columns:1fr}.section{padding-bottom:48px}.audience{padding-bottom:48px}.preview{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div class="shell">
+<nav aria-label="Main navigation">
+  <a class="brand" href="/" aria-label="WorkPilot home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 8.5 7l3.5 7 3.5-7L20 17"/><path d="M5 20h14"/></svg></span>WorkPilot</a>
+  <div class="nav-links"><a href="#platform">Platform</a><a href="/customer">Customer portal</a><a class="nav-cta" href="/dashboard">Business sign in</a></div>
+</nav>
 <main>
-<div class="brand">WORKPILOT</div>
-<h1>Better service. <span style="color:#2865c7">Simpler business.</span></h1>
-<div class="sub">A connected platform bringing customers and service businesses together, from repair requests to quotes and appointments.</div>
-<section class="cards">
-<div class="card">
-<div class="icon">C</div>
-<h2>I'm a Customer</h2>
-<p>Find your service business, request a repair, review quotes and manage your appointments.</p>
-<a href="/customer">Open Customer Portal</a>
-</div>
-<div class="card">
-<div class="icon">B</div>
-<h2>I'm a Business</h2>
-<p>Manage repair requests, customers, services, appointments and your team in one place.</p>
-<a href="/dashboard">Open Business Dashboard</a>
-</div>
+<section class="hero">
+ <div>
+  <div class="eyebrow"><i></i> ONE CONNECTED SERVICE WORKSPACE</div>
+  <h1>Run your service business with <span>clarity.</span></h1>
+  <p class="lead">WorkPilot brings service requests, customer conversations, quotations and appointments into one organised workspace—so your team can spend less time coordinating and more time delivering great service.</p>
+  <div class="actions"><a class="btn btn-primary" href="/dashboard">Open business workspace <span aria-hidden="true">→</span></a><a class="btn btn-secondary" href="/customer">Go to customer portal</a></div>
+  <div class="trust-note">A connected experience for service teams and the customers they support.</div>
+ </div>
+ <div class="preview" aria-label="Illustrative WorkPilot dashboard preview">
+  <div class="preview-top"><div class="preview-title">Workspace overview</div><div class="preview-pill">● Workspace</div></div>
+  <div class="preview-grid">
+   <div class="preview-stat"><small>Service requests</small><strong>24</strong></div>
+   <div class="preview-stat"><small>Appointments</small><strong>08</strong></div>
+   <div class="preview-stat"><small>Customers</small><strong>136</strong></div>
+   <div class="preview-stat"><small>Awaiting review</small><strong>05</strong></div>
+  </div>
+  <div class="preview-panel">
+   <div class="preview-panel-head"><span>Recent activity</span><span style="color:#8995a8;font-weight:500">Illustrative</span></div>
+   <div class="activity"><div class="dot">SR</div><div><b>New service request</b><small>Washing machine · Customer request</small></div><em>New</em></div>
+   <div class="activity"><div class="dot">QT</div><div><b>Quotation ready</b><small>Service estimate · Awaiting response</small></div><em>Review</em></div>
+   <div class="activity"><div class="dot">AP</div><div><b>Appointment updated</b><small>Customer schedule · Service visit</small></div><em>Updated</em></div>
+  </div>
+ </div>
 </section>
-<footer>WorkPilot | One platform for customers and service businesses</footer>
+<section class="section" id="platform">
+ <div class="section-head"><h2>Everything in sync. Nothing lost in the shuffle.</h2><p>Keep the essential parts of service operations connected, from the first customer request to the appointment and service history.</p></div>
+ <div class="features">
+  <article class="feature"><div class="feature-icon">01</div><h3>Requests in one place</h3><p>Capture service needs and follow their progress through a clear workflow.</p></article>
+  <article class="feature"><div class="feature-icon">02</div><h3>Customer relationships</h3><p>Keep customer records and service conversations connected to your workspace.</p></article>
+  <article class="feature"><div class="feature-icon">03</div><h3>Appointments &amp; updates</h3><p>Manage appointment details and keep service activity organised.</p></article>
+ </div>
+</section>
+<section class="audience">
+ <article class="audience-card"><div class="feature-icon">B</div><h3>For service businesses</h3><p>Bring requests, customers, services, appointments and team operations together in one workspace.</p><a class="text-link" href="/dashboard">Explore business workspace →</a></article>
+ <article class="audience-card"><div class="feature-icon">C</div><h3>For customers</h3><p>Connect with your service business, submit a request, review quotations and keep track of appointments.</p><a class="text-link" href="/customer">Open customer portal →</a></article>
+</section>
 </main>
+</div>
+<footer><div class="shell"><span>© 2026 WorkPilot. Built for better service experiences.</span><span>One platform. Two connected experiences.</span></div></footer>
 </body>
 </html>
