@@ -88,7 +88,7 @@ class GeminiClientTests(unittest.TestCase):
             fp=None,
         )
         with patch("llm_client.urllib.request.urlopen", side_effect=error) as urlopen:
-            with self.assertRaisesRegex(RuntimeError, "LLM HTTP 503 \(gemini\)"):
+            with self.assertRaisesRegex(RuntimeError, r"LLM HTTP 503 \(gemini\)"):
                 llm_client.complete_sync("leaking sink")
 
         self.assertEqual(urlopen.call_count, 1)

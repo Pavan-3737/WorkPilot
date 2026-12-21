@@ -1,0 +1,4206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkPilot | Business Dashboard</title>
+<style>
+:root {
+  --primary:#5267df;
+  --primary-light:#eef0ff;
+  --bg:#f7f8fc;
+  --surface:#ffffff;
+  --text:#20243a;
+  --muted:#7c8299;
+  --border:#e9ebf2;
+  --green:#159b70;
+  --shadow:0 8px 28px rgba(35,45,90,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.login-page{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{background:white;padding:38px;border-radius:20px;width:min(420px,100%);box-shadow:var(--shadow)}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px;color:var(--primary)}
+.logo span{color:#252a40}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.6}
+label{display:block;font-size:13px;font-weight:650;margin:20px 0 8px}
+input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:10px;outline:none}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px #5267df18}
+.primary{background:var(--primary);color:white;border:0;border-radius:10px;padding:13px 18px;font-weight:650}
+.primary:hover{filter:brightness(.96)}
+.full{width:100%;margin-top:22px}
+.error{color:#c0394b;font-size:13px;margin-top:14px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:white;border-right:1px solid var(--border);padding:26px 17px;display:flex;flex-direction:column}
+.sidebar .logo{padding:0 12px 34px}
+.nav-label{font-size:11px;color:#a0a5b5;font-weight:750;letter-spacing:1px;padding:12px}
+.nav button{display:flex;width:100%;border:0;background:transparent;color:#697087;text-align:left;padding:12px;border-radius:10px;margin:3px 0;font-weight:600}
+.nav button.active,.nav button:hover{background:var(--primary-light);color:var(--primary)}
+.sidebar-bottom{margin-top:auto;padding:12px}
+.logout{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;color:#697087}
+.main{flex:1;min-width:0}
+.topbar{height:76px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.topbar small{color:var(--muted)}
+.user-pill{background:var(--primary-light);color:var(--primary);padding:9px 13px;border-radius:20px;font-size:13px;font-weight:650}
+.content{max-width:1200px;padding:34px;margin:auto}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+h1{font-size:27px;margin:0 0 7px;letter-spacing:-.7px}
+h2{font-size:17px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:white;border:1px solid var(--border);border-radius:15px;padding:22px;box-shadow:var(--shadow)}
+.metric{font-size:29px;font-weight:750;margin:14px 0 5px}
+.metric-label{font-size:13px;color:var(--muted)}
+.section{margin-top:25px}
+.business-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:20px}
+.business-card{border:1px solid var(--border);padding:20px;border-radius:13px;background:white}
+.business-card button{margin-top:16px}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#e8f8f1;color:var(--green);font-size:11px;font-weight:700}
+.notice{background:#f0f3ff;border:1px solid #e0e5ff;color:#4c5fc4;padding:16px;border-radius:12px;font-size:13px;line-height:1.6}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+.mobile-menu{display:none}
+@media(max-width:760px){
+ .topbar{padding:0 15px}
+ .content{padding:22px 15px}
+ .grid{grid-template-columns:1fr}
+ h1{font-size:23px}
+}
+
+/* WORKPILOT_REQUESTS_V1 */
+.request-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.request-toolbar input,.request-toolbar select{width:auto;min-width:180px;flex:1;background:white}
+.request-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.request-stat{background:#f8f9ff;border:1px solid var(--border);border-radius:12px;padding:15px}
+.request-stat strong{display:block;font-size:23px;margin-top:5px}
+.request-list{display:grid;gap:13px}
+.request-card{border:1px solid var(--border);border-radius:13px;padding:18px;background:white}
+.request-card-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.request-card h3{font-size:16px;margin:0 0 7px;overflow-wrap:anywhere}
+.request-meta{font-size:12px;color:var(--muted);line-height:1.8}
+.request-description{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.request-actions button,.request-toolbar button{border:1px solid var(--border);background:white;color:var(--text);border-radius:9px;padding:9px 12px;font-weight:600}
+.request-actions button:hover,.request-toolbar button:hover{border-color:var(--primary);color:var(--primary)}
+.request-actions button:disabled{opacity:.55;cursor:wait}
+.request-status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef0ff;color:#5267df;font-size:11px;font-weight:700;text-transform:capitalize}
+.request-status[data-status="completed"]{background:#e8f8f1;color:#159b70}
+.request-status[data-status="declined"],.request-status[data-status="cancelled"]{background:#fff0f0;color:#b94a55}
+.request-status[data-status="quoted"]{background:#fff6e8;color:#a56b13}
+.request-message{padding:14px;border-radius:10px;background:#f7f8fc;color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0}
+.request-error{background:#fff0f0;color:#b94a55}
+.request-quote{background:#f8f9ff;border:1px solid var(--border);padding:12px;border-radius:10px;margin-top:12px;font-size:13px;line-height:1.7}
+@media(max-width:600px){.request-summary{grid-template-columns:1fr}.request-toolbar input,.request-toolbar select{min-width:100%}}
+
+
+/* WORKPILOT_CREATE_REQUEST_V1 */
+.new-request-panel{background:#f8f9ff;border:1px solid var(--border);border-radius:13px;padding:18px;margin:16px 0}
+.new-request-panel h3{margin:0 0 12px;font-size:16px}
+.new-request-panel label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+.new-request-panel input,.new-request-panel textarea{width:100%;box-sizing:border-box;background:white}
+.new-request-panel textarea{min-height:85px;resize:vertical}
+.new-request-panel button{margin-top:12px;border:0;border-radius:9px;padding:11px 17px;background:var(--primary);color:white;font-weight:700}
+.new-request-panel button:disabled{opacity:.6}
+
+/* WorkPilot Premium UI */
+:root {
+  --wp-primary: #5865d9;
+  --wp-primary-dark: #4652c5;
+  --wp-primary-soft: #eef0ff;
+  --wp-bg: #f6f7fc;
+  --wp-surface: #ffffff;
+  --wp-text: #20243a;
+  --wp-muted: #777f96;
+  --wp-border: #e8eaf2;
+  --wp-radius: 16px;
+  --wp-shadow: 0 8px 28px rgba(35, 43, 90, .055);
+  --wp-shadow-hover: 0 14px 34px rgba(35, 43, 90, .10);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--wp-bg) !important;
+  color: var(--wp-text);
+  font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--wp-text);
+  letter-spacing: -.035em;
+  line-height: 1.25;
+}
+
+p, small, .muted, label {
+  line-height: 1.6;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  border-radius: 10px;
+  transition: transform .18s ease, box-shadow .18s ease,
+              background .18s ease, border-color .18s ease;
+}
+
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(88, 101, 217, .18);
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  border: 1px solid var(--wp-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wp-text);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--wp-primary);
+  box-shadow: 0 0 0 3px rgba(88, 101, 217, .10);
+  outline: none;
+}
+
+a {
+  color: var(--wp-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+th {
+  color: var(--wp-muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+td, th {
+  border-bottom: 1px solid var(--wp-border);
+  padding: 13px 14px;
+  text-align: left;
+}
+
+tr:last-child td { border-bottom: 0; }
+
+.card, .panel, .stat-card, .metric-card, .dashboard-card,
+section[class*="card"], div[class*="card"] {
+  border-radius: var(--wp-radius);
+}
+
+.card, .panel, .stat-card, .metric-card, .dashboard-card {
+  background: var(--wp-surface);
+  border: 1px solid var(--wp-border);
+  box-shadow: var(--wp-shadow);
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.card:hover, .panel:hover, .stat-card:hover,
+.metric-card:hover, .dashboard-card:hover {
+  box-shadow: var(--wp-shadow-hover);
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: #d9ddec;
+  border: 2px solid var(--wp-bg);
+  border-radius: 20px;
+}
+
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+  button { min-height: 40px; }
+  input, select, textarea { max-width: 100%; }
+  table { display: block; overflow-x: auto; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* WORKPILOT ? ENTERPRISE DESIGN SYSTEM */
+
+:root {
+  --wp-primary: #575bd8;
+  --wp-primary-dark: #4448bd;
+  --wp-primary-soft: #f0f0ff;
+  --wp-bg: #f7f8fc;
+  --wp-surface: #ffffff;
+  --wp-text: #171a2b;
+  --wp-muted: #777d91;
+  --wp-border: #e9eaf1;
+  --wp-radius: 16px;
+  --wp-shadow: 0 2px 8px rgba(25, 30, 70, .035),
+               0 12px 32px rgba(25, 30, 70, .035);
+  --wp-shadow-hover: 0 8px 28px rgba(25, 30, 70, .085);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--wp-bg) !important;
+  color: var(--wp-text) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont,
+               "Segoe UI", sans-serif !important;
+  letter-spacing: -.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  min-height: 100vh;
+  background: var(--wp-bg);
+}
+
+.sidebar {
+  width: 258px !important;
+  min-width: 258px;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: #fff !important;
+  border-right: 1px solid #e9eaf1 !important;
+  padding: 27px 17px 20px !important;
+  box-shadow: 5px 0 24px rgba(25, 30, 70, .018);
+  z-index: 20;
+}
+
+.sidebar .logo {
+  padding: 3px 13px 38px !important;
+  font-size: 27px !important;
+  font-weight: 850 !important;
+  letter-spacing: -1.5px !important;
+}
+
+.sidebar .logo span { color: var(--wp-primary) !important; }
+
+.nav-label {
+  padding: 10px 13px 12px !important;
+  color: #a0a4b4 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.35px !important;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav button {
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: #70768b !important;
+  font-size: 13.5px !important;
+  font-weight: 620 !important;
+  text-align: left;
+  transition: background .2s ease, color .2s ease,
+              border-color .2s ease, transform .2s ease;
+}
+
+.nav button:hover {
+  background: #f6f6ff !important;
+  color: var(--wp-primary) !important;
+  transform: translateX(2px);
+}
+
+.nav button.active {
+  color: var(--wp-primary) !important;
+  background: #f0f0ff !important;
+  border-color: #e7e7ff !important;
+  box-shadow: inset 3px 0 0 var(--wp-primary);
+  font-weight: 750 !important;
+}
+
+.sidebar-bottom {
+  padding: 15px 8px 5px !important;
+  border-top: 1px solid var(--wp-border);
+  margin-top: auto;
+}
+
+.logout {
+  min-height: 42px;
+  border-radius: 10px !important;
+  font-weight: 650;
+  transition: all .2s ease;
+}
+
+.logout:hover {
+  background: #fff3f3 !important;
+  color: #c34b59 !important;
+  border-color: #f5dada !important;
+}
+
+.main {
+  min-width: 0;
+  flex: 1;
+}
+
+.topbar {
+  height: 76px !important;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  padding: 0 38px !important;
+  background: rgba(255,255,255,.92) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(230,232,241,.9) !important;
+}
+
+.topbar strong {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.2px;
+}
+
+.topbar small {
+  display: inline-block;
+  margin-top: 3px;
+  color: #9297a8 !important;
+  font-size: 11px;
+}
+
+.user-pill {
+  padding: 9px 14px !important;
+  border: 1px solid #e9e9ff;
+  background: #f3f3ff !important;
+  color: var(--wp-primary) !important;
+  border-radius: 30px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.content {
+  max-width: 1450px !important;
+  padding: 36px 40px 60px !important;
+}
+
+.heading {
+  align-items: center;
+  margin-bottom: 30px !important;
+}
+
+.heading h1 {
+  color: #191c2d !important;
+  font-size: clamp(25px, 2.2vw, 32px) !important;
+  font-weight: 780 !important;
+  letter-spacing: -1.1px !important;
+}
+
+.heading .muted {
+  margin-top: 7px;
+  color: #858a9d !important;
+  font-size: 13.5px !important;
+}
+
+.card, .section, .business-card {
+  background: #fff !important;
+  border: 1px solid var(--wp-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--wp-shadow) !important;
+  transition: box-shadow .22s ease, border-color .22s ease,
+              transform .22s ease;
+}
+
+.card:hover, .business-card:hover {
+  border-color: #dedff3 !important;
+  box-shadow: var(--wp-shadow-hover) !important;
+}
+
+.grid {
+  gap: 18px !important;
+}
+
+.metric-label {
+  color: #858a9c !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.metric {
+  color: #20243a !important;
+  font-size: 30px !important;
+  font-weight: 780 !important;
+  letter-spacing: -1px !important;
+}
+
+button.primary {
+  min-height: 43px;
+  padding: 11px 19px !important;
+  border: 1px solid var(--wp-primary) !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #6669e8, #5054cf) !important;
+  box-shadow: 0 4px 12px rgba(87,91,216,.19);
+  color: white !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  transition: transform .2s ease, box-shadow .2s ease,
+              filter .2s ease;
+}
+
+button.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(87,91,216,.25);
+  filter: brightness(1.03);
+}
+
+button.primary:active {
+  transform: translateY(0);
+}
+
+input, select, textarea {
+  min-height: 42px;
+  padding: 11px 13px !important;
+  border: 1px solid #e4e6ef !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #24283a !important;
+  font-size: 13px !important;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #7779e5 !important;
+  box-shadow: 0 0 0 3px rgba(87,91,216,.10) !important;
+  outline: none !important;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+th {
+  background: #f8f9fc;
+  color: #858a9c !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: .8px;
+}
+
+td {
+  color: #41465b;
+  font-size: 13px;
+}
+
+tr:hover td {
+  background: #fafaff;
+}
+
+.status {
+  border-radius: 30px !important;
+  padding: 6px 10px !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+  letter-spacing: .2px;
+}
+
+.login-page {
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(116,119,236,.12), transparent 38%),
+    radial-gradient(ellipse at 85% 85%, rgba(165,148,238,.12), transparent 38%),
+    #f7f8fc !important;
+}
+
+.login-card {
+  border: 1px solid rgba(230,232,243,.9);
+  border-radius: 22px !important;
+  box-shadow: 0 24px 70px rgba(35,40,90,.10) !important;
+  padding: 42px !important;
+}
+
+.login-card .logo {
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: -1.5px;
+}
+
+.login-card .logo span { color: var(--wp-primary); }
+
+@media (max-width: 1000px) {
+  .sidebar {
+    width: 220px !important;
+    min-width: 220px;
+  }
+  .content { padding: 28px 24px 45px !important; }
+  .topbar { padding: 0 24px !important; }
+}
+
+@media (max-width: 760px) {
+  .app { display: block !important; }
+  .sidebar {
+    position: relative;
+    width: 100% !important;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 13px 14px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--wp-border) !important;
+    box-shadow: 0 3px 15px rgba(25,30,70,.035);
+  }
+  .sidebar .logo {
+    padding: 5px 7px 12px !important;
+    font-size: 23px !important;
+  }
+  .nav-label, .sidebar-bottom { display: none !important; }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 3px 0 5px;
+    scrollbar-width: thin;
+  }
+  .nav button {
+    flex: 0 0 auto;
+    width: auto !important;
+    min-height: 39px;
+    padding: 9px 12px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+  }
+  .nav button span { display: inline !important; }
+  .topbar {
+    height: 62px !important;
+    padding: 0 16px !important;
+  }
+  .content { padding: 23px 15px 40px !important; }
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .heading h1 { font-size: 25px !important; }
+  .heading > button { width: 100%; }
+  .grid { grid-template-columns: 1fr !important; }
+  .login-card { padding: 30px 23px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* WorkPilot navigation icon system */
+.nav button { display:flex; align-items:center; gap:12px; }
+.nav-icon { width:19px; height:19px; flex:0 0 19px; display:block; }
+.nav button span { line-height:1.35; }
+
+/* WORKPILOT_LIVE_OVERVIEW_V1 */
+#overviewContent{display:flex;flex-direction:column;gap:22px}
+.wp-overview-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 32px;border:1px solid #e8eaf3;border-radius:20px;background:linear-gradient(115deg,#fff,#f2f5ff)}
+.wp-eyebrow{color:#7b83a0;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.wp-overview-hero h2{margin:9px 0 7px;color:#20243a;font-size:27px;letter-spacing:-.8px}
+.wp-overview-hero p{margin:0;color:#788099;font-size:13px}
+.wp-live-indicator{display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #dcefe5;border-radius:30px;background:#f3fbf6;color:#27754b;font-size:11px;font-weight:700;white-space:nowrap}
+.wp-live-indicator span{width:7px;height:7px;border-radius:50%;background:#35a66b}
+.wp-overview-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.wp-metric-card,.wp-overview-panel{min-width:0;padding:21px;border:1px solid #e9eaf1;border-radius:17px;background:#fff;box-shadow:0 3px 14px rgba(34,43,80,.035)}
+.wp-metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#747c95;font-size:12px;font-weight:650}
+.wp-metric-symbol svg{width:17px;height:17px;display:block}
+.wp-metric-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#f0f2ff;color:#5968ce;font-size:17px}
+.wp-metric-card strong{display:block;margin:17px 0 5px;color:#20243a;font-size:32px;font-weight:750;letter-spacing:-1px}
+.wp-metric-card small{color:#8a90a4;font-size:11px}
+.wp-attention-card{background:linear-gradient(145deg,#fff,#fff9f2)}
+.wp-attention-card .wp-metric-symbol{background:#fff0dc;color:#c27b28}
+.wp-overview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wp-overview-panel{padding:23px 24px}
+.wp-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.wp-panel-heading h3{margin:5px 0 0;color:#252941;font-size:17px}
+.wp-text-action{padding:5px 0;border:0;background:none;color:#5968ce;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.wp-status-list{display:flex;flex-direction:column}
+.wp-status-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f1f5;color:#626b83;font-size:12px}
+.wp-status-list>div:first-child{border-top:0}
+.wp-status-list strong{color:#252941;font-size:13px}
+.wp-status-list>div>span{display:flex;align-items:center;gap:10px}
+.wp-status-dot{width:8px;height:8px;border-radius:50%;background:#b6bdce}
+.wp-status-dot.pending{background:#e4a34e}
+.wp-status-dot.review{background:#7888df}
+.wp-status-dot.quoted{background:#9b7bd5}
+.wp-status-dot.completed,.wp-status-dot.confirmed{background:#4aa77a}
+.wp-overview-footer{display:flex;justify-content:space-between;gap:12px;padding:2px 3px;color:#9a9fb0;font-size:10px}
+@media(max-width:900px){.wp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wp-overview-hero{align-items:flex-start;flex-direction:column;padding:23px}.wp-overview-hero h2{font-size:23px}.wp-overview-bottom{grid-template-columns:1fr}.wp-overview-footer{flex-direction:column}}
+
+.wp3-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px;margin:0 0 20px;border:1px solid #e6eaf5;border-radius:20px;background:linear-gradient(120deg,#f7f9ff,#f0f7ff)}
+.wp3-welcome h2{font-size:25px;letter-spacing:-.7px;margin:7px 0;color:#172554}
+.wp3-welcome p{margin:0;color:#64748b;font-size:13px}
+.wp3-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.25px;color:#6475b9}
+.wp3-refresh,.wp3-text-button{border:1px solid #dce4f5;background:#fff;color:#354a91;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.wp3-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.wp3-metric,.wp3-panel{background:#fff;border:1px solid #e8ecf4;border-radius:16px;padding:19px;box-shadow:0 4px 16px rgba(28,46,90,.035);min-width:0}
+.wp3-metric-top{display:flex;gap:9px;align-items:center;color:#64748b;font-size:12px;font-weight:650}
+.wp3-metric-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eef2ff;color:#5267c9}
+.wp3-metric-icon svg{width:17px;height:17px;display:block}
+.wp3-metric-icon.attention{background:#fff4e8;color:#c47b27}
+.wp3-metric-icon.customers{background:#eaf8f3;color:#27866a}
+.wp3-metric-icon.appointments{background:#edf5ff;color:#3979bd}
+.wp3-metric strong{display:block;font-size:30px;letter-spacing:-1px;color:#172554;margin:14px 0 5px}
+.wp3-metric small,.wp3-footer-note,.wp3-updated{color:#8290a7;font-size:11px}
+.wp3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:17px}
+.wp3-panel h3{font-size:16px;color:#1e2b4b;margin:7px 0 17px}
+.wp3-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.wp3-panel-heading h3{margin:5px 0 0}
+.wp3-pipeline>div{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f2f7;color:#536078;font-size:13px}
+.wp3-pipeline strong{margin-left:auto;color:#1e2b4b}
+.wp3-dot{width:9px;height:9px;border-radius:50%;background:#94a3b8}
+.wp3-dot.pending{background:#e9a23b}.wp3-dot.review{background:#6386d9}.wp3-dot.quoted{background:#8b78d6}.wp3-dot.completed{background:#35a985}
+.wp3-footer-note{padding-top:14px}
+.wp3-appointment-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wp3-appointment-stats>div{background:#f7f9fd;border-radius:12px;padding:13px}
+.wp3-appointment-stats strong{display:block;font-size:22px;color:#24386c}
+.wp3-appointment-stats span{font-size:11px;color:#77849b}
+.wp3-activity-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f2f7}
+.wp3-activity-row strong{display:block;color:#273653;font-size:12px}
+.wp3-activity-row small{display:block;color:#8a96a9;font-size:10px;margin-top:5px}
+.wp3-status{background:#f0f4ff;color:#5269a8;padding:5px 8px;border-radius:20px;font-size:10px;white-space:nowrap}
+.wp3-empty{color:#8a96a9;font-size:12px;padding:12px 0}
+.wp3-updated{padding:5px 2px}
+.wp3-bar-row{margin:15px 0}
+.wp3-bar-row>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#64748b;text-transform:capitalize;margin-bottom:7px}
+.wp3-bar-row strong{color:#273653}
+.wp3-bar-track{height:8px;background:#edf1f8;border-radius:10px;overflow:hidden}
+.wp3-bar-track span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8297e5,#69b6ce)}
+@media(max-width:900px){.wp3-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wp3-grid{grid-template-columns:1fr}.wp3-welcome{align-items:flex-start;flex-direction:column}.wp3-metrics{gap:9px}.wp3-metric{padding:14px}.wp3-metric strong{font-size:25px}}
+
+/* WORKPILOT 2.0 ? BUSINESS WORKSPACE */
+:root {
+  --wp-bg: #f5f7fc;
+  --wp-surface: #ffffff;
+  --wp-surface-soft: #f8faff;
+  --wp-text: #18233b;
+  --wp-muted: #74809a;
+  --wp-border: #e7ebf3;
+  --wp-primary: #5267df;
+  --wp-primary-dark: #4054c8;
+  --wp-primary-soft: #eef1ff;
+  --wp-green: #15966b;
+  --wp-amber: #c88727;
+  --wp-red: #d45d69;
+  --wp-radius: 17px;
+  --wp-shadow: 0 8px 28px rgba(35, 52, 91, .055);
+}
+html { min-height: 100%; background: var(--wp-bg); }
+body {
+  margin: 0;
+  background: var(--wp-bg);
+  color: var(--wp-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(82,103,223,.2);
+  outline-offset: 2px;
+}
+.hidden { display: none !important; }
+
+/* Authentication */
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 18px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(115,139,255,.13), transparent 34%),
+    radial-gradient(ellipse at 90% 85%, rgba(119,190,219,.13), transparent 34%),
+    #f6f8fd;
+}
+.login-card {
+  width: min(100%, 440px);
+  box-sizing: border-box;
+  padding: 42px;
+  border: 1px solid rgba(226,232,244,.9);
+  border-radius: 24px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 24px 70px rgba(42,57,100,.10);
+}
+.login-card .logo, .sidebar .logo {
+  color: #26365e;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.1px;
+}
+.login-card .logo span, .sidebar .logo span { color: var(--wp-primary); }
+.login-card h2 { margin: 28px 0 8px; font-size: 25px; letter-spacing: -.7px; }
+.login-card .subtitle { margin: 0 0 28px; color: var(--wp-muted); line-height: 1.6; }
+.login-card label { display: block; margin: 17px 0 8px; color: #46516a; font-size: 13px; font-weight: 650; }
+
+/* Form controls */
+input, select, textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1px solid #dfe5f0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wp-text);
+  padding: 12px 14px;
+  transition: border-color .18s, box-shadow .18s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #8797ef;
+  box-shadow: 0 0 0 4px rgba(82,103,223,.09);
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: #a0a9bb; }
+button.primary, .login-card button, button:not(.nav button):not(.logout):not(.wp-text-action) {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: 650;
+}
+button.primary, .login-card button, #createBusinessButton, #wpCreateRequestForm button {
+  color: #fff;
+  background: var(--wp-primary);
+  box-shadow: 0 4px 10px rgba(82,103,223,.16);
+}
+button.primary:hover, .login-card button:hover, #createBusinessButton:hover, #wpCreateRequestForm button:hover {
+  background: var(--wp-primary-dark);
+  transform: translateY(-1px);
+}
+button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
+.error { color: #c74758; font-size: 13px; }
+
+/* Main application shell */
+.app { min-height: 100vh; display: flex; }
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  width: 252px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 27px 18px 20px;
+  background: #fff;
+  border-right: 1px solid var(--wp-border);
+  box-shadow: 5px 0 24px rgba(36,51,86,.025);
+}
+.sidebar .logo { padding: 2px 12px 38px; }
+.nav-label {
+  padding: 0 13px 12px;
+  color: #9aa4b7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+.nav { display: grid; gap: 5px; }
+.nav button {
+  width: 100%;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #68758e;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nav button:hover { background: #f5f7fd; color: #35466f; }
+.nav button.active {
+  background: var(--wp-primary-soft);
+  color: var(--wp-primary);
+  font-weight: 750;
+}
+.nav-icon { width: 18px; height: 18px; flex: 0 0 18px; }
+.sidebar-bottom { margin-top: auto; padding: 16px 5px 0; border-top: 1px solid var(--wp-border); }
+.logout {
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #78839a;
+  text-align: left;
+  font-weight: 600;
+}
+.logout:hover { background: #fff1f2; color: #c54f60; }
+.main { min-width: 0; width: calc(100% - 252px); margin-left: 252px; }
+.topbar {
+  min-height: 72px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 38px;
+  background: rgba(255,255,255,.92);
+  border-bottom: 1px solid var(--wp-border);
+}
+.topbar strong { color: #263451; font-size: 14px; font-weight: 750; }
+.topbar small { display: inline-block; margin-top: 4px; color: #929db0; font-size: 11px; }
+.user-pill {
+  padding: 9px 14px;
+  border: 1px solid var(--wp-border);
+  border-radius: 30px;
+  background: #fafbfe;
+  color: #5e6a83;
+  font-size: 12px;
+  font-weight: 650;
+}
+.content { width: min(100%, 1440px); box-sizing: border-box; margin: 0 auto; padding: 34px 38px 54px; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+.heading h1 { margin: 0; color: #1d2942; font-size: clamp(24px, 2.5vw, 31px); letter-spacing: -1.1px; }
+.heading .muted { margin: 8px 0 0; }
+.muted { color: var(--wp-muted); line-height: 1.55; font-size: 13px; }
+.section.card, #otherContent { border: 1px solid var(--wp-border); border-radius: var(--wp-radius); background: #fff; box-shadow: var(--wp-shadow); padding: 24px; }
+.business-list { display: grid; gap: 12px; }
+.business-list > * { padding: 17px; border: 1px solid var(--wp-border); border-radius: 12px; background: #fff; }
+
+/* Overview */
+.wp-overview-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 22px;
+  padding: 27px 30px;
+  border: 1px solid #e3e9ff;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #f0f3ff 0%, #f8faff 58%, #eef8ff 100%);
+}
+.wp-eyebrow { color: #7887ca; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; }
+.wp-overview-hero h2 { margin: 9px 0 7px; color: #26365c; font-size: 25px; letter-spacing: -.8px; }
+.wp-overview-hero p { margin: 0; color: #77839d; font-size: 13px; line-height: 1.6; }
+.wp-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+  padding: 10px 13px;
+  border: 1px solid #dcefe7;
+  border-radius: 30px;
+  background: rgba(255,255,255,.78);
+  color: #39836b;
+  font-size: 11px;
+  font-weight: 700;
+}
+.wp-live-indicator span { width: 7px; height: 7px; border-radius: 50%; background: #2db783; box-shadow: 0 0 0 4px rgba(45,183,131,.12); }
+.wp-overview-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 15px; margin-bottom: 19px; }
+.wp-metric-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--wp-border);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(39,54,92,.035);
+}
+.wp-metric-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #7d899f; font-size: 12px; font-weight: 650; }
+.wp-metric-symbol {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #f0f2ff;
+  color: var(--wp-primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+.wp-metric-card > strong { display: block; margin: 13px 0 5px; color: #24314e; font-size: 30px; line-height: 1.1; letter-spacing: -1px; }
+.wp-metric-card > small { color: #929db0; font-size: 11px; line-height: 1.5; }
+.wp-attention-card { border-color: #f0e8d9; background: linear-gradient(145deg,#fff 0%,#fffdf8 100%); }
+.wp-attention-card .wp-metric-symbol { background: #fff3df; color: #c28a37; }
+.wp-overview-bottom { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px; }
+.wp-overview-panel { padding: 22px; border: 1px solid var(--wp-border); border-radius: 15px; background: #fff; box-shadow: 0 4px 18px rgba(39,54,92,.03); }
+.wp-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #eef0f5; }
+.wp-panel-heading h3 { margin: 6px 0 0; color: #293650; font-size: 16px; letter-spacing: -.3px; }
+.wp-text-action { padding: 7px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--wp-primary); font-size: 11px; font-weight: 750; }
+.wp-text-action:hover { background: var(--wp-primary-soft); }
+.wp-status-list { display: grid; }
+.wp-status-list > div { min-height: 43px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #f0f2f6; color: #69758d; font-size: 12px; }
+.wp-status-list > div:last-child { border-bottom: 0; }
+.wp-status-list strong { color: #2d3953; font-size: 13px; }
+.wp-status-list > div > span { display: inline-flex; align-items: center; gap: 9px; }
+.wp-status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #a9b2c3; }
+.wp-status-dot.pending { background: #d8a24d; }
+.wp-status-dot.review { background: #6c83e8; }
+.wp-status-dot.quoted { background: #9b7bd9; }
+.wp-status-dot.completed, .wp-status-dot.confirmed { background: #38a77e; }
+.wp-overview-footer { display: flex; justify-content: space-between; gap: 12px; padding: 17px 3px 0; color: #9aa4b5; font-size: 10px; }
+
+/* Dynamic request, appointment and management content */
+#otherContent { min-height: 120px; }
+#otherContent h2, #otherContent h3 { color: #26334e; letter-spacing: -.35px; }
+#otherContent table { width: 100%; border-collapse: separate; border-spacing: 0; }
+#otherContent th { background: #f7f8fc; color: #7b879d; font-size: 11px; font-weight: 750; text-align: left; }
+#otherContent th, #otherContent td { padding: 13px 14px; border-bottom: 1px solid #edf0f5; }
+#otherContent td { color: #4f5c75; font-size: 12px; }
+#otherContent tr:last-child td { border-bottom: 0; }
+#otherContent .card, #otherContent .request-card, #otherContent .appointment-card,
+#otherContent .customer-card, #otherContent .service-card, #otherContent .team-card {
+  border: 1px solid var(--wp-border);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(39,54,92,.035);
+}
+#otherContent .request-card { padding: 17px; margin: 12px 0; }
+#otherContent .request-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+#otherContent .request-status, #otherContent .status { display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 20px; background: #f0f2f8; color: #65728b; font-size: 11px; font-weight: 700; }
+#otherContent .request-quote, #otherContent .request-message { margin-top: 12px; padding: 13px; border-radius: 10px; background: #f7f8fd; }
+#otherContent .request-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+#otherContent .request-summary { margin: 12px 0; padding: 14px; border-radius: 11px; background: #f7f8fd; }
+#otherContent .notice { padding: 12px 14px; border-radius: 10px; background: #f0f4ff; color: #5265b4; }
+#otherContent .empty { padding: 30px 18px; text-align: center; color: #8b96aa; }
+#otherContent button.secondary, #otherContent .secondary {
+  border: 1px solid #e1e6f0;
+  background: #fff;
+  color: #596783;
+}
+#otherContent button.secondary:hover { background: #f6f8fd; border-color: #cbd4e8; }
+#otherContent input, #otherContent select, #otherContent textarea { max-width: 100%; }
+#otherContent label { color: #58657d; font-size: 12px; font-weight: 650; }
+#otherContent .grid { gap: 15px; }
+#businessChooser { max-width: 900px; }
+
+/* Responsive workspace */
+@media (max-width: 1100px) {
+  .content { padding: 28px 25px 44px; }
+  .topbar { padding-inline: 25px; }
+  .wp-overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 760px) {
+  .topbar { min-height: 64px; padding: 12px 16px; }
+  .content { padding: 23px 15px 38px; }
+  .heading { align-items: flex-start; flex-wrap: wrap; }
+  .wp-overview-hero { align-items: flex-start; flex-direction: column; padding: 22px; }
+  .wp-overview-bottom { grid-template-columns: 1fr; }
+  .wp-overview-metrics { gap: 10px; }
+  .wp-metric-card { padding: 15px; }
+  .wp-metric-card > strong { font-size: 26px; }
+  .wp-overview-footer { flex-direction: column; }
+  #otherContent { padding: 16px; overflow-x: auto; }
+}
+@media (max-width: 420px) {
+  .login-card { padding: 28px 22px; }
+  .wp-overview-metrics { grid-template-columns: 1fr 1fr; }
+  .wp-metric-card { padding: 13px; }
+  .wp-metric-top { font-size: 10px; }
+  .wp-metric-symbol { width: 27px; height: 27px; }
+  .wp-panel-heading { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+/* WORKPILOT_MOBILE_NAV_FIX_20261221 */
+@media (max-width: 760px) {
+  .app {
+    display: block !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 13px 14px !important;
+    overflow: visible !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--wp-border) !important;
+  }
+
+  .sidebar .logo {
+    padding: 5px 7px 12px !important;
+  }
+
+  .nav-label,
+  .sidebar-bottom {
+    display: none !important;
+  }
+
+  .nav {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 3px 0 5px !important;
+  }
+
+  .nav button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 39px !important;
+    white-space: nowrap !important;
+    padding: 9px 12px !important;
+    margin: 0 !important;
+  }
+}
+
+
+/* Appointments 2.0 */
+.wp-appt-welcome { margin-bottom: 18px; }
+.wp-appt-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin: 0 0 18px; padding: 16px 18px;
+  border: 1px solid var(--wp-border, #e5e7eb); border-radius: 16px;
+  background: var(--wp-surface, #fff);
+}
+.wp-appt-toolbar-copy { display: grid; gap: 4px; }
+.wp-appt-toolbar-copy strong { font-size: 15px; }
+.wp-appt-toolbar-copy span { font-size: 12px; }
+.wp-appt-toolbar-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.wp-appt-filter, .wp-appt-refresh {
+  min-height: 40px; border-radius: 10px; padding: 0 13px;
+  border: 1px solid var(--wp-border, #dfe3e8); background: #fff;
+  color: var(--wp-text, #202938); font: inherit; font-size: 13px;
+}
+.wp-appt-refresh { cursor: pointer; font-weight: 650; }
+.wp-appt-refresh:disabled { opacity: .55; cursor: wait; }
+.wp-appt-summary {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.wp-appt-metric {
+  min-width: 0; display: flex; flex-direction: column; gap: 7px;
+  padding: 17px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-appt-metric-label { color: var(--wp-muted, #687386); font-size: 12px; font-weight: 650; }
+.wp-appt-metric-value { color: var(--wp-text, #202938); font-size: 28px; line-height: 1.1; }
+.wp-appt-metric-detail { color: var(--wp-muted, #687386); font-size: 11px; line-height: 1.4; }
+.wp-appt-section { margin: 0 0 25px; }
+.wp-appt-section-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin: 0 0 12px;
+}
+.wp-appt-section-heading h3 { margin: 0 0 4px; font-size: 17px; }
+.wp-appt-section-heading p { margin: 0; font-size: 12px; }
+.wp-appt-section-count {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px;
+  padding: 0 8px; border-radius: 999px; background: #f1f4f8;
+  color: #344054; font-size: 12px; font-weight: 700;
+}
+.wp-appt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wp-appt-card {
+  min-width: 0; padding: 17px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 16px; background: var(--wp-surface, #fff);
+  box-shadow: 0 2px 8px rgba(20, 35, 55, .035);
+}
+.wp-appt-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.wp-appt-title-group { min-width: 0; }
+.wp-appt-card-eyebrow { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 750; letter-spacing: .09em; }
+.wp-appt-title-group h3 { margin: 4px 0 0; font-size: 16px; }
+.wp-appt-status {
+  flex: 0 0 auto; padding: 5px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 750; text-transform: capitalize;
+}
+.wp-appt-status-proposed { color: #8a5700; background: #fff4d6; }
+.wp-appt-status-confirmed { color: #12633d; background: #e4f6ec; }
+.wp-appt-status-declined { color: #9b3030; background: #ffeded; }
+.wp-appt-status-cancelled { color: #596273; background: #edf0f4; }
+.wp-appt-status-unknown { color: #475467; background: #f2f4f7; }
+.wp-appt-date-panel {
+  display: grid; gap: 5px; margin: 15px 0 13px; padding: 13px;
+  border-radius: 12px; background: var(--wp-subtle, #f7f9fc);
+}
+.wp-appt-date-label { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 750; letter-spacing: .07em; }
+.wp-appt-date-value { color: var(--wp-text, #202938); font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.wp-appt-duration { color: var(--wp-muted, #687386); font-size: 12px; }
+.wp-appt-details { display: grid; gap: 9px; }
+.wp-appt-request-id, .wp-appt-notes { display: grid; gap: 3px; margin: 0; min-width: 0; }
+.wp-appt-request-id span, .wp-appt-notes span {
+  color: var(--wp-muted, #687386); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.wp-appt-request-id strong, .wp-appt-notes strong {
+  color: var(--wp-text, #344054); font-size: 12px; font-weight: 550;
+  overflow-wrap: anywhere; line-height: 1.5;
+}
+.wp-appt-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px;
+  padding-top: 13px; border-top: 1px solid var(--wp-border, #edf0f3);
+}
+.wp-appt-button {
+  min-height: 38px; padding: 0 12px; border-radius: 9px;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.wp-appt-button:disabled { opacity: .55; cursor: wait; }
+.wp-appt-button-secondary { color: var(--wp-text, #344054); background: #fff; border: 1px solid var(--wp-border, #d8dee7); }
+.wp-appt-button-danger { color: #a12d2d; background: #fff; border: 1px solid #efcaca; }
+.wp-appt-empty {
+  padding: 22px; border: 1px dashed var(--wp-border, #d8dee7);
+  border-radius: 14px; color: var(--wp-muted, #687386);
+  background: var(--wp-surface, #fff); font-size: 13px; line-height: 1.55;
+}
+.wp-appt-empty-compact { padding: 15px; }
+@media (max-width: 760px) {
+  .wp-appt-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wp-appt-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .wp-appt-toolbar { align-items: stretch; }
+  .wp-appt-toolbar-actions { width: 100%; }
+  .wp-appt-filter { flex: 1 1 170px; min-width: 0; }
+  .wp-appt-refresh { flex: 0 0 auto; }
+  .wp-appt-metric { padding: 13px; }
+  .wp-appt-metric-value { font-size: 24px; }
+  .wp-appt-card { padding: 14px; }
+  .wp-appt-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .wp-appt-button { padding: 0 8px; }
+}
+
+
+/* Customer Management 2.0 */
+.wp-customer-welcome { margin: 0 0 18px; }
+.wp-customer-welcome h2 { margin: 5px 0; }
+.wp-customer-welcome p { margin: 0; color: var(--wp-muted, #687386); font-size: 13px; }
+.wp-customer-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; padding: 15px 17px; margin-bottom: 15px;
+  border: 1px solid var(--wp-border, #e5e7eb); border-radius: 15px;
+  background: var(--wp-surface, #fff);
+}
+.wp-customer-toolbar-text { display: grid; gap: 4px; }
+.wp-customer-toolbar-text strong { font-size: 14px; }
+.wp-customer-toolbar-text span { font-size: 12px; }
+.wp-customer-refresh {
+  min-height: 38px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid var(--wp-border, #d8dee7); background: #fff;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.wp-customer-refresh:disabled { opacity: .55; cursor: wait; }
+.wp-customer-metrics {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.wp-customer-metric {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 15px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 14px; background: var(--wp-surface, #fff);
+}
+.wp-customer-metric-label { color: var(--wp-muted, #687386); font-size: 11px; font-weight: 650; }
+.wp-customer-metric-value { color: var(--wp-text, #202938); font-size: 26px; }
+.wp-customer-metric-detail { color: var(--wp-muted, #687386); font-size: 11px; }
+.wp-customer-form {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px !important; max-width: none !important; padding: 18px;
+  margin-bottom: 23px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-customer-form-heading { grid-column: 1 / -1; }
+.wp-customer-form-heading h3 { margin: 0 0 4px; }
+.wp-customer-form-heading p { margin: 0; font-size: 12px; }
+.wp-customer-field { display: grid; gap: 6px; color: var(--wp-text, #344054); font-size: 12px; font-weight: 650; }
+.wp-customer-field input, .wp-customer-field textarea {
+  min-height: 40px; padding: 9px 11px; border: 1px solid var(--wp-border, #d8dee7);
+  border-radius: 9px; background: #fff; color: var(--wp-text, #202938);
+  font: inherit; font-size: 13px;
+}
+.wp-customer-field textarea { min-height: 75px; resize: vertical; }
+.wp-customer-submit { justify-self: start; min-height: 40px; padding: 0 16px; }
+.wp-customer-form > p { align-self: center; margin: 0; font-size: 12px; }
+.wp-customer-records-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 0 0 12px;
+}
+.wp-customer-records-heading h3 { margin: 0; font-size: 17px; }
+.wp-customer-records-heading span { font-size: 12px; }
+.wp-customer-filters { display: flex; gap: 9px; margin-bottom: 13px; }
+.wp-customer-search, .wp-customer-status-filter {
+  min-height: 41px; padding: 0 12px; border: 1px solid var(--wp-border, #d8dee7);
+  border-radius: 10px; background: #fff; color: var(--wp-text, #202938);
+  font: inherit; font-size: 12px;
+}
+.wp-customer-search { flex: 1; min-width: 160px; }
+.wp-customer-status-filter { min-width: 155px; }
+.wp-customer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.wp-customer-card {
+  min-width: 0; padding: 16px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-customer-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wp-customer-identity { min-width: 0; }
+.wp-customer-eyebrow { color: var(--wp-muted, #687386); font-size: 9px; font-weight: 750; letter-spacing: .09em; }
+.wp-customer-identity h3 { margin: 4px 0 0; font-size: 16px; overflow-wrap: anywhere; }
+.wp-customer-badge { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; font-size: 10px; font-weight: 750; }
+.wp-customer-badge-active { color: #12633d; background: #e4f6ec; }
+.wp-customer-badge-inactive { color: #596273; background: #edf0f4; }
+.wp-customer-details { display: grid; gap: 10px; margin-top: 15px; }
+.wp-customer-detail { display: grid; gap: 3px; min-width: 0; }
+.wp-customer-detail span { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.wp-customer-detail strong { color: var(--wp-text, #344054); font-size: 12px; font-weight: 550; line-height: 1.5; overflow-wrap: anywhere; }
+.wp-customer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--wp-border, #edf0f3); }
+.wp-customer-button { min-height: 36px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.wp-customer-button:disabled { opacity: .55; cursor: wait; }
+.wp-customer-edit { border: 1px solid var(--wp-border, #d8dee7); color: var(--wp-text, #344054); background: #fff; }
+.wp-customer-deactivate { border: 1px solid #efcaca; color: #a12d2d; background: #fff; }
+.wp-customer-empty { padding: 19px; border: 1px dashed var(--wp-border, #d8dee7); border-radius: 13px; color: var(--wp-muted, #687386); font-size: 13px; line-height: 1.5; }
+.wp-customer-card[hidden], .wp-customer-empty[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .wp-customer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wp-customer-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .wp-customer-form { grid-template-columns: 1fr; padding: 14px; }
+  .wp-customer-form-heading { grid-column: auto; }
+  .wp-customer-filters { flex-direction: column; }
+  .wp-customer-search, .wp-customer-status-filter { width: 100%; box-sizing: border-box; }
+}
+
+
+/* Services Management 2.0 */
+.wp-services-v2 { display:flex; flex-direction:column; gap:22px; }
+.wp-services-heading { margin-bottom:2px; }
+.wp-services-heading h2 { margin:7px 0 5px; }
+.wp-services-heading p, .wp-services-add > p { color:var(--muted,#64748b); margin:0; }
+.wp-services-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.wp-services-metric { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); display:flex; flex-direction:column; gap:7px; min-width:0; }
+.wp-services-metric span { font-size:12px; color:var(--muted,#64748b); }
+.wp-services-metric strong { font-size:27px; line-height:1.2; }
+.wp-services-metric small { color:var(--muted,#64748b); font-size:11px; }
+.wp-services-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; margin-top:16px; }
+.wp-services-form > div { min-width:0; }
+.wp-services-form button { align-self:end; justify-self:start; }
+.wp-services-primary { border:0; border-radius:9px; padding:11px 17px; font-weight:600; cursor:pointer; }
+.wp-services-directory { display:flex; flex-direction:column; gap:14px; }
+.wp-services-directory-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wp-services-directory-heading h3 { margin:0; }
+.wp-services-directory-heading p { color:var(--muted,#64748b); font-size:13px; margin:0; }
+.wp-services-toolbar { display:flex; gap:10px; }
+.wp-services-toolbar input, .wp-services-toolbar select { min-width:0; padding:11px 12px; border:1px solid var(--border,#e2e8f0); border-radius:9px; background:var(--card,#fff); }
+.wp-services-toolbar input { flex:1; }
+.wp-services-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.wp-services-card { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); min-width:0; }
+.wp-services-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.wp-services-card-top h4 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+.wp-services-status { flex-shrink:0; padding:4px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+.wp-services-status.is-active { color:#166534; background:#dcfce7; }
+.wp-services-status.is-inactive { color:#64748b; background:#e2e8f0; }
+.wp-services-description { color:var(--muted,#64748b); font-size:13px; min-height:20px; margin:10px 0 15px; overflow-wrap:anywhere; }
+.wp-services-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.wp-services-details > div { padding:11px; border-radius:9px; background:var(--surface,#f8fafc); display:flex; flex-direction:column; gap:5px; min-width:0; }
+.wp-services-details span { font-size:11px; color:var(--muted,#64748b); }
+.wp-services-details strong { font-size:13px; overflow-wrap:anywhere; }
+.wp-services-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:15px; }
+.wp-services-inactive-note { color:var(--muted,#64748b); font-size:12px; margin:14px 0 0; }
+.wp-services-empty { padding:22px; text-align:center; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; }
+@media(max-width:760px) {
+  .wp-services-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .wp-services-grid { grid-template-columns:1fr; }
+}
+@media(max-width:480px) {
+  .wp-services-form { grid-template-columns:1fr; }
+  .wp-services-toolbar { flex-direction:column; }
+  .wp-services-directory-heading { align-items:flex-start; flex-direction:column; }
+}
+
+
+/* Team Management 2.0 */
+.wp-team-v2 { display:flex; flex-direction:column; gap:22px; }
+.wp-team-heading h2 { margin:7px 0 5px; }
+.wp-team-heading p,.wp-team-invite > p { color:var(--muted,#64748b); margin:0; }
+.wp-team-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.wp-team-metric { display:flex; flex-direction:column; gap:7px; padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); }
+.wp-team-metric span,.wp-team-metric small { color:var(--muted,#64748b); font-size:12px; }
+.wp-team-metric strong { font-size:27px; }
+.wp-team-form { display:grid; grid-template-columns:2fr 1fr auto; gap:13px; align-items:end; margin-top:16px; }
+.wp-team-form > div { min-width:0; }
+.wp-team-form label { display:flex; flex-direction:column; gap:7px; font-size:13px; }
+.wp-team-form select,.wp-team-toolbar input,.wp-team-toolbar select { min-width:0; padding:11px 12px; border:1px solid var(--border,#e2e8f0); border-radius:9px; background:var(--card,#fff); }
+.wp-team-primary { padding:11px 17px; border:0; border-radius:9px; font-weight:600; cursor:pointer; }
+.wp-team-directory { display:flex; flex-direction:column; gap:14px; }
+.wp-team-directory-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wp-team-directory-heading h3 { margin:0; }
+.wp-team-directory-heading p { margin:0; color:var(--muted,#64748b); font-size:13px; }
+.wp-team-toolbar { display:flex; gap:10px; }
+.wp-team-toolbar input { flex:1; }
+.wp-team-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.wp-team-card { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); min-width:0; }
+.wp-team-card-top,.wp-team-identity { display:flex; align-items:center; gap:12px; justify-content:space-between; }
+.wp-team-identity { justify-content:flex-start; min-width:0; }
+.wp-team-avatar { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; border-radius:50%; background:var(--surface,#f1f5f9); font-weight:700; }
+.wp-team-identity h4 { margin:0 0 4px; font-size:14px; overflow-wrap:anywhere; }
+.wp-team-identity p { margin:0; font-size:12px; color:var(--muted,#64748b); overflow-wrap:anywhere; }
+.wp-team-role { padding:5px 9px; border-radius:20px; font-size:11px; font-weight:600; flex-shrink:0; }
+.wp-team-role.is-manager { color:#1d4ed8; background:#dbeafe; }
+.wp-team-role.is-staff { color:#166534; background:#dcfce7; }
+.wp-team-card-footer { margin-top:15px; padding-top:11px; border-top:1px solid var(--border,#e2e8f0); color:var(--muted,#64748b); font-size:11px; }
+.wp-team-empty { padding:22px; text-align:center; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; }
+@media(max-width:760px) { .wp-team-grid { grid-template-columns:1fr; } .wp-team-form { grid-template-columns:1fr 1fr; } .wp-team-form button { justify-self:start; } }
+@media(max-width:480px) { .wp-team-metrics { grid-template-columns:1fr 1fr; } .wp-team-form { grid-template-columns:1fr; } .wp-team-toolbar { flex-direction:column; } .wp-team-directory-heading { align-items:flex-start; flex-direction:column; } }
+
+
+/* WORKPILOT_PREMIUM_FINISH_20261221 */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.wp3-welcome,
+.wp3-metric,
+.wp3-panel {
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.wp3-welcome {
+  border-color: #e1e8f6;
+  box-shadow: 0 5px 20px rgba(38, 58, 105, .035);
+}
+.wp3-metric,
+.wp3-panel {
+  border-color: #e6ebf4;
+  box-shadow: 0 5px 18px rgba(35, 52, 91, .035);
+}
+.wp3-metric:hover,
+.wp3-panel:hover {
+  border-color: #dce3f2;
+  box-shadow: 0 9px 25px rgba(35, 52, 91, .065);
+}
+.wp3-refresh,
+.wp3-text-button,
+button {
+  transition: background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(82, 103, 223, .28);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wp3-welcome, .wp3-metric, .wp3-panel, button {
+    transition: none !important;
+  }
+}
+
+</style>
+
+
+
+
+
+
+
+
+
+</head>
+
+
+
+<body>
+
+<div id="loginPage" class="login-page">
+  <div class="login-card">
+    <div class="logo">WorkPilot<span>.</span></div>
+    <h2 style="margin-top:30px">Welcome back</h2>
+    <p class="subtitle">Sign in to manage your repair service business.</p>
+    <form id="loginForm">
+      <label id="fullNameLabel" for="fullName" class="hidden">Full name</label>
+      <input id="fullName" class="hidden" type="text" autocomplete="name" minlength="2" maxlength="150" placeholder="Your full name">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="12" required placeholder="At least 12 characters">
+      <button class="primary full" id="loginButton" type="submit">Sign in</button>
+      <p id="forgotPasswordLink" style="text-align:right;font-size:13px;margin-top:14px;"><a href="/api/v1/auth/forgot-password" style="color:#5267df;text-decoration:none;">Forgot password?</a></p>
+      <p style="font-size:13px;margin-top:14px;text-align:center;"><span id="authToggleText">Don't have an account?</span> <a href="#" id="toggleAuthMode" style="color:#5267df;text-decoration:none;">Create account</a></p>
+      <p id="loginError" class="error"></p>
+      <p id="loginSuccess" style="color:#16804a;font-size:14px;" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="logo">WorkPilot<span>.</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-page="overview"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></button>
+      <button data-page="analytics"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg><span>Analytics</span></button>
+      <button data-page="requests"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h3"/></svg><span>Repair requests</span></button>
+      <button data-page="appointments"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg><span>Appointments</span></button>
+      <button data-page="customers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Customers</span></button>
+      <button data-page="services"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"/></svg><span>Services</span></button>
+      <button data-page="team"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/></svg><span>Team</span></button>
+      <button data-page="business"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg><span>Business</span></button>
+    </nav>
+    <div class="sidebar-bottom"><button class="logout" id="logoutButton">Sign out</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><strong id="topBusiness">My workspace</strong><br><small>Business management</small></div>
+      <div class="user-pill" id="userLabel">WorkPilot account</div>
+    </header>
+    <div class="content">
+      <section id="businessChooser" class="hidden">
+        <div class="heading">
+          <div><h1>Select your business</h1><p class="muted">Choose a business workspace to continue.</p></div>
+        </div>
+        <div id="businessList" class="business-list"></div>
+        <div id="businessError" class="error"></div>
+      </section>
+
+      <section id="dashboardPage">
+        <div class="heading">
+          <div><h1 id="pageTitle">Good to see you!</h1><p class="muted" id="pageSubtitle">Here's your business workspace at a glance.</p></div>
+          <button class="primary" id="switchBusiness">Switch business</button>
+        </div>
+        <div id="overviewContent">
+  <section class="wp-overview-hero">
+    <div>
+      <div class="wp-eyebrow">WORKSPACE OVERVIEW</div>
+      <h2>Good to see you.</h2>
+      <p>Your business activity, requests and appointments, all in one place.</p>
+    </div>
+    <div class="wp-live-indicator"><span></span> Live business data</div>
+  </section>
+  <section class="wp-overview-metrics">
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><strong id="wpTotalRequests">â€”</strong><small id="wpOpenRequests">Loading requests</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="wpTotalCustomers">â€”</strong><small>Customer records</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div><strong id="wpTotalAppointments">â€”</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
+    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg></span></div><strong id="wpNeedsAttention">â€”</strong><small>Requests and appointments awaiting action</small></article>
+  </section>
+  <section class="wp-overview-bottom">
+    <article class="wp-overview-panel">
+      <div class="wp-panel-heading"><div><span class="wp-eyebrow">YOUR WORK QUEUE</span><h3>Request status</h3></div><button type="button" class="wp-text-action" onclick="showPage('requests')">View requests</button></div>
+      <div class="wp-status-list">
+        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">â€”</strong></div>
+      </div>
+    </article>
+    <article class="wp-overview-panel">
+      <div class="wp-panel-heading"><div><span class="wp-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div><button type="button" class="wp-text-action" onclick="showPage('appointments')">View schedule</button></div>
+      <div class="wp-status-list">
+        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">â€”</strong></div>
+        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">â€”</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">â€”</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">â€”</strong></div>
+      </div>
+    </article>
+  </section>
+  <div class="wp-overview-footer"><span>WorkPilot Business Workspace</span><span id="wpOverviewUpdated">Connecting to business data...</span></div>
+</div>
+<div id="otherContent" class="section card hidden"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = "";
+let accessToken = "";
+let businesses = [];
+let selectedBusiness = null;
+
+const $ = id => document.getElementById(id);
+
+function showLogin(message = "") {
+  $("app").classList.add("hidden");
+  $("loginPage").classList.remove("hidden");
+  $("loginError").textContent = message;
+}
+
+function authHeaders() {
+  return {
+    "Authorization": "Bearer " + accessToken,
+    "Content-Type": "application/json"
+  };
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(API + path, {
+    ...options,
+    headers: {...authHeaders(), ...(options.headers || {})}
+  });
+  if (response.status === 401) {
+    accessToken = "";
+    sessionStorage.removeItem("workpilot_token");
+    showLogin("Your session has expired. Please sign in again.");
+    throw new Error("Session expired");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || "The request could not be completed.");
+  }
+  return data;
+}
+
+let authMode = "login";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signingUp = mode === "signup";
+  $("fullNameLabel").classList.toggle("hidden", !signingUp);
+  $("fullName").classList.toggle("hidden", !signingUp);
+  $("fullName").required = signingUp;
+  $("password").autocomplete = signingUp ? "new-password" : "current-password";
+  $("loginButton").textContent = signingUp ? "Create account" : "Sign in";
+  $("authToggleText").textContent = signingUp ? "Already have an account?" : "Don't have an account?";
+  $("toggleAuthMode").textContent = signingUp ? "Sign in" : "Create account";
+  $("forgotPasswordLink").classList.toggle("hidden", signingUp);
+  $("loginError").textContent = "";
+  $("loginSuccess").textContent = "";
+}
+
+$("toggleAuthMode").addEventListener("click", event => {
+  event.preventDefault();
+  setAuthMode(authMode === "login" ? "signup" : "login");
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  $("loginError").textContent = "";
+  try {
+    const response = await fetch(authMode === "signup" ? "/api/v1/auth/register" : "/api/v1/auth/login", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(authMode === "signup"
+        ? {full_name: $("fullName").value.trim(), email: $("email").value, password: $("password").value}
+        : {email: $("email").value, password: $("password").value})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "Login failed.");
+    if (authMode === "signup") {
+      $("loginSuccess").textContent = "Account created. Check your email for the verification link before signing in.";
+      $("loginForm").reset();
+      setAuthMode("login");
+      $("loginSuccess").textContent = "Account created. Check your email for the verification link before signing in.";
+      return;
+    }
+    accessToken = data.access_token;
+    sessionStorage.setItem("workpilot_token", accessToken);
+    await loadBusinesses();
+  } catch (error) {
+    $("loginError").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = authMode === "signup" ? "Create account" : "Sign in";
+  }
+});
+
+async function loadBusinesses() {
+  try {
+    businesses = await api("/api/v1/businesses/");
+    $("loginPage").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("userLabel").textContent = "Signed in";
+    if (!businesses.length) {
+      $("dashboardPage").classList.add("hidden");
+      $("businessChooser").classList.remove("hidden");
+      $("businessList").innerHTML = `
+        <div style="background:white;padding:24px;border-radius:16px;max-width:620px;margin:20px auto;box-shadow:var(--shadow)">
+          <h2 style="margin-top:0">Create your business</h2>
+          <p class="subtitle">Set up your business workspace to start using WorkPilot.</p>
+          <form id="createBusinessForm">
+            <label for="newBusinessName">Business name *</label>
+            <input id="newBusinessName" required minlength="2" maxlength="200" placeholder="e.g. ABC Repair Services">
+            <label for="newBusinessSlug">Business URL *</label>
+            <input id="newBusinessSlug" required minlength="3" maxlength="220" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="abc-repair-services">
+            <p class="subtitle">Lowercase letters, numbers and hyphens only.</p>
+            <label for="newBusinessType">Business type *</label>
+            <input id="newBusinessType" required minlength="2" maxlength="100" placeholder="e.g. Repair Services">
+            <label for="newBusinessEmail">Business email (optional)</label>
+            <input id="newBusinessEmail" type="email" maxlength="255" placeholder="business@example.com">
+            <label for="newBusinessPhone">Phone (optional)</label>
+            <input id="newBusinessPhone" type="tel" maxlength="30" placeholder="Business phone number">
+            <label for="newBusinessAddress">Address (optional)</label>
+            <input id="newBusinessAddress" maxlength="500" placeholder="Business address">
+            <button class="primary full" id="createBusinessButton" type="submit" style="margin-top:18px">Create business workspace</button>
+            <p id="createBusinessError" class="error" role="alert"></p>
+          </form>
+        </div>`;
+
+      const nameInput = $("newBusinessName");
+      const slugInput = $("newBusinessSlug");
+      nameInput.addEventListener("input", () => {
+        if (!slugInput.dataset.edited) {
+          slugInput.value = nameInput.value.toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 220);
+        }
+      });
+      slugInput.addEventListener("input", () => {
+        slugInput.dataset.edited = "true";
+      });
+
+      $("createBusinessForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = $("createBusinessButton");
+        const error = $("createBusinessError");
+        button.disabled = true;
+        button.textContent = "Creating workspace...";
+        error.textContent = "";
+
+        try {
+          const created = await api("/api/v1/businesses/", {
+            method: "POST",
+            body: JSON.stringify({
+              name: nameInput.value.trim(),
+              slug: slugInput.value.trim(),
+              business_type: $("newBusinessType").value.trim(),
+              email: $("newBusinessEmail").value.trim() || null,
+              phone: $("newBusinessPhone").value.trim() || null,
+              address: $("newBusinessAddress").value.trim() || null
+            })
+          });
+
+          businesses = await api("/api/v1/businesses/");
+          renderBusinesses();
+          selectBusiness(created);
+        } catch (err) {
+          error.textContent = err.message || "Could not create your business. Please try again.";
+          button.disabled = false;
+          button.textContent = "Create business workspace";
+        }
+      });
+      return;
+    }
+    renderBusinesses();
+    if (businesses.length === 1) selectBusiness(businesses[0]);
+    else showBusinessChooser();
+  } catch (error) {
+    if (accessToken) showLogin(error.message);
+  }
+}
+
+function renderBusinesses() {
+  $("businessList").innerHTML = "";
+  businesses.forEach(business => {
+    const card = document.createElement("div");
+    card.className = "business-card";
+    const name = document.createElement("h2");
+    name.textContent = business.name;
+    const type = document.createElement("p");
+    type.className = "muted";
+    type.textContent = business.business_type;
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = business.is_active ? "Active" : "Inactive";
+    const button = document.createElement("button");
+    button.className = "primary";
+    button.textContent = "Open workspace";
+    button.disabled = !business.is_active;
+    button.addEventListener("click", () => selectBusiness(business));
+    card.append(name, type, status, button);
+    $("businessList").appendChild(card);
+  });
+}
+
+function showBusinessChooser() {
+  $("dashboardPage").classList.add("hidden");
+  $("businessChooser").classList.remove("hidden");
+  $("businessError").textContent = "";
+}
+
+function selectBusiness(business) {
+  selectedBusiness = business;
+  $("businessChooser").classList.add("hidden");
+  $("dashboardPage").classList.remove("hidden");
+  $("topBusiness").textContent = business.name;
+  const businessNameLabel = $("businessName");
+  if (businessNameLabel) businessNameLabel.textContent = business.name;
+  $("pageTitle").textContent = "Business overview";
+  $("pageSubtitle").textContent = "Welcome to " + business.name + ". Manage your business from here.";
+  showPage("overview");
+}
+
+
+// WORKPILOT_REQUESTS_V1
+let serviceRequests = [];
+let requestFilter = "all";
+let requestSearch = "";
+let requestsLoading = false;
+
+function requestElement(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined && value !== null) node.textContent = String(value);
+  return node;
+}
+
+function requestDate(value) {
+  if (!value) return "Not specified";
+  const date = new Date(value + (value.length === 10 ? "T00:00:00" : ""));
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
+}
+
+function requestStatusLabel(value) {
+  return String(value || "unknown").replaceAll("_", " ");
+}
+
+async function loadServiceRequests() {
+  if (!selectedBusiness || requestsLoading) return;
+  requestsLoading = true;
+  renderServiceRequests(true);
+
+  try {
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    const result = await api(`/api/v1/businesses/${businessId}/requests/`);
+    if (!Array.isArray(result)) throw new Error("The requests API returned an unexpected response.");
+    serviceRequests = result;
+    renderServiceRequests(false);
+  } catch (error) {
+    if (error.message !== "Session expired") {
+      renderServiceRequests(false, error.message);
+    }
+  } finally {
+    requestsLoading = false;
+  }
+}
+
+function renderServiceRequests(loading = false, error = "") {
+  const root = $("otherContent");
+  root.innerHTML = "";
+
+  const heading = requestElement("h2", "", "Repair requests");
+  const intro = requestElement("p", "muted", "Live service requests belonging to " + selectedBusiness.name + ".");
+  root.append(heading, intro);
+
+  const toolbar = requestElement("div", "request-toolbar");
+  const search = requestElement("input");
+  search.type = "search";
+  search.placeholder = "Search requests...";
+  search.value = requestSearch;
+  search.setAttribute("aria-label", "Search repair requests");
+  search.addEventListener("input", () => {
+    requestSearch = search.value;
+    renderServiceRequests(false);
+    const refreshedSearch = root.querySelector('input[type="search"]');
+    if (refreshedSearch) {
+      refreshedSearch.focus();
+      refreshedSearch.setSelectionRange(requestSearch.length, requestSearch.length);
+    }
+  });
+
+  const filter = requestElement("select");
+  filter.setAttribute("aria-label", "Filter by status");
+  const filterOptions = [
+    ["all", "All statuses"],
+    ["pending", "Pending"],
+    ["in_review", "In review"],
+    ["quoted", "Quoted"],
+    ["accepted", "Accepted"],
+    ["declined", "Declined"],
+    ["completed", "Completed"],
+    ["cancelled", "Cancelled"]
+  ];
+  filterOptions.forEach(([value, label]) => {
+    const option = requestElement("option", "", label);
+    option.value = value;
+    option.selected = requestFilter === value;
+    filter.appendChild(option);
+  });
+  filter.addEventListener("change", () => {
+    requestFilter = filter.value;
+    renderServiceRequests(false);
+  });
+
+  const refresh = requestElement("button", "", loading ? "Loading..." : "Refresh");
+  refresh.type = "button";
+  refresh.disabled = loading || requestsLoading;
+  refresh.addEventListener("click", loadServiceRequests);
+
+  toolbar.append(search, filter, refresh);
+  root.appendChild(toolbar);
+  root.appendChild(createRequestForm());
+
+  if (error) {
+    root.appendChild(requestElement("div", "request-message request-error", error));
+    return;
+  }
+
+  if (loading) {
+    root.appendChild(requestElement("div", "request-message", "Loading live service requests..."));
+    return;
+  }
+
+  const counts = {
+    total: serviceRequests.length,
+    pending: serviceRequests.filter(item => item.status === "pending").length,
+    active: serviceRequests.filter(item => ["in_review", "quoted", "accepted"].includes(item.status)).length
+  };
+
+  const summary = requestElement("div", "request-summary");
+  [
+    ["Total requests", counts.total],
+    ["Pending", counts.pending],
+    ["In progress", counts.active]
+  ].forEach(([label, value]) => {
+    const stat = requestElement("div", "request-stat");
+    stat.append(requestElement("span", "metric-label", label), requestElement("strong", "", value));
+    summary.appendChild(stat);
+  });
+  root.appendChild(summary);
+
+  const query = requestSearch.trim().toLowerCase();
+  const filtered = serviceRequests.filter(item => {
+    const matchesStatus = requestFilter === "all" || item.status === requestFilter;
+    const searchable = [item.title, item.description, item.status, item.id].join(" ").toLowerCase();
+    return matchesStatus && searchable.includes(query);
+  });
+
+  if (!filtered.length) {
+    const message = serviceRequests.length
+      ? "No requests match your current search or status filter."
+      : "There are no service requests for this business yet. New customer requests will appear here.";
+    root.appendChild(requestElement("div", "request-message", message));
+    return;
+  }
+
+  const list = requestElement("div", "request-list");
+  filtered.forEach(item => {
+    const card = requestElement("article", "request-card");
+    const top = requestElement("div", "request-card-top");
+    const titleArea = requestElement("div");
+    titleArea.appendChild(requestElement("h3", "", item.title || "Untitled request"));
+    titleArea.appendChild(requestElement("div", "request-meta", "Request ID: " + item.id));
+    const status = requestElement("span", "request-status", requestStatusLabel(item.status));
+    status.dataset.status = item.status;
+    top.append(titleArea, status);
+    card.appendChild(top);
+
+    card.appendChild(requestElement("div", "request-meta",
+      "Preferred date: " + requestDate(item.preferred_date) +
+      " | Created: " + requestDate(item.created_at)
+    ));
+
+    if (item.description) {
+      card.appendChild(requestElement("p", "request-description", item.description));
+    }
+
+    if (item.quoted_amount !== null && item.quoted_amount !== undefined) {
+      const quote = requestElement("div", "request-quote");
+      quote.appendChild(requestElement("strong", "", "Quotation: " +
+        item.quote_currency + " " + Number(item.quoted_amount).toLocaleString()));
+      if (item.quote_notes) quote.appendChild(requestElement("div", "", item.quote_notes));
+      card.appendChild(quote);
+    }
+
+    const actions = requestElement("div", "request-actions");
+    const addAction = (label, callback) => {
+      const button = requestElement("button", "", label);
+      button.type = "button";
+      button.addEventListener("click", callback);
+      actions.appendChild(button);
+    };
+
+    if (item.status === "pending") {
+      addAction("Issue quotation", () => issueRequestQuote(item));
+      addAction("Start review", () => updateRequestStatus(item, "in_review"));
+      addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
+    } else if (item.status === "in_review") {
+      addAction("Issue quotation", () => issueRequestQuote(item));
+      addAction("Decline", () => updateRequestStatus(item, "declined"));
+      addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
+    } else if (item.status === "quoted") {
+      addAction("Decline", () => updateRequestStatus(item, "declined"));
+      addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
+    } else if (item.status === "accepted") {
+      addAction("Schedule appointment", async () => {
+        const startAt = prompt("Appointment date and time (YYYY-MM-DDTHH:MM):");
+        if (!startAt) return;
+        const proposed = new Date(startAt);
+        if (Number.isNaN(proposed.getTime()) || proposed <= new Date()) {
+          alert("Please enter a valid future date and time.");
+          return;
+        }
+        let suggestedDuration = 60;
+        try {
+          const linkedService = await getWorkpilotServiceForRequest(item);
+          if (Number.isInteger(Number(linkedService?.duration_minutes))) suggestedDuration = Number(linkedService.duration_minutes);
+        } catch (error) {
+          alert("Could not load the linked service duration: " + error.message);
+          return;
+        }
+        const duration = Number(prompt("Appointment duration in minutes (suggested from service; editable):", String(suggestedDuration)));
+        if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
+          alert("Duration must be between 15 and 480 minutes.");
+          return;
+        }
+        const notes = prompt("Business notes (optional):", "") || "";
+        try {
+          await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${item.id}/appointment`, {
+            method: "POST",
+            body: JSON.stringify({
+              proposed_start_at: proposed.toISOString(),
+              duration_minutes: duration,
+              business_notes: notes
+            })
+          });
+          alert("Appointment proposed successfully.");
+          window.location.reload();
+        } catch (error) {
+          alert("Could not schedule appointment: " + error.message);
+        }
+      });
+      addAction("Mark completed", () => updateRequestStatus(item, "completed"));
+      addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
+    }
+
+    if (actions.childElementCount) card.appendChild(actions);
+    list.appendChild(card);
+  });
+
+  root.appendChild(list);
+}
+
+
+// WORKPILOT_CREATE_REQUEST_V1
+function createRequestForm() {
+  const panel = requestElement("section", "new-request-panel");
+  panel.appendChild(requestElement("h3", "", "Create repair request"));
+  panel.appendChild(requestElement("p", "request-meta",
+    "Create a request and optionally link an existing customer and service."
+  ));
+
+  const form = requestElement("form");
+  const customerLabel = requestElement("label", "", "Customer (optional)");
+  const customerSelect = requestElement("select");
+  const noCustomer = requestElement("option");
+  noCustomer.value = "";
+  noCustomer.textContent = "No linked customer";
+  customerSelect.appendChild(noCustomer);
+  customerLabel.appendChild(customerSelect);
+
+  const serviceLabel = requestElement("label", "", "Service (optional)");
+  const serviceSelect = requestElement("select");
+  const noService = requestElement("option");
+  noService.value = "";
+  noService.textContent = "No linked service";
+  serviceSelect.appendChild(noService);
+  serviceLabel.appendChild(serviceSelect);
+
+  const titleLabel = requestElement("label", "", "Request title");
+  const title = requestElement("input");
+  title.type = "text";
+  title.required = true;
+  title.minLength = 3;
+  title.maxLength = 200;
+  title.placeholder = "Example: Washing machine not draining";
+  titleLabel.appendChild(title);
+
+  const descriptionLabel = requestElement("label", "", "Problem description");
+  const description = requestElement("textarea");
+  description.maxLength = 5000;
+  description.placeholder = "Describe the customer's repair problem...";
+  descriptionLabel.appendChild(description);
+
+  const dateLabel = requestElement("label", "", "Preferred date (optional)");
+  const date = requestElement("input");
+  date.type = "date";
+  dateLabel.appendChild(date);
+
+  const submit = requestElement("button", "", "Create request");
+  submit.type = "submit";
+  const message = requestElement("div", "request-meta");
+  message.setAttribute("role", "status");
+
+  form.append(
+    customerLabel,
+    serviceLabel,
+    titleLabel,
+    descriptionLabel,
+    dateLabel,
+    submit,
+    message
+  );
+
+  const businessId = selectedBusiness.id;
+  let requestOptionsLoaded = false;
+
+  submit.disabled = true;
+  message.textContent = "Loading customer and service choices...";
+
+  (async () => {
+    const results = await Promise.allSettled([
+      api(`/api/v1/businesses/${encodeURIComponent(businessId)}/customers/`),
+      api(`/api/v1/businesses/${encodeURIComponent(businessId)}/services/`)
+    ]);
+
+    if (results[0].status === "fulfilled" && Array.isArray(results[0].value)) {
+      results[0].value.forEach(customer => {
+        const option = requestElement("option");
+        option.value = customer.id;
+        option.textContent =
+          customer.name || customer.full_name || customer.email || "Customer";
+        customerSelect.appendChild(option);
+      });
+    } else {
+      message.textContent = "Customer choices could not be loaded.";
+    }
+
+    if (results[1].status === "fulfilled" && Array.isArray(results[1].value)) {
+      results[1].value.forEach(service => {
+        const option = requestElement("option");
+        option.value = service.id;
+        option.textContent = service.name || service.title || "Service";
+        serviceSelect.appendChild(option);
+      });
+    } else {
+      message.textContent += " Service choices could not be loaded.";
+    }
+    message.textContent = message.textContent.replace(
+      "Loading customer and service choices...", ""
+    ).trim();
+  })().finally(() => {
+    requestOptionsLoaded = true;
+    submit.disabled = false;
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!requestOptionsLoaded) {
+      message.textContent = "Please wait while customer and service choices load.";
+      return;
+    }
+
+    if (title.value.trim().length < 3) {
+      message.textContent = "Please enter a title with at least 3 characters.";
+      return;
+    }
+
+    const payload = {
+      title: title.value.trim(),
+      description: description.value.trim() || null,
+      customer_id: customerSelect.value || null,
+      service_id: serviceSelect.value || null,
+      preferred_date: date.value || null
+    };
+
+    submit.disabled = true;
+    submit.textContent = "Creating...";
+    message.textContent = "Saving request...";
+
+    try {
+      await api(`/api/v1/businesses/${encodeURIComponent(businessId)}/requests/`, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+      message.textContent = "Repair request created successfully.";
+      form.reset();
+      requestSearch = "";
+      requestFilter = "all";
+      await loadServiceRequests();
+    } catch (error) {
+      if (error.message !== "Session expired") {
+        message.textContent = "Could not create request: " + error.message;
+      }
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Create request";
+    }
+  });
+
+  panel.appendChild(form);
+  return panel;
+}
+
+async function updateRequestStatus(item, status) {
+  const labels = {
+    in_review: "start reviewing this request",
+    declined: "decline this request",
+    completed: "mark this request as completed",
+    cancelled: "cancel this request"
+  };
+  if (!confirm("Are you sure you want to " + labels[status] + "?")) return;
+
+  try {
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    await api(`/api/v1/businesses/${businessId}/requests/${encodeURIComponent(item.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({status})
+    });
+    await loadServiceRequests();
+  } catch (error) {
+    if (error.message !== "Session expired") alert(error.message);
+  }
+}
+
+async function issueRequestQuote(item) {
+  try {
+    const service = await getWorkpilotServiceForRequest(item);
+    const currency = service?.currency || "INR";
+    const suggestion = service?.base_price == null ? "" : String(service.base_price);
+
+    const promptText = suggestion
+      ? `Suggested base price: ${currency} ${suggestion} (editable). Enter final quotation amount:`
+      : `Enter quotation amount in ${currency}:`;
+
+    const rawAmount = prompt(promptText, suggestion);
+    if (rawAmount === null) return;
+
+    const amountText = rawAmount.trim();
+    const amount = Number(amountText);
+
+    if (!Number.isFinite(amount) || amount < 0 || !/^\d+(\.\d{1,2})?$/.test(amountText)) {
+      alert("Enter a valid non-negative amount with up to two decimal places.");
+      return;
+    }
+
+    const notes = prompt("Add quotation notes (optional):", "");
+    if (notes === null) return;
+
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    const requestUrl = `/api/v1/businesses/${businessId}/requests/${encodeURIComponent(item.id)}`;
+
+    if (item.status === "pending") {
+      await api(requestUrl, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "in_review" })
+      });
+    } else if (item.status !== "in_review") {
+      alert("This request is no longer available for quotation. Refresh the requests and try again.");
+      await loadServiceRequests();
+      return;
+    }
+
+    await api(requestUrl, {
+      method: "PATCH",
+      body: JSON.stringify({
+        status: "quoted",
+        quoted_amount: amount,
+        quote_currency: currency,
+        quote_notes: notes.trim() || null
+      })
+    });
+
+    alert("Quotation issued successfully. The customer must accept it before an appointment can be scheduled.");
+    await loadServiceRequests();
+  } catch (error) {
+    if (error.message !== "Session expired") {
+      alert("Could not issue quotation: " + error.message);
+    }
+    await loadServiceRequests();
+  }
+}
+
+
+// WORKPILOT_CUSTOMERS_V1
+let businessCustomers = [];
+let customersLoading = false;
+
+async function loadCustomers() {
+  if (!selectedBusiness || customersLoading) return;
+  customersLoading = true;
+  renderCustomers(true);
+
+  try {
+    const id = encodeURIComponent(selectedBusiness.id);
+    const result = await api(`/api/v1/businesses/${id}/customers/?include_inactive=true`);
+    if (!Array.isArray(result)) throw new Error("Unexpected customer API response.");
+    businessCustomers = result;
+    renderCustomers(false);
+  } catch (error) {
+    if (error.message !== "Session expired") renderCustomers(false, error.message);
+  } finally {
+    customersLoading = false;
+      const customerRefreshButton = Array.from(
+        $("otherContent")?.querySelectorAll("button") || []
+      ).find(button => button.textContent.trim() === "Refreshing...");
+      if (customerRefreshButton && customerRefreshButton.textContent.trim() === "Refreshing...") {
+        customerRefreshButton.disabled = false;
+        customerRefreshButton.textContent = "Refresh";
+      }
+  }
+}
+
+function renderCustomers(loading = false, error = "") {
+  const root = $("otherContent");
+  if (!root) return;
+  root.innerHTML = "";
+
+  const activeCount = businessCustomers.filter(customer => customer.is_active).length;
+  const inactiveCount = businessCustomers.length - activeCount;
+  const withEmail = businessCustomers.filter(customer => customer.email).length;
+  const withPhone = businessCustomers.filter(customer => customer.phone).length;
+
+  const welcome = requestElement("section", "wp-customer-welcome");
+  welcome.append(
+    requestElement("span", "wp3-eyebrow", "CUSTOMER RELATIONSHIPS"),
+    requestElement("h2", "", "Customers"),
+    requestElement("p", "", "Manage customer profiles and keep contact information organised.")
+  );
+  root.appendChild(welcome);
+
+  const toolbar = requestElement("div", "wp-customer-toolbar");
+  const toolbarText = requestElement("div", "wp-customer-toolbar-text");
+  toolbarText.append(
+    requestElement("strong", "", "Customer directory"),
+    requestElement("span", "muted", "Records for " + selectedBusiness.name + ".")
+  );
+  const refresh = requestElement("button", "wp-customer-refresh", loading || customersLoading ? "Refreshing..." : "Refresh");
+  refresh.type = "button";
+  refresh.disabled = loading || customersLoading;
+  refresh.addEventListener("click", loadCustomers);
+  toolbar.append(toolbarText, refresh);
+  root.appendChild(toolbar);
+
+  const metrics = requestElement("section", "wp-customer-metrics");
+  [
+    ["Total customers", businessCustomers.length, "All customer records"],
+    ["Active customers", activeCount, "Currently active"],
+    ["Inactive customers", inactiveCount, "Deactivated records"],
+    ["Email contacts", withEmail, "Profiles with an email"]
+  ].forEach(([label, value, detail]) => {
+    const metric = requestElement("article", "wp-customer-metric");
+    metric.append(
+      requestElement("span", "wp-customer-metric-label", label),
+      requestElement("strong", "wp-customer-metric-value", String(value)),
+      requestElement("span", "wp-customer-metric-detail", detail)
+    );
+    metrics.appendChild(metric);
+  });
+  root.appendChild(metrics);
+
+  if (error) root.appendChild(requestElement("div", "request-message request-error", error));
+
+  const form = requestElement("form", "request-form wp-customer-form");
+  form.append(
+    requestElement("div", "wp-customer-form-heading"),
+    requestElement("h3", "", "Add a customer"),
+    requestElement("p", "muted", "Create a customer profile for your business.")
+  );
+
+  function addField(labelText, type) {
+    const label = requestElement("label", "wp-customer-field", labelText);
+    const input = requestElement(type === "textarea" ? "textarea" : "input");
+    if (type !== "textarea") input.type = type || "text";
+    else input.rows = 3;
+    input.placeholder = labelText;
+    input.required = labelText === "Full name";
+    input.style.width = "100%";
+    input.style.boxSizing = "border-box";
+    label.appendChild(input);
+    form.appendChild(label);
+    return input;
+  }
+
+  const name = addField("Full name", "text");
+  const email = addField("Email (optional)", "email");
+  const phone = addField("Phone (optional)", "tel");
+  const address = addField("Address (optional)", "text");
+  const notes = addField("Notes (optional)", "textarea");
+
+  const submit = requestElement("button", "primary wp-customer-submit", "Add customer");
+  submit.type = "submit";
+  const message = requestElement("p", "muted", "");
+  form.append(submit, message);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!name.value.trim()) {
+      message.textContent = "Enter the customer's name.";
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Saving...";
+    message.textContent = "";
+
+    try {
+      const id = encodeURIComponent(selectedBusiness.id);
+      await api(`/api/v1/businesses/${id}/customers/`, {
+        method: "POST",
+        body: JSON.stringify({
+          full_name: name.value.trim(),
+          email: email.value.trim() || null,
+          phone: phone.value.trim() || null,
+          address: address.value.trim() || null,
+          notes: notes.value.trim() || null
+        })
+      });
+      form.reset();
+      message.textContent = "Customer added successfully.";
+      await loadCustomers();
+    } catch (error) {
+      message.textContent = error.message || "Could not add customer.";
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Add customer";
+    }
+  });
+
+  root.appendChild(form);
+
+  const recordsHeading = requestElement("div", "wp-customer-records-heading");
+  recordsHeading.append(
+    requestElement("h3", "", "Customer records"),
+    requestElement("span", "muted", loading ? "Loading..." : `${businessCustomers.length} records`)
+  );
+  root.appendChild(recordsHeading);
+
+  if (loading) {
+    root.appendChild(requestElement("div", "wp-customer-empty", "Loading customer records..."));
+    return;
+  }
+
+  if (!businessCustomers.length) {
+    root.appendChild(requestElement("div", "wp-customer-empty", "No customers yet. Add your first customer above."));
+    return;
+  }
+
+  const filters = requestElement("div", "wp-customer-filters");
+  const search = requestElement("input", "wp-customer-search");
+  search.type = "search";
+  search.placeholder = "Search name, email, phone or address...";
+  search.setAttribute("aria-label", "Search customers");
+  const status = requestElement("select", "wp-customer-status-filter");
+  status.setAttribute("aria-label", "Filter customers by status");
+  [
+    ["all", "All customers"],
+    ["active", "Active customers"],
+    ["inactive", "Inactive customers"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    status.appendChild(option);
+  });
+  filters.append(search, status);
+  root.appendChild(filters);
+
+  const list = requestElement("div", "wp-customer-list");
+  const cards = [];
+
+  businessCustomers.forEach(customer => {
+    const card = requestElement("article", "wp-customer-card");
+    const top = requestElement("div", "wp-customer-card-top");
+    const identity = requestElement("div", "wp-customer-identity");
+    identity.append(
+      requestElement("span", "wp-customer-eyebrow", "CUSTOMER PROFILE"),
+      requestElement("h3", "", customer.full_name || "Unnamed customer")
+    );
+    const badge = requestElement(
+      "span",
+      "wp-customer-badge " + (customer.is_active ? "wp-customer-badge-active" : "wp-customer-badge-inactive"),
+      customer.is_active ? "Active" : "Inactive"
+    );
+    top.append(identity, badge);
+
+    const details = requestElement("div", "wp-customer-details");
+    [
+      ["Email", customer.email || "Not provided"],
+      ["Phone", customer.phone || "Not provided"],
+      ["Address", customer.address || "Not provided"],
+      ["Notes", customer.notes || "No notes"]
+    ].forEach(([label, value]) => {
+      const detail = requestElement("div", "wp-customer-detail");
+      detail.append(
+        requestElement("span", "", label),
+        requestElement("strong", "", value)
+      );
+      details.appendChild(detail);
+    });
+
+    const actions = requestElement("div", "wp-customer-actions");
+    const editButton = requestElement("button", "wp-customer-button wp-customer-edit", "Edit profile");
+    editButton.type = "button";
+    editButton.addEventListener("click", async () => {
+      const full_name = prompt("Customer name:", customer.full_name);
+      if (full_name === null) return;
+      if (full_name.trim().length < 2) {
+        alert("Name must contain at least 2 characters.");
+        return;
+      }
+      const email = prompt("Email (optional):", customer.email || "");
+      if (email === null) return;
+      const phone = prompt("Phone (optional):", customer.phone || "");
+      if (phone === null) return;
+      const address = prompt("Address (optional):", customer.address || "");
+      if (address === null) return;
+      const notes = prompt("Notes (optional):", customer.notes || "");
+      if (notes === null) return;
+
+      editButton.disabled = true;
+      try {
+        const businessId = encodeURIComponent(selectedBusiness.id);
+        const customerId = encodeURIComponent(customer.id);
+        await api(`/api/v1/businesses/${businessId}/customers/${customerId}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            full_name: full_name.trim(),
+            email: email.trim() || null,
+            phone: phone.trim() || null,
+            address: address.trim() || null,
+            notes: notes.trim() || null
+          })
+        });
+        alert("Customer updated successfully.");
+        await loadCustomers();
+      } catch (error) {
+        alert(error.message || "Could not update customer.");
+      } finally {
+        editButton.disabled = false;
+      }
+    });
+    actions.appendChild(editButton);
+
+    if (customer.is_active) {
+      const deactivateButton = requestElement("button", "wp-customer-button wp-customer-deactivate", "Deactivate");
+      deactivateButton.type = "button";
+      deactivateButton.addEventListener("click", async () => {
+        if (!confirm(`Deactivate ${customer.full_name}?`)) return;
+        deactivateButton.disabled = true;
+        try {
+          const businessId = encodeURIComponent(selectedBusiness.id);
+          const customerId = encodeURIComponent(customer.id);
+          await api(`/api/v1/businesses/${businessId}/customers/${customerId}/deactivate`, {
+            method: "PATCH"
+          });
+          alert("Customer deactivated successfully.");
+          await loadCustomers();
+        } catch (error) {
+          alert(error.message || "Could not deactivate customer.");
+        } finally {
+          deactivateButton.disabled = false;
+        }
+      });
+      actions.appendChild(deactivateButton);
+    }
+
+    card.append(top, details, actions);
+    card.dataset.customerSearch = [
+      customer.full_name, customer.email, customer.phone,
+      customer.address, customer.notes
+    ].filter(Boolean).join(" ").toLowerCase();
+    card.dataset.customerStatus = customer.is_active ? "active" : "inactive";
+    cards.push(card);
+    list.appendChild(card);
+  });
+
+  const emptyFilter = requestElement("div", "wp-customer-empty", "No customers match your search or filter.");
+  emptyFilter.hidden = true;
+  root.append(list, emptyFilter);
+
+  const applyFilters = () => {
+    const term = search.value.trim().toLowerCase();
+    const selectedStatus = status.value;
+    let shown = 0;
+    cards.forEach(card => {
+      const matchesText = !term || card.dataset.customerSearch.includes(term);
+      const matchesStatus = selectedStatus === "all" || card.dataset.customerStatus === selectedStatus;
+      card.hidden = !(matchesText && matchesStatus);
+      if (!card.hidden) shown += 1;
+    });
+    emptyFilter.hidden = shown !== 0;
+  };
+  search.addEventListener("input", applyFilters);
+  status.addEventListener("change", applyFilters);
+}
+// WORKPILOT_SERVICES_TEAM_V1
+function wpPanel(title) {
+  const panel = document.createElement("section");
+  panel.style.cssText = "background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;";
+  const h = document.createElement("h3");
+  h.textContent = title;
+  panel.appendChild(h);
+  return panel;
+}
+
+function wpField(label, type, value, required) {
+  const wrap = document.createElement("label");
+  wrap.style.cssText = "display:block;margin:10px 0;";
+  wrap.appendChild(document.createTextNode(label));
+  const input = document.createElement("input");
+  input.type = type;
+  input.value = value ?? "";
+  input.required = !!required;
+  input.style.cssText = "display:block;width:100%;max-width:460px;padding:10px;margin-top:5px;border:1px solid #d8dce5;border-radius:8px;box-sizing:border-box;";
+  wrap.appendChild(input);
+  return input;
+}
+
+function wpButton(label, callback) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = label;
+  b.style.cssText = "padding:8px 12px;margin:5px;border:1px solid #ddd;border-radius:8px;background:white;cursor:pointer;";
+  b.addEventListener("click", callback);
+  return b;
+}
+
+async function loadServices() {
+  const id = selectedBusiness.id;
+  $("otherContent").textContent = "Loading services...";
+  try {
+    const data = await api(`/api/v1/businesses/${id}/services/`);
+    if (selectedBusiness?.id === id) renderServices(data);
+  } catch (e) {
+    $("otherContent").textContent = e.message;
+  }
+}
+
+function renderServices(services) {
+  const root = $("otherContent");
+  root.innerHTML = "";
+
+  services = Array.isArray(services) ? services : [];
+
+  const active = services.filter(s => s.is_active);
+  const inactive = services.filter(s => !s.is_active);
+  const priced = services.filter(s => s.base_price != null);
+
+  const page = document.createElement("section");
+  page.className = "wp-services-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-services-heading";
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "SERVICE CATALOGUE";
+  const title = document.createElement("h2");
+  title.textContent = "Services";
+  const subtitle = document.createElement("p");
+  subtitle.textContent = "Manage the services your business offers, including pricing and appointment duration.";
+  heading.append(eyebrow, title, subtitle);
+  page.appendChild(heading);
+
+  const metrics = document.createElement("div");
+  metrics.className = "wp-services-metrics";
+
+  [
+    ["Total services", services.length, "All catalogue records"],
+    ["Active services", active.length, "Available for new requests"],
+    ["Inactive services", inactive.length, "Deactivated records"],
+    ["Priced services", priced.length, "Services with a base price"]
+  ].forEach(([label, value, detail]) => {
+    const card = document.createElement("article");
+    card.className = "wp-services-metric";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const number = document.createElement("strong");
+    number.textContent = value;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(name, number, caption);
+    metrics.appendChild(card);
+  });
+  page.appendChild(metrics);
+
+  const addPanel = wpPanel("Add a service");
+  addPanel.classList.add("wp-services-add");
+  const intro = document.createElement("p");
+  intro.textContent = "Add a service with its standard duration and optional starting price.";
+  addPanel.appendChild(intro);
+
+  const form = document.createElement("form");
+  form.className = "wp-services-form";
+
+  const name = wpField("Service name", "text", "", true);
+  name.minLength = 2;
+  name.maxLength = 120;
+  name.placeholder = "Example: Washing machine repair";
+
+  const description = wpField("Description", "text", "", false);
+  description.maxLength = 1000;
+  description.placeholder = "What does this service include?";
+
+  const duration = wpField("Duration (minutes)", "number", "60", true);
+  duration.min = "5";
+  duration.max = "1440";
+  duration.step = "1";
+
+  const price = wpField("Base price (optional)", "number", "", false);
+  price.min = "0";
+  price.step = "0.01";
+  price.placeholder = "Leave blank if not set";
+
+  const currency = wpField("Currency", "text", "INR", true);
+  currency.maxLength = 3;
+
+  [name, description, duration, price, currency].forEach(field => {
+    form.appendChild(field.parentElement);
+  });
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "wp-services-primary";
+  submit.textContent = "Add service";
+  form.appendChild(submit);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const serviceName = name.value.trim();
+    const minutes = Number(duration.value);
+    const amount = price.value.trim() === "" ? null : Number(price.value);
+    const currencyCode = currency.value.trim().toUpperCase();
+
+    if (serviceName.length < 2 || serviceName.length > 120 ||
+        !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 ||
+        (amount !== null && (!Number.isFinite(amount) || amount < 0)) ||
+        !/^[A-Z]{3}$/.test(currencyCode)) {
+      alert("Please check the service name, duration, price and three-letter currency code.");
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Adding service...";
+
+    try {
+      await api(`/api/v1/businesses/${selectedBusiness.id}/services/`, {
+        method: "POST",
+        body: JSON.stringify({
+          name: serviceName,
+          description: description.value.trim() || null,
+          duration_minutes: minutes,
+          base_price: amount,
+          currency: currencyCode
+        })
+      });
+      alert("Service added successfully.");
+      await loadServices();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Add service";
+    }
+  });
+
+  addPanel.appendChild(form);
+  page.appendChild(addPanel);
+
+  const directory = document.createElement("section");
+  directory.className = "wp-services-directory";
+
+  const directoryHeading = document.createElement("div");
+  directoryHeading.className = "wp-services-directory-heading";
+  const directoryTitle = document.createElement("h3");
+  directoryTitle.textContent = "Service directory";
+  const directoryCount = document.createElement("p");
+  directoryCount.textContent = `${services.length} service records`;
+  directoryHeading.append(directoryTitle, directoryCount);
+  directory.appendChild(directoryHeading);
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "wp-services-toolbar";
+
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search services...";
+  search.setAttribute("aria-label", "Search services");
+
+  const filter = document.createElement("select");
+  filter.setAttribute("aria-label", "Filter services by status");
+  [
+    ["all", "All services"],
+    ["active", "Active services"],
+    ["inactive", "Inactive services"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    filter.appendChild(option);
+  });
+
+  toolbar.append(search, filter);
+  directory.appendChild(toolbar);
+
+  const grid = document.createElement("div");
+  grid.className = "wp-services-grid";
+  directory.appendChild(grid);
+
+  const empty = document.createElement("p");
+  empty.className = "wp-services-empty";
+  empty.hidden = true;
+  directory.appendChild(empty);
+
+  function drawServices() {
+    grid.innerHTML = "";
+    const query = search.value.trim().toLowerCase();
+    const status = filter.value;
+
+    const visible = services.filter(service => {
+      const matchesStatus = status === "all" ||
+        (status === "active" && service.is_active) ||
+        (status === "inactive" && !service.is_active);
+      const text = [
+        service.name,
+        service.description,
+        service.currency
+      ].join(" ").toLowerCase();
+      return matchesStatus && text.includes(query);
+    });
+
+    visible.forEach(service => {
+      const card = document.createElement("article");
+      card.className = "wp-services-card";
+
+      const top = document.createElement("div");
+      top.className = "wp-services-card-top";
+
+      const serviceName = document.createElement("h4");
+      serviceName.textContent = service.name || "Unnamed service";
+
+      const badge = document.createElement("span");
+      badge.className = service.is_active
+        ? "wp-services-status is-active"
+        : "wp-services-status is-inactive";
+      badge.textContent = service.is_active ? "Active" : "Inactive";
+
+      top.append(serviceName, badge);
+      card.appendChild(top);
+
+      const desc = document.createElement("p");
+      desc.className = "wp-services-description";
+      desc.textContent = service.description || "No description provided.";
+      card.appendChild(desc);
+
+      const details = document.createElement("div");
+      details.className = "wp-services-details";
+
+      [
+        ["Duration", `${service.duration_minutes} minutes`],
+        ["Base price", service.base_price == null
+          ? "Not set"
+          : `${service.currency || "INR"} ${Number(service.base_price).toFixed(2)}`]
+      ].forEach(([label, value]) => {
+        const item = document.createElement("div");
+        const key = document.createElement("span");
+        key.textContent = label;
+        const val = document.createElement("strong");
+        val.textContent = value;
+        item.append(key, val);
+        details.appendChild(item);
+      });
+      card.appendChild(details);
+
+      if (service.is_active) {
+        const actions = document.createElement("div");
+        actions.className = "wp-services-actions";
+
+        actions.appendChild(wpButton("Edit service", async () => {
+          const n = prompt("Service name:", service.name);
+          if (n === null) return;
+          const d = prompt("Description:", service.description || "");
+          if (d === null) return;
+          const t = prompt("Duration in minutes:", service.duration_minutes);
+          if (t === null) return;
+          const p = prompt("Base price (blank for none):", service.base_price ?? "");
+          if (p === null) return;
+          const c = prompt("Currency:", service.currency || "INR");
+          if (c === null) return;
+
+          const minutes = Number(t);
+          const amount = p.trim() === "" ? null : Number(p);
+          const currencyCode = c.trim().toUpperCase();
+
+          if (n.trim().length < 2 || n.trim().length > 120 ||
+              !Number.isInteger(minutes) || minutes < 5 || minutes > 1440 ||
+              (amount !== null && (!Number.isFinite(amount) || amount < 0)) ||
+              !/^[A-Z]{3}$/.test(currencyCode)) {
+            alert("Invalid service details. Check the name, duration, price and currency.");
+            return;
+          }
+
+          try {
+            await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                name: n.trim(),
+                description: d.trim() || null,
+                duration_minutes: minutes,
+                base_price: amount,
+                currency: currencyCode
+              })
+            });
+            await loadServices();
+          } catch (e) {
+            alert(e.message);
+          }
+        }));
+
+        actions.appendChild(wpButton("Deactivate", async () => {
+          if (!confirm(`Deactivate ${service.name}? Existing records will be preserved.`)) return;
+          try {
+            await api(`/api/v1/businesses/${selectedBusiness.id}/services/${service.id}/deactivate`, {
+              method: "PATCH"
+            });
+            await loadServices();
+          } catch (e) {
+            alert(e.message);
+          }
+        }));
+
+        card.appendChild(actions);
+      } else {
+        const note = document.createElement("p");
+        note.className = "wp-services-inactive-note";
+        note.textContent = "This service is inactive and is not available for new selections.";
+        card.appendChild(note);
+      }
+
+      grid.appendChild(card);
+    });
+
+    empty.hidden = visible.length > 0;
+    empty.textContent = services.length === 0
+      ? "No services added yet. Add your first service above."
+      : "No services match your search or selected filter.";
+  }
+
+  search.addEventListener("input", drawServices);
+  filter.addEventListener("change", drawServices);
+  drawServices();
+
+  page.appendChild(directory);
+  root.appendChild(page);
+}
+function renderBusinessDetails(messageText = "") {
+  const root = $("otherContent");
+  root.innerHTML = "";
+
+  const page = document.createElement("section");
+  page.className = "wp-team-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-team-heading";
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "BUSINESS PROFILE";
+
+  const title = document.createElement("h2");
+  title.textContent = "Business details";
+
+  const description = document.createElement("p");
+  description.textContent = "Keep your business information accurate and up to date.";
+
+  heading.append(eyebrow, title, description);
+  page.appendChild(heading);
+
+  const form = document.createElement("form");
+  form.className = "wp-team-form";
+
+  const name = wpField("Business name", "text", selectedBusiness.name || "", true);
+  name.minLength = 2;
+  name.maxLength = 200;
+
+  const type = wpField("Business category", "text", selectedBusiness.business_type || "", true);
+  type.minLength = 2;
+  type.maxLength = 100;
+
+  const email = wpField("Business email", "email", selectedBusiness.email || "");
+  email.maxLength = 255;
+
+  const phone = wpField("Business phone", "tel", selectedBusiness.phone || "");
+  phone.maxLength = 30;
+
+  const address = wpField("Business address", "text", selectedBusiness.address || "");
+  address.maxLength = 500;
+
+  const slug = wpField("Public business URL slug", "text", selectedBusiness.slug || "");
+  slug.disabled = true;
+
+  const customerLink = document.createElement("input");
+  customerLink.type = "url";
+  customerLink.readOnly = true;
+  customerLink.value = window.location.origin + "/customer?business=" + encodeURIComponent(selectedBusiness.slug);
+  customerLink.setAttribute("aria-label", "Shareable customer portal link");
+
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "wp-team-primary";
+  shareButton.textContent = "Share Business";
+
+  const reportButton = document.createElement("button");
+  reportButton.type = "button";
+  reportButton.className = "wp-team-primary";
+  reportButton.textContent = "Print Business Report";
+
+  const shareStatus = document.createElement("p");
+  shareStatus.className = "muted";
+  shareStatus.setAttribute("role", "status");
+
+  shareButton.addEventListener("click", async () => {
+    const shareData = {
+      title: selectedBusiness.name + " | WorkPilot",
+      text: "View our business and submit a repair request:",
+      url: customerLink.value
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        shareStatus.textContent = "Share menu opened successfully.";
+      } else {
+        await navigator.clipboard.writeText(customerLink.value);
+        shareStatus.textContent = "Customer link copied. Share it through WhatsApp or email.";
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        customerLink.focus();
+        customerLink.select();
+        shareStatus.textContent = "Copy the customer link above to share it.";
+      }
+    }
+  });
+
+  reportButton.addEventListener("click", () => {
+    const reportWindow = window.open("", "_blank");
+    if (!reportWindow) {
+      shareStatus.textContent = "Allow pop-ups to open the business report.";
+      return;
+    }
+
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    const rows = [
+      ["Business name", selectedBusiness.name],
+      ["Business category", selectedBusiness.business_type],
+      ["Business ID", selectedBusiness.slug],
+      ["Account status", selectedBusiness.is_active ? "Active" : "Inactive"],
+      ["Customer portal", customerLink.value]
+    ];
+
+    reportWindow.document.write(`<!doctype html>
+<html><head><meta charset="utf-8"><title>Business Report</title>
+<style>
+body{font-family:Arial,sans-serif;color:#253247;max-width:760px;margin:45px auto;padding:20px}
+h1{color:#2563a6}p{color:#64748b}.row{padding:14px 0;border-bottom:1px solid #e2e8f0}
+strong{display:inline-block;width:180px}.link{overflow-wrap:anywhere}
+button{margin-top:25px;padding:12px 20px;background:#2563a6;color:white;border:0;border-radius:7px;cursor:pointer}
+@media print{button{display:none}body{margin:15px auto}}
+</style></head><body>
+<h1>Business Profile Report</h1>
+<p>Generated by WorkPilot on ${safe(new Date().toLocaleString())}</p>
+${rows.map(([label, value]) => `<div class="row"><strong>${safe(label)}</strong><span class="link">${safe(value || "Not provided")}</span></div>`).join("")}
+<p>This report contains business profile information only.</p>
+<button onclick="window.print()">Print / Save as PDF</button>
+</body></html>`);
+    reportWindow.document.close();
+    reportWindow.focus();
+    shareStatus.textContent = "Business report opened. Choose Save as PDF to save it.";
+  });
+
+  form.append(shareButton, reportButton, shareStatus);
+
+  const status = document.createElement("p");
+  status.className = "muted";
+  status.setAttribute("role", "status");
+  status.textContent = messageText || "Only the business owner can save profile changes.";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "wp-team-primary";
+  submit.textContent = "Save business details";
+
+  form.append(
+    name.parentElement,
+    type.parentElement,
+    email.parentElement,
+    phone.parentElement,
+    address.parentElement,
+    slug.parentElement,
+    customerLink,
+    shareButton,
+    shareStatus,
+    status,
+    submit
+  );
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!selectedBusiness) return;
+
+    submit.disabled = true;
+    submit.textContent = "Saving...";
+
+    try {
+      const id = selectedBusiness.id;
+      const updated = await api(`/api/v1/businesses/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: name.value.trim(),
+          business_type: type.value.trim(),
+          email: email.value.trim() || null,
+          phone: phone.value.trim() || null,
+          address: address.value.trim() || null
+        })
+      });
+
+      selectedBusiness = { ...selectedBusiness, ...updated };
+      businesses = businesses.map(item =>
+        item.id === updated.id ? { ...item, ...updated } : item
+      );
+
+      renderBusinessDetails("Business details saved successfully.");
+    } catch (error) {
+      status.textContent = error.message || "Could not save business details.";
+      submit.disabled = false;
+      submit.textContent = "Save business details";
+    }
+  });
+
+  page.appendChild(form);
+  root.appendChild(page);
+}
+
+async function loadTeam() {
+  const id = selectedBusiness.id;
+  $("otherContent").textContent = "Loading team...";
+  try {
+    const data = await api(`/api/v1/businesses/${id}/team/`);
+    if (selectedBusiness?.id === id) renderTeam(data);
+  } catch (e) {
+    $("otherContent").textContent = e.message;
+  }
+}
+
+function renderTeam(members) {
+  const root = $("otherContent");
+  root.innerHTML = "";
+  members = Array.isArray(members) ? members : [];
+
+  const page = document.createElement("section");
+  page.className = "wp-team-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-team-heading";
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "PEOPLE & ACCESS";
+
+  const title = document.createElement("h2");
+  title.textContent = "Team";
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = "Manage your business team and see who has access.";
+
+  heading.append(eyebrow, title, subtitle);
+  page.appendChild(heading);
+
+  const managers = members.filter(m => m.role === "manager");
+  const staff = members.filter(m => m.role === "staff");
+
+  const metrics = document.createElement("div");
+  metrics.className = "wp-team-metrics";
+
+  [
+    ["Team members", members.length, "Registered team accounts"],
+    ["Managers", managers.length, "Manager role"],
+    ["Staff", staff.length, "Staff role"]
+  ].forEach(([label, value, detail]) => {
+    const card = document.createElement("article");
+    card.className = "wp-team-metric";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const number = document.createElement("strong");
+    number.textContent = value;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(name, number, caption);
+    metrics.appendChild(card);
+  });
+
+  page.appendChild(metrics);
+
+  const invitePanel = wpPanel("Add a team member");
+  invitePanel.classList.add("wp-team-invite");
+
+  const inviteIntro = document.createElement("p");
+  inviteIntro.textContent = "Add an existing registered WorkPilot user using their account email address.";
+  invitePanel.appendChild(inviteIntro);
+
+  const form = document.createElement("form");
+  form.className = "wp-team-form";
+
+  const email = wpField("Registered user's email", "email", "", true);
+  email.placeholder = "name@example.com";
+
+  const roleWrap = document.createElement("label");
+  roleWrap.textContent = "Team role";
+  const role = document.createElement("select");
+  role.setAttribute("aria-label", "Team role");
+
+  [["staff", "Staff"], ["manager", "Manager"]].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    role.appendChild(option);
+  });
+
+  roleWrap.appendChild(role);
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "wp-team-primary";
+  submit.textContent = "Add team member";
+
+  form.append(email.parentElement, roleWrap, submit);
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const address = email.value.trim();
+    if (!address || !email.checkValidity()) {
+      email.reportValidity();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Adding member...";
+
+    try {
+      await api(`/api/v1/businesses/${selectedBusiness.id}/team/`, {
+        method: "POST",
+        body: JSON.stringify({
+          email: address,
+          role: role.value
+        })
+      });
+
+      alert("Team member added.");
+      email.value = "";
+      await loadTeam();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = "Add team member";
+    }
+  });
+
+  invitePanel.appendChild(form);
+  page.appendChild(invitePanel);
+
+  const directory = document.createElement("section");
+  directory.className = "wp-team-directory";
+
+  const directoryHeader = document.createElement("div");
+  directoryHeader.className = "wp-team-directory-heading";
+
+  const directoryTitle = document.createElement("h3");
+  directoryTitle.textContent = "Team directory";
+
+  const count = document.createElement("p");
+  count.textContent = `${members.length} team members`;
+
+  directoryHeader.append(directoryTitle, count);
+  directory.appendChild(directoryHeader);
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "wp-team-toolbar";
+
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search by name or email...";
+  search.setAttribute("aria-label", "Search team members");
+
+  const filter = document.createElement("select");
+  filter.setAttribute("aria-label", "Filter team members by role");
+
+  [["all", "All roles"], ["manager", "Managers"], ["staff", "Staff"]]
+    .forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      filter.appendChild(option);
+    });
+
+  toolbar.append(search, filter);
+  directory.appendChild(toolbar);
+
+  const grid = document.createElement("div");
+  grid.className = "wp-team-grid";
+  directory.appendChild(grid);
+
+  const empty = document.createElement("p");
+  empty.className = "wp-team-empty";
+  empty.hidden = true;
+  directory.appendChild(empty);
+
+  function drawMembers() {
+    grid.innerHTML = "";
+    const query = search.value.trim().toLowerCase();
+
+    const visible = members.filter(member => {
+      const matchesRole = filter.value === "all" || member.role === filter.value;
+      const text = `${member.full_name || ""} ${member.email || ""}`.toLowerCase();
+      return matchesRole && text.includes(query);
+    });
+
+    visible.forEach(member => {
+      const card = document.createElement("article");
+      card.className = "wp-team-card";
+
+      const top = document.createElement("div");
+      top.className = "wp-team-card-top";
+
+      const identity = document.createElement("div");
+      identity.className = "wp-team-identity";
+
+      const avatar = document.createElement("div");
+      avatar.className = "wp-team-avatar";
+      avatar.textContent = (member.full_name || member.email || "?")
+        .trim().charAt(0).toUpperCase();
+
+      const details = document.createElement("div");
+      const name = document.createElement("h4");
+      name.textContent = member.full_name || "Team member";
+      const address = document.createElement("p");
+      address.textContent = member.email || "Email not available";
+      details.append(name, address);
+
+      identity.append(avatar, details);
+
+      const badge = document.createElement("span");
+      badge.className = `wp-team-role ${member.role === "manager" ? "is-manager" : "is-staff"}`;
+      badge.textContent = member.role === "manager" ? "Manager" : "Staff";
+
+      top.append(identity, badge);
+      card.appendChild(top);
+
+      const footer = document.createElement("div");
+      footer.className = "wp-team-card-footer";
+      footer.textContent = "Business team member";
+      card.appendChild(footer);
+
+      grid.appendChild(card);
+    });
+
+    empty.hidden = visible.length > 0;
+    empty.textContent = members.length === 0
+      ? "No team members found. Add a registered user above."
+      : "No team members match your search or selected role.";
+  }
+
+  search.addEventListener("input", drawMembers);
+  filter.addEventListener("change", drawMembers);
+  drawMembers();
+
+  page.appendChild(directory);
+  root.appendChild(page);
+}
+let businessAppointments = [];
+let appointmentsLoading = false;
+let appointmentStatusFilter = "all";
+
+async function loadAppointments() {
+  if (!selectedBusiness || appointmentsLoading) return;
+
+  appointmentsLoading = true;
+  renderAppointments(true);
+
+  try {
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    const result = await api(`/api/v1/businesses/${businessId}/appointments`);
+    if (!Array.isArray(result)) {
+      throw new Error("The appointments API returned an unexpected response.");
+    }
+    businessAppointments = result;
+    renderAppointments(false);
+  } catch (error) {
+    if (error.message !== "Session expired") {
+      renderAppointments(false, error.message);
+    }
+  } finally {
+    appointmentsLoading = false;
+    const refreshButton = $("otherContent")?.querySelector(".wp-appt-refresh");
+    if (refreshButton) {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Refresh";
+    }
+  }
+}
+
+function renderAppointments(loading = false, error = "") {
+  const root = $("otherContent");
+  if (!root) return;
+  root.innerHTML = "";
+
+  const heading = requestElement("section", "wp3-welcome wp-appt-welcome");
+  const headingCopy = requestElement("div");
+  headingCopy.append(
+    requestElement("span", "wp3-eyebrow", "BUSINESS OPERATIONS"),
+    requestElement("h2", "", "Appointments"),
+    requestElement("p", "", "Manage proposed times, confirmed visits and appointment history.")
+  );
+  heading.appendChild(headingCopy);
+  root.appendChild(heading);
+
+  const toolbar = requestElement("div", "wp-appt-toolbar");
+  const toolbarCopy = requestElement("div", "wp-appt-toolbar-copy");
+  toolbarCopy.append(
+    requestElement("strong", "", "Appointment schedule"),
+    requestElement("span", "muted", "Live appointments belonging to " + selectedBusiness.name + ".")
+  );
+  const toolbarActions = requestElement("div", "wp-appt-toolbar-actions");
+  const statusFilter = requestElement("select", "wp-appt-filter");
+  statusFilter.setAttribute("aria-label", "Filter appointments by status");
+  [
+    ["all", "All appointment history"],
+    ["proposed", "Proposed"],
+    ["confirmed", "Confirmed"],
+    ["declined", "Declined"],
+    ["cancelled", "Cancelled"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    statusFilter.appendChild(option);
+  });
+  statusFilter.value = appointmentStatusFilter;
+  statusFilter.addEventListener("change", () => {
+    appointmentStatusFilter = statusFilter.value;
+    renderAppointments(false);
+  });
+
+  const refresh = requestElement("button", "wp-appt-refresh", loading || appointmentsLoading ? "Refreshing..." : "Refresh");
+  refresh.type = "button";
+  refresh.disabled = loading || appointmentsLoading;
+  refresh.addEventListener("click", loadAppointments);
+  toolbarActions.append(statusFilter, refresh);
+  toolbar.append(toolbarCopy, toolbarActions);
+  root.appendChild(toolbar);
+
+  const count = status => businessAppointments.filter(item => item.status === status).length;
+  const summary = requestElement("section", "wp-appt-summary");
+  [
+    ["Total appointments", businessAppointments.length, "All recorded appointments", "total"],
+    ["Proposed", count("proposed"), "Waiting for customer response", "proposed"],
+    ["Confirmed", count("confirmed"), "Scheduled appointments", "confirmed"],
+    ["Closed", count("declined") + count("cancelled"), "Declined or cancelled", "closed"]
+  ].forEach(([label, value, detail, kind]) => {
+    const metric = requestElement("article", "wp-appt-metric wp-appt-metric-" + kind);
+    metric.append(
+      requestElement("span", "wp-appt-metric-label", label),
+      requestElement("strong", "wp-appt-metric-value", String(value)),
+      requestElement("span", "wp-appt-metric-detail", detail)
+    );
+    summary.appendChild(metric);
+  });
+  root.appendChild(summary);
+
+  if (error) {
+    root.appendChild(requestElement("div", "request-message request-error", error));
+    return;
+  }
+
+  if (loading) {
+    root.appendChild(requestElement("div", "wp-appt-empty", "Loading appointments..."));
+    return;
+  }
+
+  if (!businessAppointments.length) {
+    root.appendChild(requestElement(
+      "div",
+      "wp-appt-empty",
+      "No appointments yet. Appointments will appear here after a time is proposed for an accepted repair request."
+    ));
+    return;
+  }
+
+  const visibleAppointments = appointmentStatusFilter === "all"
+    ? businessAppointments
+    : businessAppointments.filter(item => item.status === appointmentStatusFilter);
+
+  if (!visibleAppointments.length) {
+    root.appendChild(requestElement("div", "wp-appt-empty", "No appointments match this status filter."));
+    return;
+  }
+
+  const makeCard = item => {
+    const card = requestElement("article", "wp-appt-card");
+    const status = String(item.status || "unknown").toLowerCase();
+    const statusLabels = {
+      proposed: "Proposed",
+      confirmed: "Confirmed",
+      declined: "Declined",
+      cancelled: "Cancelled"
+    };
+    const statusClass = ["proposed", "confirmed", "declined", "cancelled"].includes(status)
+      ? status
+      : "unknown";
+    const dateValue = item.proposed_start_at ? new Date(item.proposed_start_at) : null;
+    const dateText = dateValue && !Number.isNaN(dateValue.getTime())
+      ? dateValue.toLocaleString(undefined, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        })
+      : "Date not available";
+
+    const top = requestElement("div", "wp-appt-card-top");
+    const titleGroup = requestElement("div", "wp-appt-title-group");
+    titleGroup.append(
+      requestElement("span", "wp-appt-card-eyebrow", "APPOINTMENT"),
+      requestElement("h3", "", "Service appointment")
+    );
+    const badge = requestElement("span", "wp-appt-status wp-appt-status-" + statusClass, statusLabels[status] || "Unknown");
+    top.append(titleGroup, badge);
+
+    const datePanel = requestElement("div", "wp-appt-date-panel");
+    datePanel.append(
+      requestElement("span", "wp-appt-date-label", "PROPOSED TIME"),
+      requestElement("strong", "wp-appt-date-value", dateText),
+      requestElement("span", "wp-appt-duration", "Duration: " + (Number.isFinite(Number(item.duration_minutes)) ? item.duration_minutes + " minutes" : "Not specified"))
+    );
+
+    const details = requestElement("div", "wp-appt-details");
+    const requestId = requestElement("p", "wp-appt-request-id");
+    requestId.append(
+      requestElement("span", "", "Request ID"),
+      requestElement("strong", "", item.service_request_id || "Not available")
+    );
+    const notes = requestElement("p", "wp-appt-notes");
+    notes.append(
+      requestElement("span", "", "Business notes"),
+      requestElement("strong", "", item.business_notes || "No business notes.")
+    );
+    details.append(requestId, notes);
+    card.append(top, datePanel, details);
+
+    if (["proposed", "confirmed"].includes(status)) {
+      const actions = requestElement("div", "wp-appt-actions");
+
+      const reschedule = requestElement("button", "wp-appt-button wp-appt-button-secondary", "Reschedule");
+      reschedule.type = "button";
+      reschedule.addEventListener("click", async () => {
+        const current = new Date(item.proposed_start_at);
+        const localDefault = Number.isNaN(current.getTime())
+          ? ""
+          : new Date(current.getTime() - current.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+        const startAt = prompt("New appointment date and time (YYYY-MM-DDTHH:MM):", localDefault);
+        if (!startAt) return;
+        const proposed = new Date(startAt);
+        if (Number.isNaN(proposed.getTime()) || proposed <= new Date()) {
+          alert("Please enter a valid future date and time.");
+          return;
+        }
+        const durationInput = prompt("Duration in minutes (15-480):", String(item.duration_minutes));
+        if (durationInput === null) return;
+        const duration = Number(durationInput);
+        if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
+          alert("Duration must be between 15 and 480 minutes.");
+          return;
+        }
+        const notesValue = prompt("Business notes (optional):", item.business_notes || "");
+        if (notesValue === null) return;
+        reschedule.disabled = true;
+        try {
+          const businessId = encodeURIComponent(selectedBusiness.id);
+          await api(`/api/v1/businesses/${businessId}/appointments/${encodeURIComponent(item.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              proposed_start_at: proposed.toISOString(),
+              duration_minutes: duration,
+              business_notes: notesValue
+            })
+          });
+          alert("New time proposed. The customer must confirm it again.");
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message || "Could not reschedule the appointment.");
+          reschedule.disabled = false;
+        }
+      });
+
+      const cancel = requestElement("button", "wp-appt-button wp-appt-button-danger", "Cancel appointment");
+      cancel.type = "button";
+      cancel.addEventListener("click", async () => {
+        if (!confirm("Cancel this appointment?")) return;
+        cancel.disabled = true;
+        cancel.textContent = "Cancelling...";
+        try {
+          const businessId = encodeURIComponent(selectedBusiness.id);
+          await api(`/api/v1/businesses/${businessId}/appointments/${encodeURIComponent(item.id)}/cancel`, {
+            method: "POST"
+          });
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message || "Could not cancel the appointment.");
+          cancel.disabled = false;
+          cancel.textContent = "Cancel appointment";
+        }
+      });
+
+      actions.append(reschedule, cancel);
+      card.appendChild(actions);
+    }
+    return card;
+  };
+
+  const activeStatuses = ["proposed", "confirmed"];
+  const activeItems = visibleAppointments
+    .filter(item => activeStatuses.includes(item.status))
+    .sort((a, b) => new Date(a.proposed_start_at || 0) - new Date(b.proposed_start_at || 0));
+  const historyItems = visibleAppointments
+    .filter(item => !activeStatuses.includes(item.status))
+    .sort((a, b) => new Date(b.proposed_start_at || 0) - new Date(a.proposed_start_at || 0));
+
+  const appendSection = (title, description, items, emptyText) => {
+    const section = requestElement("section", "wp-appt-section");
+    const sectionHeading = requestElement("div", "wp-appt-section-heading");
+    const copy = requestElement("div");
+    copy.append(
+      requestElement("h3", "", title),
+      requestElement("p", "muted", description)
+    );
+    sectionHeading.appendChild(copy);
+    sectionHeading.appendChild(requestElement("span", "wp-appt-section-count", String(items.length)));
+    section.appendChild(sectionHeading);
+
+    if (!items.length) {
+      section.appendChild(requestElement("div", "wp-appt-empty wp-appt-empty-compact", emptyText));
+    } else {
+      const list = requestElement("div", "wp-appt-list");
+      items.forEach(item => list.appendChild(makeCard(item)));
+      section.appendChild(list);
+    }
+    root.appendChild(section);
+  };
+
+  if (appointmentStatusFilter === "all") {
+    appendSection(
+      "Active appointments",
+      "Proposed times and confirmed visits that can still be managed.",
+      activeItems,
+      "There are no proposed or confirmed appointments."
+    );
+    appendSection(
+      "Appointment history",
+      "Appointments that have been declined or cancelled.",
+      historyItems,
+      "No declined or cancelled appointments."
+    );
+  } else if (activeStatuses.includes(appointmentStatusFilter)) {
+    appendSection(
+      appointmentStatusFilter === "proposed" ? "Proposed appointments" : "Confirmed appointments",
+      appointmentStatusFilter === "proposed" ? "Waiting for the customer to respond." : "Appointments currently confirmed.",
+      activeItems,
+      "No appointments in this status."
+    );
+  } else {
+    appendSection(
+      "Appointment history",
+      "Closed appointment records.",
+      historyItems,
+      "No appointments in this status."
+    );
+  }
+}
+
+async function loadAnalytics() {
+  const root = $("otherContent");
+  if (!root || !selectedBusiness) return;
+
+  root.innerHTML = `
+    <section class="wp3-welcome">
+      <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
+      <h2>Analytics</h2><p>Understand request and appointment activity.</p></div>
+    </section>
+    <section class="wp3-panel"><p class="wp3-empty">Loading your business analytics...</p></section>`;
+
+  try {
+    const businessId = encodeURIComponent(selectedBusiness.id);
+    const data = await api(`/api/v1/businesses/${businessId}/analytics`);
+
+    const requestData = data.requests || {};
+    const appointmentData = data.appointments || {};
+    const actionItems = [
+      {
+        count: Number(requestData.pending || 0),
+        title: "Review pending requests",
+        detail: "Customer requests awaiting initial review.",
+        page: "requests",
+        button: "Open requests"
+      },
+      {
+        count: Number(requestData.in_review || 0),
+        title: "Continue request reviews",
+        detail: "Requests currently marked as in review.",
+        page: "requests",
+        button: "View requests"
+      },
+      {
+        count: Number(requestData.quoted || 0),
+        title: "Check outstanding quotes",
+        detail: "Quotes awaiting a customer decision.",
+        page: "requests",
+        button: "View quotes"
+      },
+      {
+        count: Number(appointmentData.proposed || 0),
+        title: "Check proposed appointments",
+        detail: "Appointment proposals awaiting a response.",
+        page: "appointments",
+        button: "View appointments"
+      }
+    ].filter(item => item.count > 0);
+
+    const money = value => "\u20B9" + Number(value || 0).toLocaleString("en-IN", {
+      maximumFractionDigits: 0
+    });
+
+    const entries = object => Object.entries(object)
+      .filter(([, value]) => Number(value) > 0)
+      .sort((a, b) => Number(b[1]) - Number(a[1]));
+
+    const chart = (heading, values) => {
+      const rows = entries(values);
+      const max = Math.max(1, ...rows.map(([, value]) => Number(value)));
+      return `
+        <section class="wp3-panel">
+          <h3>${heading}</h3>
+          ${rows.length ? rows.map(([label, value]) => `
+            <div class="wp3-bar-row">
+              <div><span>${String(label).replaceAll("_", " ")}</span><strong>${Number(value)}</strong></div>
+              <div class="wp3-bar-track"><span style="width:${Math.max(3, Number(value) / max * 100)}%"></span></div>
+            </div>`).join("") : `<p class="wp3-empty">No data available yet.</p>`}
+        </section>`;
+    };
+
+    root.innerHTML = `
+      <section class="wp3-welcome">
+        <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
+        <h2>Analytics</h2><p>A snapshot of your recorded business activity.</p></div>
+        <button class="wp3-refresh" id="wp3AnalyticsRefresh" type="button">Refresh</button>
+      </section>
+      <section class="wp3-metrics">
+        <article class="wp3-metric"><div class="wp3-metric-top">Quoted value</div>
+          <strong>${money(data.quoted_value_inr)}</strong><small>Total quotation value recorded</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Accepted quote value</div>
+          <strong>${money(Math.max(0, (Number(data.quoted_value_inr) || 0) - (Number(data.completed_quoted_value_inr) || 0)))}</strong><small>Accepted requests awaiting completion</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Completed quote value</div>
+          <strong>${money(data.completed_quoted_value_inr)}</strong><small>Value associated with completed requests</small></article>
+      </section>
+      <section class="wp3-metrics">
+        <article class="wp3-metric"><div class="wp3-metric-top">Quote acceptance rate</div>
+          <strong>${data.quote_acceptance_rate_percent == null ? "\u2014" : `${data.quote_acceptance_rate_percent}%`}</strong>
+          <small>${Number(data.quote_acceptance_decisions || 0)} accepted or declined decisions</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Appointment confirmation rate</div>
+          <strong>${data.appointment_confirmation_rate_percent == null ? "\u2014" : `${data.appointment_confirmation_rate_percent}%`}</strong>
+          <small>${Number(data.appointment_confirmation_decisions || 0)} confirmed or declined decisions</small></article>
+      </section>
+      <section class="wp3-panel" style="margin-bottom:17px">
+        <span class="wp3-eyebrow">NEXT STEPS</span>
+        <h3>Actionable business insights</h3>
+        ${actionItems.length
+          ? `<div class="wp3-metrics">
+              ${actionItems.map(item => `
+                <article class="wp3-metric">
+                  <div class="wp3-metric-top">${item.title}</div>
+                  <strong>${item.count}</strong>
+                  <small>${item.detail}</small>
+                  <button class="wp3-refresh" type="button"
+                    data-analytics-page="${item.page}"
+                    style="margin-top:12px">${item.button}</button>
+                </article>`).join("")}
+            </div>`
+          : `<p class="wp3-empty">No pending request or proposed-appointment actions are recorded right now.</p>`}
+      </section>
+      <div class="wp3-grid">
+        <section class="wp3-panel">
+          <h3>Repair requests \u00b7 Last 6 months</h3>
+          ${(Array.isArray(data.monthly_requests) && data.monthly_requests.length)
+            ? (() => {
+                const rows = data.monthly_requests;
+                const max = Math.max(1, ...rows.map(row => Number(row.count) || 0));
+                return rows.map(row => `
+                  <div class="wp3-bar-row">
+                    <div><span>${String(row.month)}</span><strong>${Number(row.count) || 0}</strong></div>
+                    <div class="wp3-bar-track"><span style="width:${Math.max(0, (Number(row.count) || 0) / max * 100)}%"></span></div>
+                  </div>`).join("");
+              })()
+            : `<p class="wp3-empty">No monthly request data available.</p>`}
+        </section>
+        ${chart("Repair request status", requestData)}
+        ${chart("Appointment status", appointmentData)}
+      </div>
+      <p class="wp3-updated">Rates use recorded decisions only. Requests or appointments still awaiting a decision are excluded. Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.</p>
+    `;
+
+    $("wp3AnalyticsRefresh")?.addEventListener("click", () => loadAnalytics());
+    root.querySelectorAll("[data-analytics-page]").forEach(button => {
+      button.addEventListener("click", () => showPage(button.dataset.analyticsPage));
+    });
+  } catch (error) {
+    root.innerHTML = `
+      <section class="wp3-panel">
+        <h2>Analytics could not be loaded</h2>
+        <p class="wp3-empty">${String(error.message || "Please try again.")}</p>
+        <button class="wp3-refresh" id="wp3AnalyticsRetry" type="button">Try again</button>
+      </section>`;
+    $("wp3AnalyticsRetry")?.addEventListener("click", () => loadAnalytics());
+  }
+}
+
+
+
+
+function renderLiveOverview(isLoading = false) {
+  const root = $("overviewContent");
+  if (!root) return;
+
+  const requests = Array.isArray(serviceRequests) ? serviceRequests : [];
+  const appointments = Array.isArray(businessAppointments) ? businessAppointments : [];
+  const customers = Array.isArray(businessCustomers) ? businessCustomers : [];
+
+  const statusOf = item => String(item.status || "").toLowerCase().replaceAll("-", "_");
+  const count = (items, status) => items.filter(item => statusOf(item) === status).length;
+
+  const pending = count(requests, "pending");
+  const review = count(requests, "in_review");
+  const quoted = count(requests, "quoted");
+  const accepted = count(requests, "accepted");
+  const completed = count(requests, "completed");
+  const proposed = count(appointments, "proposed");
+  const confirmed = count(appointments, "confirmed");
+  const declined = count(appointments, "declined");
+  const cancelled = count(appointments, "cancelled");
+  const attention = pending + review + proposed;
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+
+  const dateLabel = value => {
+    if (!value) return "Date not set";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+      ? escapeHtml(value)
+      : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  };
+
+  const recentRequests = [...requests]
+    .filter(item => ["pending", "in_review", "quoted"].includes(statusOf(item)))
+    .sort((a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0))
+    .slice(0, 5);
+
+  const recentAppointments = [...appointments]
+    .filter(item => ["proposed", "confirmed"].includes(statusOf(item)))
+    .sort((a, b) => new Date(a.proposed_start_at || 0) - new Date(b.proposed_start_at || 0))
+    .slice(0, 5);
+
+  const metricIcons = {
+    requests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    attention: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg>',
+    customers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    appointments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg>'
+  };
+
+  const metric = (label, value, note, id, icon, tone = "") => `
+    <article class="wp3-metric">
+      <div class="wp3-metric-top"><span class="wp3-metric-icon ${tone}">${metricIcons[icon]}</span><span>${label}</span></div>
+      <strong id="${id}">${value}</strong>
+      <small>${note}</small>
+    </article>`;
+
+  root.innerHTML = `
+    <section class="wp3-welcome">
+      <div>
+        <span class="wp3-eyebrow">BUSINESS COMMAND CENTRE</span>
+        <h2>Your business at a glance</h2>
+        <p>Track customer requests, appointments and daily operations in one place.</p>
+      </div>
+      <button class="wp3-refresh" id="wp3Refresh" type="button">Refresh data</button>
+    </section>
+
+    <section class="wp3-metrics">
+      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "requests")}
+      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "attention", "attention")}
+      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "customers", "customers")}
+      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "appointments", "appointments")}
+    </section>
+
+    <div class="wp3-grid">
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">WORK QUEUE</span><h3>Request pipeline</h3></div>
+          <button class="wp3-text-button" data-wp3-page="requests">Open requests</button>
+        </div>
+        <div class="wp3-pipeline">
+          <div><span class="wp3-dot pending"></span><span>Pending</span><strong id="wpPendingRequests">${pending}</strong></div>
+          <div><span class="wp3-dot review"></span><span>In review</span><strong id="wpInReviewRequests">${review}</strong></div>
+          <div><span class="wp3-dot quoted"></span><span>Quoted</span><strong id="wpQuotedRequests">${quoted}</strong></div>
+          <div><span class="wp3-dot review"></span><span>Accepted</span><strong id="wpAcceptedRequests">${accepted}</strong></div>
+          <div><span class="wp3-dot completed"></span><span>Completed</span><strong id="wpCompletedRequests">${completed}</strong></div>
+        </div>
+        <div class="wp3-footer-note">Awaiting action: <strong id="wpOpenRequests">${pending + review}</strong> | Accepted requests awaiting scheduling: <strong>${accepted}</strong></div>
+      </section>
+
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div>
+          <button class="wp3-text-button" data-wp3-page="appointments">Open calendar</button>
+        </div>
+        <div class="wp3-appointment-stats">
+          <div><strong id="wpProposedAppointments">${proposed}</strong><span>Proposed</span></div>
+          <div><strong id="wpConfirmedAppointmentsCount">${confirmed}</strong><span>Confirmed</span></div>
+          <div><strong id="wpDeclinedAppointments">${declined}</strong><span>Declined</span></div>
+          <div><strong id="wpCancelledAppointments">${cancelled}</strong><span>Cancelled</span></div>
+        </div>
+        <div class="wp3-footer-note">Customer confirmation remains part of the booking process.</div>
+      </section>
+    </div>
+
+    <div class="wp3-grid">
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">LATEST ACTIVITY</span><h3>Requests needing attention</h3></div>
+        </div>
+        <div class="wp3-activity">
+          ${recentRequests.length ? recentRequests.map(item => `
+            <div class="wp3-activity-row">
+              <div><strong>${escapeHtml(item.title || "Service request")}</strong>
+                <small>${escapeHtml(statusOf(item).replaceAll("_", " "))} | ${dateLabel(item.created_at)}</small>
+              </div>
+              <span class="wp3-status">${escapeHtml(statusOf(item).replaceAll("_", " "))}</span>
+            </div>`).join("") : `<p class="wp3-empty">No active requests at the moment.</p>`}
+        </div>
+      </section>
+
+      <section class="wp3-panel">
+        <div class="wp3-panel-heading">
+          <div><span class="wp3-eyebrow">UPCOMING WORK</span><h3>Appointments</h3></div>
+        </div>
+        <div class="wp3-activity">
+          ${recentAppointments.length ? recentAppointments.map(item => `
+            <div class="wp3-activity-row">
+              <div><strong>${escapeHtml(item.service_name || item.title || "Service appointment")}</strong>
+                <small>${dateLabel(item.proposed_start_at)}</small>
+              </div>
+              <span class="wp3-status">${escapeHtml(statusOf(item))}</span>
+            </div>`).join("") : `<p class="wp3-empty">No proposed or confirmed appointments.</p>`}
+        </div>
+      </section>
+    </div>
+
+    <p class="wp3-updated" id="wpOverviewUpdated">${isLoading ? "Loading live business data..." : "Dashboard data loaded from your business records."}</p>
+  `;
+
+  root.querySelector("#wp3Refresh")?.addEventListener("click", () => loadLiveOverview());
+  root.querySelectorAll("[data-wp3-page]").forEach(button => {
+    button.addEventListener("click", () => showPage(button.dataset.wp3Page));
+  });
+
+  const confirmedNode = $("wpConfirmedAppointments");
+  if (confirmedNode) confirmedNode.textContent = String(confirmed);
+}
+
+
+
+
+async function loadLiveOverview() {
+  if (!selectedBusiness) return;
+
+  renderLiveOverview(true);
+
+  await Promise.allSettled([
+    loadServiceRequests(),
+    loadAppointments(),
+    loadCustomers()
+  ]);
+
+  renderLiveOverview(false);
+}
+
+function showPage(page) {
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  $("overviewContent").classList.toggle("hidden", page !== "overview");
+  $("otherContent").classList.toggle("hidden", page === "overview");
+
+  const pages = {
+    requests: ["Repair requests", "Manage customer repair enquiries and service requests."],
+    appointments: ["Appointments", "Manage appointments and review appointment history."],
+    analytics: ["Analytics", "Track live requests, appointments and quotation values."],
+    customers: ["Customers", "View and manage your customer relationships."],
+    services: ["Services", "Manage the services your business offers."],
+    team: ["Team", "Manage your business team members."],
+    business: ["Business details", "Your selected business workspace."]
+  };
+
+  if (page === "overview") {
+    $("pageTitle").textContent = "Business overview";
+    $("pageSubtitle").textContent = "Your live business workspace at a glance.";
+    loadLiveOverview();
+    return;
+  }
+
+  if (!pages[page]) return;
+
+  $("pageTitle").textContent = pages[page][0];
+  $("pageSubtitle").textContent = pages[page][1];
+  $("otherContent").innerHTML = "";
+
+  if (page === "appointments") {
+    loadAppointments();
+    return;
+  }
+
+  if (page === "analytics") {
+    loadAnalytics();
+    return;
+  }
+
+  if (page === "requests") {
+    renderServiceRequests(false);
+    loadServiceRequests();
+    return;
+  }
+
+  if (page === "customers") {
+    renderCustomers(false);
+    loadCustomers();
+    return;
+  }
+
+  if (page === "services") {
+    loadServices();
+    return;
+  }
+
+  if (page === "team") {
+    loadTeam();
+    return;
+  }
+
+  if (page === "business") {
+    renderBusinessDetails();
+    return;
+  }
+  const heading = document.createElement("h2");
+  heading.textContent = pages[page][0];
+  const message = document.createElement("p");
+  message.className = "muted";
+  message.textContent = page === "business"
+    ? "Business: " + selectedBusiness.name + " | Type: " + selectedBusiness.business_type + " | Status: " + (selectedBusiness.is_active ? "Active" : "Inactive")
+    : "This section will be connected to the live WorkPilot V3 records in the next development stage.";
+  $("otherContent").append(heading, message);
+}
+
+document.querySelectorAll(".nav button").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+$("switchBusiness").addEventListener("click", showBusinessChooser);
+
+$("logoutButton").addEventListener("click", () => {
+  accessToken = "";
+  selectedBusiness = null;
+  sessionStorage.removeItem("workpilot_token");
+  $("password").value = "";
+  showLogin();
+});
+
+(async function start() {
+  const savedToken = sessionStorage.getItem("workpilot_token");
+  if (savedToken) {
+    accessToken = savedToken;
+    await loadBusinesses();
+  }
+})();
+
+// WORKPILOT_LINKED_SERVICE_DEFAULTS_V1
+let workpilotServiceCacheBusinessId = null;
+let workpilotServiceCache = [];
+async function getWorkpilotServiceForRequest(request) {
+  if (!request || !request.service_id || !selectedBusiness) return null;
+  if (workpilotServiceCacheBusinessId !== selectedBusiness.id) {
+    workpilotServiceCache = await api(`/api/v1/businesses/${encodeURIComponent(selectedBusiness.id)}/services/`);
+    workpilotServiceCacheBusinessId = selectedBusiness.id;
+  }
+  return workpilotServiceCache.find(service => service.id === request.service_id) || null;
+}
+
+</script>
+
+<script>
+// WORKPILOT_SAFE_I18N_V1
+(function () {
+  if (window.__workpilotSafeI18n) return;
+  window.__workpilotSafeI18n = true;
+
+  const dictionaries = {
+    kn: {
+      "Customer Portal":"?????? ???????",
+      "Business Dashboard":"??????? ?????????????",
+      "Find your business":"????? ???????????? ??????",
+      "Link my customer account":"???? ?????? ????????? ????? ????",
+      "Customer overview":"??????? ??????",
+      "New repair request":"??? ??????? ??????",
+      "My requests & quotations":"???? ????????? ????? ????????????",
+      "Appointments":"??????????????????",
+      "Service history":"???? ??????",
+      "Overview":"??????",
+      "Analytics":"?????????",
+      "Repair requests":"??????? ?????????",
+      "Customers":"????????",
+      "Services":"???????",
+      "Team":"???",
+      "Business":"???????",
+      "Business details":"???????? ???????",
+      "Share Business":"???????????? ??????????",
+      "Print Business Report":"??????? ????????? ????????",
+      "Copy Customer Link":"?????? ????? ??????",
+      "Sign out":"???? ???",
+      "Business name":"???????? ?????",
+      "Search businesses":"????????????? ??????",
+      "Repair Services":"??????? ???????",
+      "Save changes":"????????????? ?????",
+      "Cancel":"?????????",
+      "Submit":"???????",
+      "Login":"??????",
+      "Register":"??????",
+      "Email":"?????",
+      "Password":"??????????"
+    },
+    hi: {
+      "Customer Portal":"?????? ??????",
+      "Business Dashboard":"??????? ????????",
+      "Find your business":"???? ??????? ?????",
+      "Link my customer account":"???? ?????? ???? ???? ????",
+      "Customer overview":"?????? ?????",
+      "New repair request":"?? ?????? ?? ??????",
+      "My requests & quotations":"???? ?????? ?? ??????",
+      "Appointments":"??????????",
+      "Service history":"???? ??????",
+      "Overview":"??????",
+      "Analytics":"????????",
+      "Repair requests":"?????? ??????",
+      "Customers":"??????",
+      "Services":"??????",
+      "Team":"???",
+      "Business":"???????",
+      "Business details":"??????? ?? ?????",
+      "Share Business":"??????? ???? ????",
+      "Print Business Report":"??????? ??????? ?????? ????",
+      "Copy Customer Link":"?????? ???? ???? ????",
+      "Sign out":"???? ???",
+      "Business name":"??????? ?? ???",
+      "Search businesses":"??????? ?????",
+      "Repair Services":"?????? ??????",
+      "Save changes":"????? ??? ????",
+      "Cancel":"???? ????",
+      "Submit":"??? ????",
+      "Login":"?????",
+      "Register":"???????",
+      "Email":"????",
+      "Password":"???????"
+    }
+  };
+
+  const select = document.createElement("select");
+  select.id = "wp-language-picker";
+  select.setAttribute("aria-label", "Choose language");
+  select.style.cssText =
+    "position:relative;top:auto;right:auto;z-index:100;padding:6px 9px;" +
+    "border:1px solid #cbd5e1;border-radius:9px;background:white;color:#1e293b;" +
+    "font-size:13px;box-shadow:0 1px 4px #0001;margin:8px 12px 8px auto;max-width:120px;";
+
+
+  const addLanguageOption = (value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  };
+  select.replaceChildren();
+  addLanguageOption("en", "English");
+  addLanguageOption("kn", String.fromCodePoint(0x0C95, 0x0CA8, 0x0CCD, 0x0CA8, 0x0CA1));
+  addLanguageOption("hi", String.fromCodePoint(0x0939, 0x093F, 0x0928, 0x094D, 0x0926, 0x0940));
+
+  const saved = localStorage.getItem("workpilot_language");
+  select.value = dictionaries[saved] ? saved : "en";
+
+  function translatePage() {
+    const lang = select.value;
+    const dict = dictionaries[lang] || {};
+    const walker = document.createTreeWalker(
+      document.body, NodeFilter.SHOW_TEXT
+    );
+    let node;
+
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script,style,select,option,textarea")) continue;
+
+      if (node.__wpOriginal === undefined) node.__wpOriginal = node.nodeValue;
+      const original = node.__wpOriginal;
+      const key = original.trim();
+      const translated = dict[key];
+      node.nodeValue = translated
+        ? original.replace(key, translated)
+        : original;
+    }
+
+    document.querySelectorAll("input[placeholder]").forEach(input => {
+      if (input.dataset.wpOriginalPlaceholder === undefined) {
+        input.dataset.wpOriginalPlaceholder = input.placeholder;
+      }
+      const original = input.dataset.wpOriginalPlaceholder;
+      input.placeholder = dict[original] || original;
+    });
+
+    localStorage.setItem("workpilot_language", lang);
+  }
+
+  select.addEventListener("change", translatePage);
+  const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
+  host.appendChild(select);
+  translatePage();
+})();
+</script>
+
+</body>
+</html>
