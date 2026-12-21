@@ -341,13 +341,14 @@ button.danger:hover { background: #ffe6e9; }
 <div id="portal" class="hidden">
 <section class="card">
 <div class="row" style="align-items:center">
-<div><h2>Find your business</h2><p class="muted">Enter the business URL slug provided by the business.</p></div>
+<div><h2>Find your business</h2><p class="muted">Search by the business name. Choose the correct business from the results.</p></div>
 <button class="secondary" id="logoutBtn">Sign out</button>
 </div>
-<label>Business URL slug</label>
-<input id="slug" placeholder="e.g. workpilot-demo-services">
-<button id="findBtn">Find business</button>
-<div id="businessMessage" class="message"></div>
+<label for="businessSearch">Business name</label>
+<input id="businessSearch" placeholder="e.g. WorkPilot Demo Services" autocomplete="organization">
+<button id="findBtn">Search businesses</button>
+<div id="businessMessage" class="message" role="status" aria-live="polite"></div>
+<div id="businessResults"></div>
 <div id="businessInfo" class="hidden">
 <h3 id="businessName"></h3>
 <p class="muted" id="businessType"></p>
@@ -548,21 +549,14 @@ $("requestService").onchange = () => {
   }
 };
 
-$("findBtn").onclick = async () => {
-  const slug = $("slug").value.trim().toLowerCase();
-  $("businessMessage").textContent = "Searching...";
+async function selectPublicBusiness(business) {
+  $("businessMessage").textContent = "Loading business...";
   hide("businessInfo");
-  hide("portalNav");
-  hide("overviewCard");
-  hide("requestCard");
-  hide("requestsCard");
-  hide("appointmentsCard");
-  hide("serviceHistoryCard");
-  currentBusiness = null;
-  linked = false;
+  $("businessResults").replaceChildren();
+
   try {
     currentBusiness = await api(
-      "/api/v1/businesses/public/" + encodeURIComponent(slug)
+      "/api/v1/businesses/public/" + encodeURIComponent(business.slug)
     );
     $("businessName").textContent = currentBusiness.name;
     $("businessType").textContent = currentBusiness.business_type;
@@ -572,9 +566,66 @@ $("findBtn").onclick = async () => {
     $("businessMessage").textContent = "";
     show("businessInfo");
   } catch (error) {
+    currentBusiness = null;
+    $("businessMessage").textContent = error.message;
+  }
+}
+
+$("findBtn").onclick = async () => {
+  const query = $("businessSearch").value.trim();
+
+  hide("businessInfo");
+  $("businessResults").replaceChildren();
+  hide("portalNav");
+  hide("overviewCard");
+  hide("requestCard");
+  hide("requestsCard");
+  hide("appointmentsCard");
+  hide("serviceHistoryCard");
+  currentBusiness = null;
+  linked = false;
+
+  if (query.length < 2) {
+    $("businessMessage").textContent = "Enter at least 2 characters of the business name.";
+    return;
+  }
+
+  $("businessMessage").textContent = "Searching businesses...";
+  try {
+    const results = await api(
+      "/api/v1/businesses/public/search?q=" + encodeURIComponent(query)
+    );
+
+    if (!results.length) {
+      $("businessMessage").textContent =
+        "No matching businesses found. Check the spelling and try again.";
+      return;
+    }
+
+    $("businessMessage").textContent =
+      results.length === 1
+        ? "1 business found. Select it to continue."
+        : results.length + " businesses found. Select the correct one.";
+
+    for (const business of results) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.style.display = "block";
+      button.style.width = "100%";
+      button.style.textAlign = "left";
+      button.textContent = business.name + " ? " + business.business_type;
+      button.onclick = () => selectPublicBusiness(business);
+      $("businessResults").appendChild(button);
+    }
+  } catch (error) {
     $("businessMessage").textContent = error.message;
   }
 };
+
+$("businessSearch").addEventListener("keydown", event => {
+  if (event.key === "Enter") $("findBtn").click();
+});
 
 $("linkBtn").onclick = async () => {
   if (!currentBusiness) return;

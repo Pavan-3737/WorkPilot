@@ -30,6 +30,38 @@ router = APIRouter(
 )
 
 
+@router.get("/public/search")
+def search_public_businesses(
+    q: str,
+    db: Session = Depends(get_db),
+):
+    """Search active businesses by public business name."""
+    search_term = q.strip()
+    if len(search_term) < 2:
+        return []
+
+    businesses = (
+        db.query(Business)
+        .filter(
+            Business.is_active.is_(True),
+            Business.name.ilike(f"%{search_term}%"),
+        )
+        .order_by(Business.name.asc())
+        .limit(20)
+        .all()
+    )
+
+    return [
+        {
+            "id": str(business.id),
+            "name": business.name,
+            "slug": business.slug,
+            "business_type": business.business_type,
+        }
+        for business in businesses
+    ]
+
+
 @router.get("/public/{slug}")
 def get_public_business_by_slug(
     slug: str,
