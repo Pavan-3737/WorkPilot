@@ -31,13 +31,12 @@ app.include_router(customer_service_requests_router)
 app.include_router(analytics_router)
 
 
-@app.get("/")
+@app.get("/", response_class=FileResponse, include_in_schema=False)
 def root():
-    return {
-        "message": "Welcome to WorkPilot V3",
-        "status": "running",
-        "version": settings.app_version,
-    }
+    return FileResponse(
+        Path(__file__).parent / "web" / "landing.html",
+        media_type="text/html",
+    )
 
 
 @app.get("/health")
