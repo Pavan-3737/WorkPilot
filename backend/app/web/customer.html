@@ -621,7 +621,7 @@ $("findBtn").onclick = async () => {
       button.style.display = "block";
       button.style.width = "100%";
       button.style.textAlign = "left";
-      button.textContent = business.name + " ? " + business.business_type;
+      button.textContent = business.name + " ? " + business.business_type + " ? Business ID: " + business.slug;
       button.onclick = () => selectPublicBusiness(business);
       $("businessResults").appendChild(button);
     }
