@@ -3930,6 +3930,8 @@ function renderLiveOverview(isLoading = false) {
     <p class="wp3-updated" id="wpOverviewUpdated">${isLoading ? "Loading live business data..." : "Dashboard data loaded from your business records."}</p>
   `;
 
+  window.__workpilotTranslatePage?.();
+
   root.querySelector("#wp3Refresh")?.addEventListener("click", () => loadLiveOverview());
   root.querySelectorAll("[data-wp3-page]").forEach(button => {
     button.addEventListener("click", () => showPage(button.dataset.wp3Page));
@@ -4119,6 +4121,65 @@ async function getWorkpilotServiceForRequest(request) {
     "Create account": "\u0c96\u0cbe\u0ca4\u0cc6 \u0cb0\u0c9a\u0cbf\u0cb8\u0cbf",
     "At least 12 characters": "\u0c95\u0ca8\u0cbf\u0cb7\u0ccd\u0ca0 12 \u0c85\u0c95\u0ccd\u0cb7\u0cb0\u0c97\u0cb3\u0cc1",
     "Signing in...": "\u0cb8\u0cc8\u0ca8\u0ccd \u0c87\u0ca8\u0ccd \u0c86\u0c97\u0cc1\u0ca4\u0ccd\u0ca4\u0cbf\u0ca6\u0cc6...",
+    "Business management": "ವ್ಯವಹಾರ ನಿರ್ವಹಣೆ",
+    "Signed in": "ಲಾಗಿನ್ ಆಗಿದ್ದೀರಿ",
+    "Business overview": "ವ್ಯವಹಾರದ ಅವಲೋಕನ",
+    "Your live business workspace at a glance.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ಒಂದೇ ನೋಟದಲ್ಲಿ ನೋಡಿ.",
+    "Switch business": "ವ್ಯವಹಾರ ಬದಲಿಸಿ",
+    "BUSINESS COMMAND CENTRE": "ವ್ಯವಹಾರ ನಿರ್ವಹಣಾ ಕೇಂದ್ರ",
+    "Your business at a glance": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಒಂದು ನೋಟ",
+    "Track customer requests, appointments and daily operations in one place.": "ಗ್ರಾಹಕರ ವಿನಂತಿಗಳು, ನೇಮಕಾತಿಗಳು ಮತ್ತು ದೈನಂದಿನ ಕಾರ್ಯಗಳನ್ನು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಗಮನಿಸಿ.",
+    "Refresh data": "ಮಾಹಿತಿ ನವೀಕರಿಸಿ",
+    "Total requests": "ಒಟ್ಟು ವಿನಂತಿಗಳು",
+    "awaiting action": "ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿವೆ",
+    "Needs attention": "ಗಮನ ಅಗತ್ಯವಿದೆ",
+    "Requests and proposed appointments": "ವಿನಂತಿಗಳು ಮತ್ತು ಸೂಚಿಸಲಾದ ನೇಮಕಾತಿಗಳು",
+    "Customer records": "ಗ್ರಾಹಕರ ದಾಖಲೆಗಳು",
+    "confirmed": "ಖಚಿತಪಡಿಸಲಾಗಿದೆ",
+    "WORK QUEUE": "ಕೆಲಸದ ಪಟ್ಟಿ",
+    "Request pipeline": "ವಿನಂತಿಗಳ ಪ್ರಗತಿ",
+    "Open requests": "ವಿನಂತಿಗಳನ್ನು ತೆರೆಯಿರಿ",
+    "Pending": "ಬಾಕಿ ಇದೆ",
+    "pending": "ಬಾಕಿ ಇದೆ",
+    "In review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+    "in review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+    "Quoted": "ದರ ನೀಡಲಾಗಿದೆ",
+    "quoted": "ದರ ನೀಡಲಾಗಿದೆ",
+    "Accepted": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+    "accepted": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+    "Completed": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+    "completed": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+    "Awaiting action:": "ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವವು:",
+    "Accepted requests awaiting scheduling:": "ವೇಳಾಪಟ್ಟಿಗಾಗಿ ಕಾಯುತ್ತಿರುವ ಸ್ವೀಕೃತ ವಿನಂತಿಗಳು:",
+    "SCHEDULE": "ವೇಳಾಪಟ್ಟಿ",
+    "Appointment status": "ನೇಮಕಾತಿಗಳ ಸ್ಥಿತಿ",
+    "Open calendar": "ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಿರಿ",
+    "Proposed": "ಸೂಚಿಸಲಾಗಿದೆ",
+    "proposed": "ಸೂಚಿಸಲಾಗಿದೆ",
+    "Confirmed": "ಖಚಿತಪಡಿಸಲಾಗಿದೆ",
+    "Declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+    "declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+    "Cancelled": "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+    "cancelled": "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+    "Customer confirmation remains part of the booking process.": "ಬುಕಿಂಗ್ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿ ಗ್ರಾಹಕರ ದೃಢೀಕರಣ ಅಗತ್ಯವಿದೆ.",
+    "LATEST ACTIVITY": "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ",
+    "Requests needing attention": "ಗಮನಿಸಬೇಕಾದ ವಿನಂತಿಗಳು",
+    "No active requests at the moment.": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಸಕ್ರಿಯ ವಿನಂತಿಗಳಿಲ್ಲ.",
+    "UPCOMING WORK": "ಮುಂದಿನ ಕೆಲಸಗಳು",
+    "No proposed or confirmed appointments.": "ಯಾವುದೇ ಸೂಚಿಸಲಾದ ಅಥವಾ ಖಚಿತಪಡಿಸಿದ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
+    "Loading live business data...": "ವ್ಯವಹಾರದ ಪ್ರಸ್ತುತ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+    "Dashboard data loaded from your business records.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ದಾಖಲೆಗಳಿಂದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮಾಹಿತಿ ಲೋಡ್ ಆಗಿದೆ.",
+    "Date not set": "ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ",
+    "Service request": "ಸೇವೆಯ ವಿನಂತಿ",
+    "Service appointment": "ಸೇವೆಯ ನೇಮಕಾತಿ",
+    "Here's your business workspace at a glance.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಸ್ಥಿತಿಯನ್ನು ಒಂದೇ ನೋಟದಲ್ಲಿ ನೋಡಿ.",
+    "Manage customer repair enquiries and service requests.": "ಗ್ರಾಹಕರ ದುರಸ್ತಿ ವಿಚಾರಣೆಗಳು ಮತ್ತು ಸೇವಾ ವಿನಂತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "Manage appointments and review appointment history.": "ನೇಮಕಾತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಅವುಗಳ ಇತಿಹಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+    "Track live requests, appointments and quotation values.": "ಪ್ರಸ್ತುತ ವಿನಂತಿಗಳು, ನೇಮಕಾತಿಗಳು ಮತ್ತು ದರಗಳ ವಿವರಗಳನ್ನು ಗಮನಿಸಿ.",
+    "View and manage your customer relationships.": "ನಿಮ್ಮ ಗ್ರಾಹಕರ ಸಂಬಂಧಗಳನ್ನು ವೀಕ್ಷಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ.",
+    "Manage the services your business offers.": "ನಿಮ್ಮ ವ್ಯವಹಾರ ನೀಡುವ ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "Manage your business team members.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ತಂಡದ ಸದಸ್ಯರನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "Your selected business workspace.": "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ವ್ಯವಹಾರದ ಕಾರ್ಯಸ್ಥಳ.",
     "Already have an account?": "\u0c88\u0c97\u0cbe\u0c97\u0cb2\u0cc7 \u0c96\u0cbe\u0ca4\u0cc6 \u0c87\u0ca6\u0cc6\u0caf\u0cc7?"
   },
   "hi": {
@@ -4205,10 +4266,20 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
       if (node.__wpOriginal === undefined) node.__wpOriginal = node.nodeValue;
       const original = node.__wpOriginal;
       const key = original.trim();
-      const translated = dict[key];
-      node.nodeValue = translated
-        ? original.replace(key, translated)
-        : original;
+            const translated = dict[key];
+      if (translated) {
+        node.nodeValue = original.replace(key, translated);
+      } else {
+        let updated = original;
+        Object.entries(dict)
+          .sort((a, b) => b[0].length - a[0].length)
+          .forEach(([source, target]) => {
+            if (source.length > 2 && updated.includes(source)) {
+              updated = updated.split(source).join(target);
+            }
+          });
+        node.nodeValue = updated;
+      }
     }
 
     document.querySelectorAll("input[placeholder]").forEach(input => {
