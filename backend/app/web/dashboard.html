@@ -3089,6 +3089,8 @@ function renderTeam(members) {
   page.appendChild(directory);
   root.appendChild(page);
 }
+let businessAppointments = [];
+
 async function loadAppointments() {
   if (!selectedBusiness || appointmentsLoading) return;
 
