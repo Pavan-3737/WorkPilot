@@ -1633,6 +1633,9 @@ async function loadBusinesses() {
     businesses = await api("/api/v1/businesses/");
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+    if (window.__workpilotMoveLanguageSelector) {
+      window.__workpilotMoveLanguageSelector();
+    }
     $("userLabel").textContent = "Signed in";
     if (!businesses.length) {
       $("dashboardPage").classList.add("hidden");
@@ -4222,7 +4225,13 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
   window.__workpilotTranslatePage = translatePage;
   select.addEventListener("change", translatePage);
   const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
-  host.appendChild(select);
+  const loginCard = document.querySelector("#loginPage .login-card");
+  if (loginCard) {
+    loginCard.insertBefore(select, loginCard.querySelector("h2"));
+  }
+  window.__workpilotMoveLanguageSelector = function () {
+    if (host) host.appendChild(select);
+  };
   translatePage();
 })();
 </script>
