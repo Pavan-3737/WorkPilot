@@ -1336,6 +1336,41 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
   .wp-services-directory-heading { align-items:flex-start; flex-direction:column; }
 }
 
+
+/* Team Management 2.0 */
+.wp-team-v2 { display:flex; flex-direction:column; gap:22px; }
+.wp-team-heading h2 { margin:7px 0 5px; }
+.wp-team-heading p,.wp-team-invite > p { color:var(--muted,#64748b); margin:0; }
+.wp-team-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.wp-team-metric { display:flex; flex-direction:column; gap:7px; padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); }
+.wp-team-metric span,.wp-team-metric small { color:var(--muted,#64748b); font-size:12px; }
+.wp-team-metric strong { font-size:27px; }
+.wp-team-form { display:grid; grid-template-columns:2fr 1fr auto; gap:13px; align-items:end; margin-top:16px; }
+.wp-team-form > div { min-width:0; }
+.wp-team-form label { display:flex; flex-direction:column; gap:7px; font-size:13px; }
+.wp-team-form select,.wp-team-toolbar input,.wp-team-toolbar select { min-width:0; padding:11px 12px; border:1px solid var(--border,#e2e8f0); border-radius:9px; background:var(--card,#fff); }
+.wp-team-primary { padding:11px 17px; border:0; border-radius:9px; font-weight:600; cursor:pointer; }
+.wp-team-directory { display:flex; flex-direction:column; gap:14px; }
+.wp-team-directory-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wp-team-directory-heading h3 { margin:0; }
+.wp-team-directory-heading p { margin:0; color:var(--muted,#64748b); font-size:13px; }
+.wp-team-toolbar { display:flex; gap:10px; }
+.wp-team-toolbar input { flex:1; }
+.wp-team-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.wp-team-card { padding:17px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:var(--card,#fff); min-width:0; }
+.wp-team-card-top,.wp-team-identity { display:flex; align-items:center; gap:12px; justify-content:space-between; }
+.wp-team-identity { justify-content:flex-start; min-width:0; }
+.wp-team-avatar { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; border-radius:50%; background:var(--surface,#f1f5f9); font-weight:700; }
+.wp-team-identity h4 { margin:0 0 4px; font-size:14px; overflow-wrap:anywhere; }
+.wp-team-identity p { margin:0; font-size:12px; color:var(--muted,#64748b); overflow-wrap:anywhere; }
+.wp-team-role { padding:5px 9px; border-radius:20px; font-size:11px; font-weight:600; flex-shrink:0; }
+.wp-team-role.is-manager { color:#1d4ed8; background:#dbeafe; }
+.wp-team-role.is-staff { color:#166534; background:#dcfce7; }
+.wp-team-card-footer { margin-top:15px; padding-top:11px; border-top:1px solid var(--border,#e2e8f0); color:var(--muted,#64748b); font-size:11px; }
+.wp-team-empty { padding:22px; text-align:center; color:var(--muted,#64748b); border:1px dashed var(--border,#cbd5e1); border-radius:12px; }
+@media(max-width:760px) { .wp-team-grid { grid-template-columns:1fr; } .wp-team-form { grid-template-columns:1fr 1fr; } .wp-team-form button { justify-self:start; } }
+@media(max-width:480px) { .wp-team-metrics { grid-template-columns:1fr 1fr; } .wp-team-form { grid-template-columns:1fr; } .wp-team-toolbar { flex-direction:column; } .wp-team-directory-heading { align-items:flex-start; flex-direction:column; } }
+
 </style>
 
 
@@ -2831,68 +2866,229 @@ async function loadTeam() {
 function renderTeam(members) {
   const root = $("otherContent");
   root.innerHTML = "";
-  const panel = wpPanel("Add a team member");
-  const form = document.createElement("form");
-  const email = wpField("Registered user's email", "email", "", true);
-  const roleWrap = document.createElement("label");
-  roleWrap.textContent = "Role ";
-  const role = document.createElement("select");
+  members = Array.isArray(members) ? members : [];
 
-  [["staff", "Staff"], ["manager", "Manager"]].forEach(([v, label]) => {
+  const page = document.createElement("section");
+  page.className = "wp-team-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-team-heading";
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "PEOPLE & ACCESS";
+
+  const title = document.createElement("h2");
+  title.textContent = "Team";
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = "Manage your business team and see who has access.";
+
+  heading.append(eyebrow, title, subtitle);
+  page.appendChild(heading);
+
+  const managers = members.filter(m => m.role === "manager");
+  const staff = members.filter(m => m.role === "staff");
+
+  const metrics = document.createElement("div");
+  metrics.className = "wp-team-metrics";
+
+  [
+    ["Team members", members.length, "Registered team accounts"],
+    ["Managers", managers.length, "Manager role"],
+    ["Staff", staff.length, "Staff role"]
+  ].forEach(([label, value, detail]) => {
+    const card = document.createElement("article");
+    card.className = "wp-team-metric";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const number = document.createElement("strong");
+    number.textContent = value;
+    const caption = document.createElement("small");
+    caption.textContent = detail;
+    card.append(name, number, caption);
+    metrics.appendChild(card);
+  });
+
+  page.appendChild(metrics);
+
+  const invitePanel = wpPanel("Add a team member");
+  invitePanel.classList.add("wp-team-invite");
+
+  const inviteIntro = document.createElement("p");
+  inviteIntro.textContent = "Add an existing registered WorkPilot user using their account email address.";
+  invitePanel.appendChild(inviteIntro);
+
+  const form = document.createElement("form");
+  form.className = "wp-team-form";
+
+  const email = wpField("Registered user's email", "email", "", true);
+  email.placeholder = "name@example.com";
+
+  const roleWrap = document.createElement("label");
+  roleWrap.textContent = "Team role";
+  const role = document.createElement("select");
+  role.setAttribute("aria-label", "Team role");
+
+  [["staff", "Staff"], ["manager", "Manager"]].forEach(([value, label]) => {
     const option = document.createElement("option");
-    option.value = v;
+    option.value = value;
     option.textContent = label;
     role.appendChild(option);
   });
 
   roleWrap.appendChild(role);
+
   const submit = document.createElement("button");
   submit.type = "submit";
+  submit.className = "wp-team-primary";
   submit.textContent = "Add team member";
+
   form.append(email.parentElement, roleWrap, submit);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+
+    const address = email.value.trim();
+    if (!address || !email.checkValidity()) {
+      email.reportValidity();
+      return;
+    }
+
     submit.disabled = true;
+    submit.textContent = "Adding member...";
+
     try {
       await api(`/api/v1/businesses/${selectedBusiness.id}/team/`, {
         method: "POST",
-        body: JSON.stringify({ email: email.value.trim(), role: role.value })
+        body: JSON.stringify({
+          email: address,
+          role: role.value
+        })
       });
+
       alert("Team member added.");
+      email.value = "";
       await loadTeam();
     } catch (e) {
       alert(e.message);
     } finally {
       submit.disabled = false;
+      submit.textContent = "Add team member";
     }
   });
 
-  panel.appendChild(form);
-  root.appendChild(panel);
-  root.appendChild(wpPanel("Business team"));
+  invitePanel.appendChild(form);
+  page.appendChild(invitePanel);
 
-  if (!members.length) {
-    root.appendChild(document.createTextNode("No team members found."));
-    return;
+  const directory = document.createElement("section");
+  directory.className = "wp-team-directory";
+
+  const directoryHeader = document.createElement("div");
+  directoryHeader.className = "wp-team-directory-heading";
+
+  const directoryTitle = document.createElement("h3");
+  directoryTitle.textContent = "Team directory";
+
+  const count = document.createElement("p");
+  count.textContent = `${members.length} team members`;
+
+  directoryHeader.append(directoryTitle, count);
+  directory.appendChild(directoryHeader);
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "wp-team-toolbar";
+
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search by name or email...";
+  search.setAttribute("aria-label", "Search team members");
+
+  const filter = document.createElement("select");
+  filter.setAttribute("aria-label", "Filter team members by role");
+
+  [["all", "All roles"], ["manager", "Managers"], ["staff", "Staff"]]
+    .forEach(([value, label]) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      filter.appendChild(option);
+    });
+
+  toolbar.append(search, filter);
+  directory.appendChild(toolbar);
+
+  const grid = document.createElement("div");
+  grid.className = "wp-team-grid";
+  directory.appendChild(grid);
+
+  const empty = document.createElement("p");
+  empty.className = "wp-team-empty";
+  empty.hidden = true;
+  directory.appendChild(empty);
+
+  function drawMembers() {
+    grid.innerHTML = "";
+    const query = search.value.trim().toLowerCase();
+
+    const visible = members.filter(member => {
+      const matchesRole = filter.value === "all" || member.role === filter.value;
+      const text = `${member.full_name || ""} ${member.email || ""}`.toLowerCase();
+      return matchesRole && text.includes(query);
+    });
+
+    visible.forEach(member => {
+      const card = document.createElement("article");
+      card.className = "wp-team-card";
+
+      const top = document.createElement("div");
+      top.className = "wp-team-card-top";
+
+      const identity = document.createElement("div");
+      identity.className = "wp-team-identity";
+
+      const avatar = document.createElement("div");
+      avatar.className = "wp-team-avatar";
+      avatar.textContent = (member.full_name || member.email || "?")
+        .trim().charAt(0).toUpperCase();
+
+      const details = document.createElement("div");
+      const name = document.createElement("h4");
+      name.textContent = member.full_name || "Team member";
+      const address = document.createElement("p");
+      address.textContent = member.email || "Email not available";
+      details.append(name, address);
+
+      identity.append(avatar, details);
+
+      const badge = document.createElement("span");
+      badge.className = `wp-team-role ${member.role === "manager" ? "is-manager" : "is-staff"}`;
+      badge.textContent = member.role === "manager" ? "Manager" : "Staff";
+
+      top.append(identity, badge);
+      card.appendChild(top);
+
+      const footer = document.createElement("div");
+      footer.className = "wp-team-card-footer";
+      footer.textContent = "Business team member";
+      card.appendChild(footer);
+
+      grid.appendChild(card);
+    });
+
+    empty.hidden = visible.length > 0;
+    empty.textContent = members.length === 0
+      ? "No team members found. Add a registered user above."
+      : "No team members match your search or selected role.";
   }
 
-  members.forEach(member => {
-    const card = wpPanel(member.full_name);
-    const p = document.createElement("p");
-    p.textContent = `${member.email} | ${member.role}`;
-    card.appendChild(p);
-    root.appendChild(card);
-  });
+  search.addEventListener("input", drawMembers);
+  filter.addEventListener("change", drawMembers);
+  drawMembers();
+
+  page.appendChild(directory);
+  root.appendChild(page);
 }
-// END WORKPILOT_SERVICES_TEAM_V1
-
-
-// WORKPILOT_APPOINTMENTS_V1
-let businessAppointments = [];
-let appointmentsLoading = false;
-let appointmentStatusFilter = "all";
-
 async function loadAppointments() {
   if (!selectedBusiness || appointmentsLoading) return;
 
