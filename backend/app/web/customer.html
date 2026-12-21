@@ -449,6 +449,7 @@ $("loginBtn").onclick = async () => {
     });
     token = result.access_token;
     hide("loginCard");
+    hide("registerCard");
     show("portal");
     $("loginMessage").textContent = "";
   } catch (error) {
@@ -462,6 +463,7 @@ $("logoutBtn").onclick = () => {
   linked = false;
   hide("portal");
   show("loginCard");
+  show("registerCard");
   hide("businessInfo");
   hide("requestCard");
   hide("requestsCard");
