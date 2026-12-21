@@ -1078,6 +1078,119 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
   }
 }
 
+
+/* Appointments 2.0 */
+.wp-appt-welcome { margin-bottom: 18px; }
+.wp-appt-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap; margin: 0 0 18px; padding: 16px 18px;
+  border: 1px solid var(--wp-border, #e5e7eb); border-radius: 16px;
+  background: var(--wp-surface, #fff);
+}
+.wp-appt-toolbar-copy { display: grid; gap: 4px; }
+.wp-appt-toolbar-copy strong { font-size: 15px; }
+.wp-appt-toolbar-copy span { font-size: 12px; }
+.wp-appt-toolbar-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.wp-appt-filter, .wp-appt-refresh {
+  min-height: 40px; border-radius: 10px; padding: 0 13px;
+  border: 1px solid var(--wp-border, #dfe3e8); background: #fff;
+  color: var(--wp-text, #202938); font: inherit; font-size: 13px;
+}
+.wp-appt-refresh { cursor: pointer; font-weight: 650; }
+.wp-appt-refresh:disabled { opacity: .55; cursor: wait; }
+.wp-appt-summary {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.wp-appt-metric {
+  min-width: 0; display: flex; flex-direction: column; gap: 7px;
+  padding: 17px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-appt-metric-label { color: var(--wp-muted, #687386); font-size: 12px; font-weight: 650; }
+.wp-appt-metric-value { color: var(--wp-text, #202938); font-size: 28px; line-height: 1.1; }
+.wp-appt-metric-detail { color: var(--wp-muted, #687386); font-size: 11px; line-height: 1.4; }
+.wp-appt-section { margin: 0 0 25px; }
+.wp-appt-section-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin: 0 0 12px;
+}
+.wp-appt-section-heading h3 { margin: 0 0 4px; font-size: 17px; }
+.wp-appt-section-heading p { margin: 0; font-size: 12px; }
+.wp-appt-section-count {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px;
+  padding: 0 8px; border-radius: 999px; background: #f1f4f8;
+  color: #344054; font-size: 12px; font-weight: 700;
+}
+.wp-appt-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wp-appt-card {
+  min-width: 0; padding: 17px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 16px; background: var(--wp-surface, #fff);
+  box-shadow: 0 2px 8px rgba(20, 35, 55, .035);
+}
+.wp-appt-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.wp-appt-title-group { min-width: 0; }
+.wp-appt-card-eyebrow { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 750; letter-spacing: .09em; }
+.wp-appt-title-group h3 { margin: 4px 0 0; font-size: 16px; }
+.wp-appt-status {
+  flex: 0 0 auto; padding: 5px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 750; text-transform: capitalize;
+}
+.wp-appt-status-proposed { color: #8a5700; background: #fff4d6; }
+.wp-appt-status-confirmed { color: #12633d; background: #e4f6ec; }
+.wp-appt-status-declined { color: #9b3030; background: #ffeded; }
+.wp-appt-status-cancelled { color: #596273; background: #edf0f4; }
+.wp-appt-status-unknown { color: #475467; background: #f2f4f7; }
+.wp-appt-date-panel {
+  display: grid; gap: 5px; margin: 15px 0 13px; padding: 13px;
+  border-radius: 12px; background: var(--wp-subtle, #f7f9fc);
+}
+.wp-appt-date-label { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 750; letter-spacing: .07em; }
+.wp-appt-date-value { color: var(--wp-text, #202938); font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.wp-appt-duration { color: var(--wp-muted, #687386); font-size: 12px; }
+.wp-appt-details { display: grid; gap: 9px; }
+.wp-appt-request-id, .wp-appt-notes { display: grid; gap: 3px; margin: 0; min-width: 0; }
+.wp-appt-request-id span, .wp-appt-notes span {
+  color: var(--wp-muted, #687386); font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.wp-appt-request-id strong, .wp-appt-notes strong {
+  color: var(--wp-text, #344054); font-size: 12px; font-weight: 550;
+  overflow-wrap: anywhere; line-height: 1.5;
+}
+.wp-appt-actions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px;
+  padding-top: 13px; border-top: 1px solid var(--wp-border, #edf0f3);
+}
+.wp-appt-button {
+  min-height: 38px; padding: 0 12px; border-radius: 9px;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.wp-appt-button:disabled { opacity: .55; cursor: wait; }
+.wp-appt-button-secondary { color: var(--wp-text, #344054); background: #fff; border: 1px solid var(--wp-border, #d8dee7); }
+.wp-appt-button-danger { color: #a12d2d; background: #fff; border: 1px solid #efcaca; }
+.wp-appt-empty {
+  padding: 22px; border: 1px dashed var(--wp-border, #d8dee7);
+  border-radius: 14px; color: var(--wp-muted, #687386);
+  background: var(--wp-surface, #fff); font-size: 13px; line-height: 1.55;
+}
+.wp-appt-empty-compact { padding: 15px; }
+@media (max-width: 760px) {
+  .wp-appt-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wp-appt-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .wp-appt-toolbar { align-items: stretch; }
+  .wp-appt-toolbar-actions { width: 100%; }
+  .wp-appt-filter { flex: 1 1 170px; min-width: 0; }
+  .wp-appt-refresh { flex: 0 0 auto; }
+  .wp-appt-metric { padding: 13px; }
+  .wp-appt-metric-value { font-size: 24px; }
+  .wp-appt-card { padding: 14px; }
+  .wp-appt-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .wp-appt-button { padding: 0 8px; }
+}
+
 </style>
 
 
@@ -2344,21 +2457,28 @@ async function loadAppointments() {
 
 function renderAppointments(loading = false, error = "") {
   const root = $("otherContent");
+  if (!root) return;
   root.innerHTML = "";
 
-  root.append(
+  const heading = requestElement("section", "wp3-welcome wp-appt-welcome");
+  const headingCopy = requestElement("div");
+  headingCopy.append(
+    requestElement("span", "wp3-eyebrow", "BUSINESS OPERATIONS"),
     requestElement("h2", "", "Appointments"),
-    requestElement("p", "muted", "Live appointments belonging to " + selectedBusiness.name + ".")
+    requestElement("p", "", "Manage proposed times, confirmed visits and appointment history.")
   );
+  heading.appendChild(headingCopy);
+  root.appendChild(heading);
 
-  const toolbar = requestElement("div", "request-toolbar");
-  const refresh = requestElement("button", "", loading ? "Loading..." : "Refresh");
-  refresh.type = "button";
-  refresh.disabled = loading || appointmentsLoading;
-  refresh.addEventListener("click", loadAppointments);
-  toolbar.appendChild(refresh);
-  const statusFilter = requestElement("select");
-  statusFilter.setAttribute("aria-label", "Filter appointment history by status");
+  const toolbar = requestElement("div", "wp-appt-toolbar");
+  const toolbarCopy = requestElement("div", "wp-appt-toolbar-copy");
+  toolbarCopy.append(
+    requestElement("strong", "", "Appointment schedule"),
+    requestElement("span", "muted", "Live appointments belonging to " + selectedBusiness.name + ".")
+  );
+  const toolbarActions = requestElement("div", "wp-appt-toolbar-actions");
+  const statusFilter = requestElement("select", "wp-appt-filter");
+  statusFilter.setAttribute("aria-label", "Filter appointments by status");
   [
     ["all", "All appointment history"],
     ["proposed", "Proposed"],
@@ -2376,8 +2496,32 @@ function renderAppointments(loading = false, error = "") {
     appointmentStatusFilter = statusFilter.value;
     renderAppointments(false);
   });
-  toolbar.appendChild(statusFilter);
+
+  const refresh = requestElement("button", "wp-appt-refresh", loading || appointmentsLoading ? "Refreshing..." : "Refresh");
+  refresh.type = "button";
+  refresh.disabled = loading || appointmentsLoading;
+  refresh.addEventListener("click", loadAppointments);
+  toolbarActions.append(statusFilter, refresh);
+  toolbar.append(toolbarCopy, toolbarActions);
   root.appendChild(toolbar);
+
+  const count = status => businessAppointments.filter(item => item.status === status).length;
+  const summary = requestElement("section", "wp-appt-summary");
+  [
+    ["Total appointments", businessAppointments.length, "All recorded appointments", "total"],
+    ["Proposed", count("proposed"), "Waiting for customer response", "proposed"],
+    ["Confirmed", count("confirmed"), "Scheduled appointments", "confirmed"],
+    ["Closed", count("declined") + count("cancelled"), "Declined or cancelled", "closed"]
+  ].forEach(([label, value, detail, kind]) => {
+    const metric = requestElement("article", "wp-appt-metric wp-appt-metric-" + kind);
+    metric.append(
+      requestElement("span", "wp-appt-metric-label", label),
+      requestElement("strong", "wp-appt-metric-value", String(value)),
+      requestElement("span", "wp-appt-metric-detail", detail)
+    );
+    summary.appendChild(metric);
+  });
+  root.appendChild(summary);
 
   if (error) {
     root.appendChild(requestElement("div", "request-message request-error", error));
@@ -2385,65 +2529,91 @@ function renderAppointments(loading = false, error = "") {
   }
 
   if (loading) {
-    root.appendChild(requestElement("div", "request-message", "Loading appointments..."));
+    root.appendChild(requestElement("div", "wp-appt-empty", "Loading appointments..."));
     return;
   }
-
-  const summary = requestElement("div", "request-summary");
-  [
-    ["Total", businessAppointments.length],
-    ["Proposed", businessAppointments.filter(item => item.status === "proposed").length],
-    ["Confirmed", businessAppointments.filter(item => item.status === "confirmed").length]
-  ].forEach(([label, value]) => {
-    const stat = requestElement("div", "request-stat");
-    stat.append(requestElement("span", "metric-label", label),
-      requestElement("strong", "", value));
-    summary.appendChild(stat);
-  });
-  root.appendChild(summary);
 
   if (!businessAppointments.length) {
     root.appendChild(requestElement(
       "div",
-      "request-message",
-      "No appointments have been proposed yet. Appointments will appear here after they are proposed for accepted repair requests."
+      "wp-appt-empty",
+      "No appointments yet. Appointments will appear here after a time is proposed for an accepted repair request."
     ));
     return;
   }
 
-  const list = requestElement("div", "request-list");
   const visibleAppointments = appointmentStatusFilter === "all"
     ? businessAppointments
     : businessAppointments.filter(item => item.status === appointmentStatusFilter);
 
   if (!visibleAppointments.length) {
-    root.appendChild(requestElement("div", "request-message", "No appointments match this history filter."));
+    root.appendChild(requestElement("div", "wp-appt-empty", "No appointments match this status filter."));
     return;
   }
 
-  visibleAppointments.forEach(item => {
-    const card = requestElement("article", "request-card");
-    const heading = requestElement("h3", "", "Appointment");
-    const date = item.proposed_start_at
-      ? new Date(item.proposed_start_at).toLocaleString()
+  const makeCard = item => {
+    const card = requestElement("article", "wp-appt-card");
+    const status = String(item.status || "unknown").toLowerCase();
+    const statusLabels = {
+      proposed: "Proposed",
+      confirmed: "Confirmed",
+      declined: "Declined",
+      cancelled: "Cancelled"
+    };
+    const statusClass = ["proposed", "confirmed", "declined", "cancelled"].includes(status)
+      ? status
+      : "unknown";
+    const dateValue = item.proposed_start_at ? new Date(item.proposed_start_at) : null;
+    const dateText = dateValue && !Number.isNaN(dateValue.getTime())
+      ? dateValue.toLocaleString(undefined, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        })
       : "Date not available";
 
-    card.append(
-      heading,
-      requestElement("p", "muted", "Request ID: " + (item.service_request_id || "Not available")),
-      requestElement("p", "", "Proposed time: " + date),
-      requestElement("p", "", "Duration: " + item.duration_minutes + " minutes"),
-      requestElement("p", "", "Status: " + String(item.status || "Unknown").replaceAll("_", " ")),
-      requestElement("p", "muted", item.business_notes || "No business notes.")
+    const top = requestElement("div", "wp-appt-card-top");
+    const titleGroup = requestElement("div", "wp-appt-title-group");
+    titleGroup.append(
+      requestElement("span", "wp-appt-card-eyebrow", "APPOINTMENT"),
+      requestElement("h3", "", "Service appointment")
+    );
+    const badge = requestElement("span", "wp-appt-status wp-appt-status-" + statusClass, statusLabels[status] || "Unknown");
+    top.append(titleGroup, badge);
+
+    const datePanel = requestElement("div", "wp-appt-date-panel");
+    datePanel.append(
+      requestElement("span", "wp-appt-date-label", "PROPOSED TIME"),
+      requestElement("strong", "wp-appt-date-value", dateText),
+      requestElement("span", "wp-appt-duration", "Duration ? " + (Number.isFinite(Number(item.duration_minutes)) ? item.duration_minutes + " minutes" : "Not specified"))
     );
 
-    if (["proposed", "confirmed"].includes(item.status)) {
-      const reschedule = requestElement("button", "", "Reschedule appointment");
+    const details = requestElement("div", "wp-appt-details");
+    const requestId = requestElement("p", "wp-appt-request-id");
+    requestId.append(
+      requestElement("span", "", "Request ID"),
+      requestElement("strong", "", item.service_request_id || "Not available")
+    );
+    const notes = requestElement("p", "wp-appt-notes");
+    notes.append(
+      requestElement("span", "", "Business notes"),
+      requestElement("strong", "", item.business_notes || "No business notes.")
+    );
+    details.append(requestId, notes);
+    card.append(top, datePanel, details);
+
+    if (["proposed", "confirmed"].includes(status)) {
+      const actions = requestElement("div", "wp-appt-actions");
+
+      const reschedule = requestElement("button", "wp-appt-button wp-appt-button-secondary", "Reschedule");
       reschedule.type = "button";
       reschedule.addEventListener("click", async () => {
         const current = new Date(item.proposed_start_at);
-        const localDefault = new Date(current.getTime() - current.getTimezoneOffset() * 60000)
-          .toISOString().slice(0, 16);
+        const localDefault = Number.isNaN(current.getTime())
+          ? ""
+          : new Date(current.getTime() - current.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
         const startAt = prompt("New appointment date and time (YYYY-MM-DDTHH:MM):", localDefault);
         if (!startAt) return;
         const proposed = new Date(startAt);
@@ -2458,8 +2628,8 @@ function renderAppointments(loading = false, error = "") {
           alert("Duration must be between 15 and 480 minutes.");
           return;
         }
-        const notes = prompt("Business notes (optional):", item.business_notes || "");
-        if (notes === null) return;
+        const notesValue = prompt("Business notes (optional):", item.business_notes || "");
+        if (notesValue === null) return;
         reschedule.disabled = true;
         try {
           const businessId = encodeURIComponent(selectedBusiness.id);
@@ -2468,7 +2638,7 @@ function renderAppointments(loading = false, error = "") {
             body: JSON.stringify({
               proposed_start_at: proposed.toISOString(),
               duration_minutes: duration,
-              business_notes: notes
+              business_notes: notesValue
             })
           });
           alert("New time proposed. The customer must confirm it again.");
@@ -2478,9 +2648,8 @@ function renderAppointments(loading = false, error = "") {
           reschedule.disabled = false;
         }
       });
-      card.appendChild(reschedule);
 
-      const cancel = requestElement("button", "", "Cancel appointment");
+      const cancel = requestElement("button", "wp-appt-button wp-appt-button-danger", "Cancel appointment");
       cancel.type = "button";
       cancel.addEventListener("click", async () => {
         if (!confirm("Cancel this appointment?")) return;
@@ -2498,15 +2667,72 @@ function renderAppointments(loading = false, error = "") {
           cancel.textContent = "Cancel appointment";
         }
       });
-      card.appendChild(cancel);
+
+      actions.append(reschedule, cancel);
+      card.appendChild(actions);
     }
+    return card;
+  };
 
-    list.appendChild(card);
-  });
+  const activeStatuses = ["proposed", "confirmed"];
+  const activeItems = visibleAppointments
+    .filter(item => activeStatuses.includes(item.status))
+    .sort((a, b) => new Date(a.proposed_start_at || 0) - new Date(b.proposed_start_at || 0));
+  const historyItems = visibleAppointments
+    .filter(item => !activeStatuses.includes(item.status))
+    .sort((a, b) => new Date(b.proposed_start_at || 0) - new Date(a.proposed_start_at || 0));
 
-  root.appendChild(list);
+  const appendSection = (title, description, items, emptyText) => {
+    const section = requestElement("section", "wp-appt-section");
+    const sectionHeading = requestElement("div", "wp-appt-section-heading");
+    const copy = requestElement("div");
+    copy.append(
+      requestElement("h3", "", title),
+      requestElement("p", "muted", description)
+    );
+    sectionHeading.appendChild(copy);
+    sectionHeading.appendChild(requestElement("span", "wp-appt-section-count", String(items.length)));
+    section.appendChild(sectionHeading);
+
+    if (!items.length) {
+      section.appendChild(requestElement("div", "wp-appt-empty wp-appt-empty-compact", emptyText));
+    } else {
+      const list = requestElement("div", "wp-appt-list");
+      items.forEach(item => list.appendChild(makeCard(item)));
+      section.appendChild(list);
+    }
+    root.appendChild(section);
+  };
+
+  if (appointmentStatusFilter === "all") {
+    appendSection(
+      "Active appointments",
+      "Proposed times and confirmed visits that can still be managed.",
+      activeItems,
+      "There are no proposed or confirmed appointments."
+    );
+    appendSection(
+      "Appointment history",
+      "Appointments that have been declined or cancelled.",
+      historyItems,
+      "No declined or cancelled appointments."
+    );
+  } else if (activeStatuses.includes(appointmentStatusFilter)) {
+    appendSection(
+      appointmentStatusFilter === "proposed" ? "Proposed appointments" : "Confirmed appointments",
+      appointmentStatusFilter === "proposed" ? "Waiting for the customer to respond." : "Appointments currently confirmed.",
+      activeItems,
+      "No appointments in this status."
+    );
+  } else {
+    appendSection(
+      "Appointment history",
+      "Closed appointment records.",
+      historyItems,
+      "No appointments in this status."
+    );
+  }
 }
-
 
 async function loadAnalytics() {
   const root = $("otherContent");
