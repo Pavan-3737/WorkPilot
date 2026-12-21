@@ -2117,7 +2117,9 @@ async function loadCustomers() {
     if (error.message !== "Session expired") renderCustomers(false, error.message);
   } finally {
     customersLoading = false;
-      const customerRefreshButton = document.querySelector("#customersPage button");
+      const customerRefreshButton = Array.from(
+        $("otherContent")?.querySelectorAll("button") || []
+      ).find(button => button.textContent.trim() === "Refreshing...");
       if (customerRefreshButton && customerRefreshButton.textContent.trim() === "Refreshing...") {
         customerRefreshButton.disabled = false;
         customerRefreshButton.textContent = "Refresh";
