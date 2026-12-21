@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from backend.app.models.business import Business
 from backend.app.models.business_member import BusinessMember
 from backend.app.models.user import User
-from backend.app.schemas.business import BusinessCreate
+from backend.app.schemas.business import BusinessCreate, BusinessUpdate
 
 
 class BusinessSlugAlreadyExists(Exception):
@@ -83,3 +83,16 @@ def get_business_membership(
     )
 
     return db.scalar(statement)
+
+
+def update_business(
+    db: Session,
+    business: Business,
+    business_data: "BusinessUpdate",
+) -> Business:
+    for field, value in business_data.model_dump(exclude_unset=True).items():
+        setattr(business, field, value)
+
+    db.commit()
+    db.refresh(business)
+    return business

@@ -2852,6 +2852,110 @@ function renderServices(services) {
   page.appendChild(directory);
   root.appendChild(page);
 }
+function renderBusinessDetails(messageText = "") {
+  const root = $("otherContent");
+  root.innerHTML = "";
+
+  const page = document.createElement("section");
+  page.className = "wp-team-v2";
+
+  const heading = document.createElement("div");
+  heading.className = "wp-team-heading";
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "wp3-eyebrow";
+  eyebrow.textContent = "BUSINESS PROFILE";
+
+  const title = document.createElement("h2");
+  title.textContent = "Business details";
+
+  const description = document.createElement("p");
+  description.textContent = "Keep your business information accurate and up to date.";
+
+  heading.append(eyebrow, title, description);
+  page.appendChild(heading);
+
+  const form = document.createElement("form");
+  form.className = "wp-team-form";
+
+  const name = wpField("Business name", "text", selectedBusiness.name || "", true);
+  name.minLength = 2;
+  name.maxLength = 200;
+
+  const type = wpField("Business category", "text", selectedBusiness.business_type || "", true);
+  type.minLength = 2;
+  type.maxLength = 100;
+
+  const email = wpField("Business email", "email", selectedBusiness.email || "");
+  email.maxLength = 255;
+
+  const phone = wpField("Business phone", "tel", selectedBusiness.phone || "");
+  phone.maxLength = 30;
+
+  const address = wpField("Business address", "text", selectedBusiness.address || "");
+  address.maxLength = 500;
+
+  const slug = wpField("Public business URL slug", "text", selectedBusiness.slug || "");
+  slug.disabled = true;
+
+  const status = document.createElement("p");
+  status.className = "muted";
+  status.setAttribute("role", "status");
+  status.textContent = messageText || "Only the business owner can save profile changes.";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "wp-team-primary";
+  submit.textContent = "Save business details";
+
+  form.append(
+    name.parentElement,
+    type.parentElement,
+    email.parentElement,
+    phone.parentElement,
+    address.parentElement,
+    slug.parentElement,
+    status,
+    submit
+  );
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!selectedBusiness) return;
+
+    submit.disabled = true;
+    submit.textContent = "Saving...";
+
+    try {
+      const id = selectedBusiness.id;
+      const updated = await api(`/api/v1/businesses/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: name.value.trim(),
+          business_type: type.value.trim(),
+          email: email.value.trim() || null,
+          phone: phone.value.trim() || null,
+          address: address.value.trim() || null
+        })
+      });
+
+      selectedBusiness = { ...selectedBusiness, ...updated };
+      businesses = businesses.map(item =>
+        item.id === updated.id ? { ...item, ...updated } : item
+      );
+
+      renderBusinessDetails("Business details saved successfully.");
+    } catch (error) {
+      status.textContent = error.message || "Could not save business details.";
+      submit.disabled = false;
+      submit.textContent = "Save business details";
+    }
+  });
+
+  page.appendChild(form);
+  root.appendChild(page);
+}
+
 async function loadTeam() {
   const id = selectedBusiness.id;
   $("otherContent").textContent = "Loading team...";
@@ -3775,6 +3879,11 @@ function showPage(page) {
 
   if (page === "team") {
     loadTeam();
+    return;
+  }
+
+  if (page === "business") {
+    renderBusinessDetails();
     return;
   }
   const heading = document.createElement("h2");

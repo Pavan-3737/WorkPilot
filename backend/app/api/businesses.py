@@ -1,20 +1,26 @@
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from backend.app.core.dependencies import get_current_user
+from backend.app.core.business_permissions import require_business_permission
 from backend.app.db.session import get_db
 from backend.app.models.user import User
 from backend.app.models.business import Business
+from backend.app.models.business_member import BusinessMember
 from backend.app.schemas.business import (
     BusinessCreate,
     BusinessResponse,
+    BusinessUpdate,
 )
 from backend.app.services.service_service import get_business_services
 from backend.app.services.business_service import (
     BusinessSlugAlreadyExists,
     create_business,
     get_user_businesses,
+    update_business,
 )
 
 
@@ -84,6 +90,32 @@ def list_my_businesses(
     return get_user_businesses(
         db=db,
         user=current_user,
+    )
+
+
+@router.patch(
+    "/{business_id}",
+    response_model=BusinessResponse,
+)
+def update_business_endpoint(
+    business_id: uuid.UUID,
+    business_data: BusinessUpdate,
+    db: Session = Depends(get_db),
+    membership: BusinessMember = Depends(
+        require_business_permission("manage_business_settings")
+    ),
+):
+    business = db.get(Business, business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found.",
+        )
+
+    return update_business(
+        db=db,
+        business=business,
+        business_data=business_data,
     )
 
 
