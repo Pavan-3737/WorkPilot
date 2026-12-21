@@ -1371,6 +1371,52 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
 @media(max-width:760px) { .wp-team-grid { grid-template-columns:1fr; } .wp-team-form { grid-template-columns:1fr 1fr; } .wp-team-form button { justify-self:start; } }
 @media(max-width:480px) { .wp-team-metrics { grid-template-columns:1fr 1fr; } .wp-team-form { grid-template-columns:1fr; } .wp-team-toolbar { flex-direction:column; } .wp-team-directory-heading { align-items:flex-start; flex-direction:column; } }
 
+
+/* WORKPILOT_PREMIUM_FINISH_20261221 */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.wp3-welcome,
+.wp3-metric,
+.wp3-panel {
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.wp3-welcome {
+  border-color: #e1e8f6;
+  box-shadow: 0 5px 20px rgba(38, 58, 105, .035);
+}
+.wp3-metric,
+.wp3-panel {
+  border-color: #e6ebf4;
+  box-shadow: 0 5px 18px rgba(35, 52, 91, .035);
+}
+.wp3-metric:hover,
+.wp3-panel:hover {
+  border-color: #dce3f2;
+  box-shadow: 0 9px 25px rgba(35, 52, 91, .065);
+}
+.wp3-refresh,
+.wp3-text-button,
+button {
+  transition: background-color .18s ease, border-color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(82, 103, 223, .28);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wp3-welcome, .wp3-metric, .wp3-panel, button {
+    transition: none !important;
+  }
+}
+
 </style>
 
 
