@@ -3090,6 +3090,7 @@ function renderTeam(members) {
   root.appendChild(page);
 }
 let businessAppointments = [];
+let appointmentsLoading = false;
 
 async function loadAppointments() {
   if (!selectedBusiness || appointmentsLoading) return;
