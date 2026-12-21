@@ -1055,10 +1055,18 @@ if (sharedBusinessSlug) {
     "border:1px solid #cbd5e1;border-radius:9px;background:white;color:#1e293b;" +
     "font-size:13px;box-shadow:0 1px 4px #0001;margin:8px 12px 8px auto;max-width:120px;";
 
-  select.innerHTML =
-    '<option value="en">English</option>' +
-    '<option value="kn">?????</option>' +
-    '<option value="hi">??????</option>';
+  select.replaceChildren();
+
+  const addLanguageOption = (value, label) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    select.appendChild(option);
+  };
+
+  addLanguageOption("en", "English");
+  addLanguageOption("kn", String.fromCodePoint(0x0C95, 0x0CA8, 0x0CCD, 0x0CA8, 0x0CA1));
+  addLanguageOption("hi", String.fromCodePoint(0x0939, 0x093F, 0x0928, 0x094D, 0x0926, 0x0940));
 
   const saved = localStorage.getItem("workpilot_language");
   select.value = dictionaries[saved] ? saved : "en";
