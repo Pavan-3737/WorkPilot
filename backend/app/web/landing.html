@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -351,6 +351,80 @@ footer { padding: 30px 0 35px; border-top: 1px solid #e8ebf4; background: white;
 .footer-links a { color: #748098; font-size: 11px; font-weight: 650; }
 .footer-links a:hover { color: #5265df; }
 
+
+/* Featured workspace selection */
+.audience-section {
+  padding: 82px 0 88px;
+  background:
+    radial-gradient(ellipse at 8% 20%,rgba(111,126,242,.10),transparent 35%),
+    radial-gradient(ellipse at 92% 80%,rgba(65,190,157,.10),transparent 35%),
+    linear-gradient(180deg,#ffffff,#f8f9ff);
+}
+.audience-section .section-head {
+  margin-bottom: 38px;
+}
+.audience-section .section-head h2 {
+  font-size: clamp(34px,4vw,46px);
+}
+.audience-grid {
+  gap: 22px;
+}
+.audience-card {
+  min-height: 295px;
+  display: flex;
+  align-items: center;
+  padding: 39px;
+  border-radius: 23px;
+  border: 1px solid #e2e6fa;
+  box-shadow: 0 12px 35px rgba(51,65,125,.055);
+  transition: transform .22s,box-shadow .22s,border-color .22s;
+}
+.audience-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 48px rgba(51,65,125,.11);
+  border-color: #cbd2fb;
+}
+.audience-card.customer {
+  border-color: #d9eee7;
+}
+.audience-card.customer:hover {
+  border-color: #b8e4d5;
+}
+.audience-card h3 {
+  max-width: 430px;
+  font-size: clamp(25px,2.5vw,31px);
+  line-height: 1.18;
+}
+.audience-card p {
+  max-width: 450px;
+  font-size: 13px;
+}
+.audience-link {
+  min-height: 46px;
+  padding: 0 17px;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(110deg,#5268e9,#7457dc);
+  box-shadow: 0 7px 17px #5265e927;
+  transition: transform .2s,box-shadow .2s;
+}
+.audience-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 23px #5265e938;
+}
+.customer .audience-link {
+  color: white;
+  background: linear-gradient(110deg,#269b7b,#39b99a);
+  box-shadow: 0 7px 17px #269b7b25;
+}
+.customer .audience-link:hover {
+  box-shadow: 0 11px 23px #269b7b38;
+}
+@media(max-width:650px) {
+  .audience-section { padding: 62px 0; }
+  .audience-card { min-height: 260px; padding: 27px; }
+  .audience-section .section-head h2 { font-size: 32px; }
+}
 @media(max-width:900px) {
   .hero { grid-template-columns: 1fr; gap: 35px; padding: 68px 0 70px; }
   .hero-copy { max-width: 700px; }
@@ -486,6 +560,34 @@ footer { padding: 30px 0 35px; border-top: 1px solid #e8ebf4; background: white;
 </div>
 </div>
 
+<section class="audience-section">
+  <div class="shell">
+    <div class="section-head">
+      <div class="section-kicker">Choose your WorkPilot workspace</div>
+      <h2>Where would you like to start?</h2>
+      <p>Choose the experience that fits you. Both sides connect through one service platform.</p>
+    </div>
+    <div class="audience-grid">
+      <article class="audience-card">
+        <div class="audience-content">
+          <div class="audience-label">For service businesses</div>
+          <h3>Run your operations with more clarity.</h3>
+          <p>Manage service requests, customer relationships, services, quotations and appointments through your business workspace.</p>
+          <a class="audience-link" href="/dashboard">Open Business Workspace <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="audience-card customer">
+        <div class="audience-content">
+          <div class="audience-label">For customers</div>
+          <h3>A simpler way to connect with your service provider.</h3>
+          <p>Submit service requests, review quotations and keep track of your service interactions through the customer portal.</p>
+          <a class="audience-link" href="/customer">Open Customer Portal <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="intro-strip" aria-label="WorkPilot platform capabilities">
   <div class="shell strip-inner">
     <span class="strip-label">One workspace. Connected essentials.</span>
@@ -537,33 +639,7 @@ footer { padding: 30px 0 35px; border-top: 1px solid #e8ebf4; background: white;
   </div>
 </section>
 
-<section class="audience-section">
-  <div class="shell">
-    <div class="section-head">
-      <div class="section-kicker">Designed for both sides</div>
-      <h2>One platform. Two connected experiences.</h2>
-      <p>WorkPilot brings service businesses and their customers into a more organised digital experience.</p>
-    </div>
-    <div class="audience-grid">
-      <article class="audience-card">
-        <div class="audience-content">
-          <div class="audience-label">For service businesses</div>
-          <h3>Run your operations with more clarity.</h3>
-          <p>Manage service requests, customer relationships, services, quotations and appointments through your business workspace.</p>
-          <a class="audience-link" href="/dashboard">Explore business workspace <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-      <article class="audience-card customer">
-        <div class="audience-content">
-          <div class="audience-label">For customers</div>
-          <h3>A simpler way to connect with your service provider.</h3>
-          <p>Submit service requests, review quotations and keep track of your service interactions through the customer portal.</p>
-          <a class="audience-link" href="/customer">Open customer portal <span aria-hidden="true">→</span></a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
+
 
 <section class="final-cta">
   <div class="shell cta-inner">
