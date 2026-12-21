@@ -590,16 +590,11 @@ async function loadRequests() {
     const updates = [];
     requests.forEach(request => {
       if (request.status === "quoted") updates.push("A quotation is ready for " + request.title + ".");
-      if (request.status === "accepted") updates.push("Your quotation was accepted for " + request.title + ".");
-      if (request.status === "completed") updates.push(request.title + " was marked completed by the business.");
     });
     appointments.forEach(appointment => {
       const related = requests.find(request => request.id === appointment.service_request_id);
       const title = related ? related.title : "Your service request";
       if (appointment.status === "proposed") updates.push("A new appointment time is waiting for your confirmation for " + title + ".");
-      if (appointment.status === "confirmed") updates.push("Your appointment is confirmed for " + title + ".");
-      if (appointment.status === "declined") updates.push("The appointment proposal was declined for " + title + ".");
-      if (appointment.status === "cancelled") updates.push("The appointment was cancelled for " + title + ".");
     });
     const uniqueUpdates = [...new Set(updates)];
 
@@ -607,7 +602,7 @@ async function loadRequests() {
       const updatePanel = document.createElement("section");
       updatePanel.className = "request";
       const updateHeading = document.createElement("h3");
-      updateHeading.textContent = "Your updates";
+      updateHeading.textContent = "Action needed";
       updatePanel.appendChild(updateHeading);
       uniqueUpdates.slice(0, 8).forEach(message => {
         const line = document.createElement("p");
