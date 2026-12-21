@@ -4227,7 +4227,11 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
   const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
   const loginCard = document.querySelector("#loginPage .login-card");
   if (loginCard) {
-    loginCard.insertBefore(select, loginCard.querySelector("h2"));
+    const languageRow = document.createElement("div");
+    languageRow.style.cssText =
+      "display:flex;justify-content:flex-end;align-items:center;width:100%;";
+    languageRow.appendChild(select);
+    loginCard.insertBefore(languageRow, loginCard.querySelector("h2"));
   }
   window.__workpilotMoveLanguageSelector = function () {
     if (host) host.appendChild(select);
