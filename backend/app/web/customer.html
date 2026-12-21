@@ -681,15 +681,46 @@ async function loadRequests() {
       const appointment = appointments.find(
         item => item.service_request_id === request.id
       );
+
       if (appointment) {
-        const appointmentInfo = document.createElement("p");
-        appointmentInfo.className = "muted";
-        appointmentInfo.textContent =
-          "Appointment: " + new Date(appointment.proposed_start_at).toLocaleString() +
-          " ? " + appointment.duration_minutes + " minutes ? Status: " +
-          appointment.status +
-          (appointment.business_notes ? " ? " + appointment.business_notes : "");
-        card.append(appointmentInfo);
+        const appointmentHeading = document.createElement("h4");
+        appointmentHeading.textContent = "Appointment details";
+        card.append(appointmentHeading);
+
+        const appointmentDate = document.createElement("p");
+        appointmentDate.className = "muted";
+        const startDate = new Date(appointment.proposed_start_at);
+        appointmentDate.textContent = "Date and time: " +
+          (Number.isNaN(startDate.getTime()) ? "Not available" :
+            startDate.toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short"
+            }));
+        card.append(appointmentDate);
+
+        const duration = document.createElement("p");
+        duration.className = "muted";
+        duration.textContent = "Duration: " + appointment.duration_minutes + " minutes";
+        card.append(duration);
+
+        const appointmentStatus = document.createElement("p");
+        appointmentStatus.className = "status";
+        const statusLabels = {
+          proposed: "Awaiting your confirmation",
+          confirmed: "Confirmed",
+          declined: "Declined",
+          cancelled: "Cancelled"
+        };
+        appointmentStatus.textContent =
+          statusLabels[appointment.status] || appointment.status;
+        card.append(appointmentStatus);
+
+        if (appointment.business_notes) {
+          const notes = document.createElement("p");
+          notes.className = "muted";
+          notes.textContent = "Business notes: " + appointment.business_notes;
+          card.append(notes);
+        }
 
         if (appointment.status === "proposed") {
           const confirmAppointment = document.createElement("button");
@@ -704,13 +735,12 @@ async function loadRequests() {
             decideAppointment(appointment.id, "declined");
 
           card.append(confirmAppointment, declineAppointment);
-        }
-
-        if (["proposed", "confirmed"].includes(appointment.status)) {
+        } else if (appointment.status === "confirmed") {
           const cancelAppointment = document.createElement("button");
           cancelAppointment.textContent = "Cancel appointment";
           cancelAppointment.className = "danger";
-          cancelAppointment.onclick = () => cancelCustomerAppointment(appointment.id);
+          cancelAppointment.onclick = () =>
+            cancelCustomerAppointment(appointment.id);
           card.append(cancelAppointment);
         }
       }
