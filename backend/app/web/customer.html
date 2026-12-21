@@ -411,7 +411,7 @@ button.danger:hover { background: #ffe6e9; }
 </main>
 
 <script>
-let token = "";
+let token = localStorage.getItem("workpilot_customer_token") || "";
 let currentBusiness = null;
 let linked = false;
 
@@ -430,6 +430,14 @@ async function api(path, options = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      token = "";
+      localStorage.removeItem("workpilot_customer_token");
+      hide("portal");
+      show("loginCard");
+      show("registerCard");
+      $("loginMessage").textContent = "Your session has expired. Please sign in again.";
+    }
     throw new Error(data.detail || "Request failed (" + response.status + ")");
   }
   return data;
@@ -499,6 +507,7 @@ $("loginBtn").onclick = async () => {
       })
     });
     token = result.access_token;
+    localStorage.setItem("workpilot_customer_token", token);
     hide("loginCard");
     hide("registerCard");
     show("portal");
@@ -510,6 +519,7 @@ $("loginBtn").onclick = async () => {
 
 $("logoutBtn").onclick = () => {
   token = "";
+  localStorage.removeItem("workpilot_customer_token");
   currentBusiness = null;
   linked = false;
   hide("portal");
@@ -937,6 +947,13 @@ document.querySelectorAll("[data-customer-target]").forEach(button => {
 });
 
 $("refreshBtn").onclick = loadRequests;
+
+// Restore an existing customer session when the portal is reopened.
+if (token) {
+  hide("loginCard");
+  hide("registerCard");
+  show("portal");
+}
 
 // Automatically open the business supplied in a shared customer link.
 const sharedBusinessSlug = new URLSearchParams(window.location.search).get("business");
