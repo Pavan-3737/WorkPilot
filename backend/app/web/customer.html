@@ -601,16 +601,18 @@ async function loadRequests() {
       if (appointment.status === "declined") updates.push("The appointment proposal was declined for " + title + ".");
       if (appointment.status === "cancelled") updates.push("The appointment was cancelled for " + title + ".");
     });
-    if (updates.length) {
+    const uniqueUpdates = [...new Set(updates)];
+
+    if (uniqueUpdates.length) {
       const updatePanel = document.createElement("section");
       updatePanel.className = "request";
       const updateHeading = document.createElement("h3");
       updateHeading.textContent = "Your updates";
       updatePanel.appendChild(updateHeading);
-      updates.slice(0, 8).forEach(message => {
+      uniqueUpdates.slice(0, 8).forEach(message => {
         const line = document.createElement("p");
         line.className = "muted";
-        line.textContent = "• " + message;
+        line.textContent = "\\u2022 " + message;
         updatePanel.appendChild(line);
       });
       host.appendChild(updatePanel);
