@@ -3987,6 +3987,7 @@ function showPage(page) {
 
   $("pageTitle").textContent = pages[page][0];
   $("pageSubtitle").textContent = pages[page][1];
+  window.__workpilotTranslatePage?.();
   $("otherContent").innerHTML = "";
 
   if (page === "appointments") {
@@ -4294,6 +4295,24 @@ addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
   }
 
   window.__workpilotTranslatePage = translatePage;
+
+  // Re-translate dynamically rendered dashboard content.
+  let translationScheduled = false;
+  const translationObserver = new MutationObserver(() => {
+    if (translationScheduled) return;
+    translationScheduled = true;
+
+    Promise.resolve().then(() => {
+      translationScheduled = false;
+      translatePage();
+    });
+  });
+
+  translationObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
+
   select.addEventListener("change", translatePage);
   const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
   const loginCard = document.querySelector("#loginPage .login-card");
