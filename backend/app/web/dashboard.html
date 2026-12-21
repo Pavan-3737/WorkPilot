@@ -2452,6 +2452,11 @@ async function loadAppointments() {
     }
   } finally {
     appointmentsLoading = false;
+    const refreshButton = $("otherContent")?.querySelector(".wp-appt-refresh");
+    if (refreshButton) {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "Refresh";
+    }
   }
 }
 
@@ -2587,7 +2592,7 @@ function renderAppointments(loading = false, error = "") {
     datePanel.append(
       requestElement("span", "wp-appt-date-label", "PROPOSED TIME"),
       requestElement("strong", "wp-appt-date-value", dateText),
-      requestElement("span", "wp-appt-duration", "Duration ? " + (Number.isFinite(Number(item.duration_minutes)) ? item.duration_minutes + " minutes" : "Not specified"))
+      requestElement("span", "wp-appt-duration", "Duration: " + (Number.isFinite(Number(item.duration_minutes)) ? item.duration_minutes + " minutes" : "Not specified"))
     );
 
     const details = requestElement("div", "wp-appt-details");
