@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WorkPilot | Customer Portal</title>
+<meta name="description" content="Submit service requests, review quotations and track appointments with your service business on WorkPilot.">
+<meta name="robots" content="noindex, nofollow">
 <style>
 :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#26344a;background:#f5f7fc}
 *{box-sizing:border-box}
@@ -28,6 +30,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
 .request{border:1px solid #e7eaf2;border-radius:12px;padding:15px;margin:12px 0}
 .status{display:inline-block;background:#eef1ff;color:#495db7;border-radius:20px;padding:5px 10px;font-size:12px}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:9999;padding:10px 14px;border-radius:10px;background:#fff;color:#243b8a;border:2px solid #5267df;font-weight:700;text-decoration:none}.skip-link:focus{top:12px}
 </style>
 
 <style id="workpilot-customer-premium-ui">
@@ -500,7 +504,8 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none}
 </style>
 
 <body>
-<main>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content">
 <header>
 <div class="brand">WorkPilot</div>
 <h1>Customer Portal</h1>
@@ -509,9 +514,9 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none}
 
 <section class="card" id="loginCard">
 <h2>Sign in to your account</h2>
-<label>Email address</label>
+<label for="email">Email address</label>
 <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-<label>Password</label>
+<label for="password">Password</label>
 <input id="password" type="password" autocomplete="current-password" placeholder="Your password">
 <button id="loginBtn">Sign in</button>
 <p class="muted">You need a registered account and verified email to link your customer record.</p>
@@ -575,11 +580,11 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none}
   <h2>Submit a repair request</h2>
   <label for="requestService">Select a service offered by this business</label>
   <select id="requestService"><option value="">Other / not listed</option></select>
-  <label>What do you need help with?</label>
+  <label for="requestTitle">What do you need help with?</label>
   <input id="requestTitle" minlength="3" maxlength="200" placeholder="e.g. Washing machine not draining">
-  <label>Describe the issue</label>
+  <label for="requestDescription">Describe the issue</label>
   <textarea id="requestDescription" maxlength="5000" placeholder="Tell the business what happened..."></textarea>
-  <label>Preferred date</label>
+  <label for="preferredDate">Preferred date</label>
   <input id="preferredDate" type="date">
   <button id="submitRequestBtn">Submit repair request</button>
   <div id="requestMessage" class="message"></div>

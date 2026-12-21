@@ -68,15 +68,18 @@ footer .shell{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap
 @media(max-width:800px){.hero{grid-template-columns:1fr;gap:35px;padding:62px 0 50px}.preview{max-width:580px;width:100%;margin:auto}.features{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.shell{padding:0 17px}nav{height:68px}.nav-links a:not(.nav-cta){display:none}h1{letter-spacing:-2px}.lead{font-size:15px}.hero{padding:48px 0 42px}.features,.audience{grid-template-columns:1fr}.section{padding-bottom:48px}.audience{padding-bottom:48px}.preview{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:9999;padding:10px 14px;border-radius:10px;background:#fff;color:#243b8a;border:2px solid #5267df;font-weight:700;text-decoration:none}.skip-link:focus{top:12px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="shell">
 <nav aria-label="Main navigation">
   <a class="brand" href="/" aria-label="WorkPilot home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 8.5 7l3.5 7 3.5-7L20 17"/><path d="M5 20h14"/></svg></span>WorkPilot</a>
   <div class="nav-links"><a href="#platform">Platform</a><a href="/customer">Customer portal</a><a class="nav-cta" href="/dashboard">Business sign in</a></div>
 </nav>
-<main>
+<main id="main-content">
 <section class="hero">
  <div>
   <div class="eyebrow"><i></i> ONE CONNECTED SERVICE WORKSPACE</div>
