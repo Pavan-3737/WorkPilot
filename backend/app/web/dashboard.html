@@ -3544,7 +3544,7 @@ async function loadAnalytics() {
 
 
 
-function renderLiveOverview() {
+function renderLiveOverview(isLoading = false) {
   const root = $("overviewContent");
   if (!root) return;
 
@@ -3632,7 +3632,7 @@ function renderLiveOverview() {
           <div><span class="wp3-dot review"></span><span>Accepted</span><strong id="wpAcceptedRequests">${accepted}</strong></div>
           <div><span class="wp3-dot completed"></span><span>Completed</span><strong id="wpCompletedRequests">${completed}</strong></div>
         </div>
-        <div class="wp3-footer-note">Awaiting action: <strong id="wpOpenRequests">${pending + review}</strong> ? Accepted requests awaiting scheduling: <strong>${accepted}</strong></div>
+        <div class="wp3-footer-note">Awaiting action: <strong id="wpOpenRequests">${pending + review}</strong> | Accepted requests awaiting scheduling: <strong>${accepted}</strong></div>
       </section>
 
       <section class="wp3-panel">
@@ -3659,7 +3659,7 @@ function renderLiveOverview() {
           ${recentRequests.length ? recentRequests.map(item => `
             <div class="wp3-activity-row">
               <div><strong>${escapeHtml(item.title || "Service request")}</strong>
-                <small>${escapeHtml(statusOf(item).replaceAll("_", " "))} ? ${dateLabel(item.created_at)}</small>
+                <small>${escapeHtml(statusOf(item).replaceAll("_", " "))} | ${dateLabel(item.created_at)}</small>
               </div>
               <span class="wp3-status">${escapeHtml(statusOf(item).replaceAll("_", " "))}</span>
             </div>`).join("") : `<p class="wp3-empty">No active requests at the moment.</p>`}
@@ -3682,7 +3682,7 @@ function renderLiveOverview() {
       </section>
     </div>
 
-    <p class="wp3-updated" id="wpOverviewUpdated">Dashboard data loaded from your business records.</p>
+    <p class="wp3-updated" id="wpOverviewUpdated">${isLoading ? "Loading live business data..." : "Dashboard data loaded from your business records."}</p>
   `;
 
   root.querySelector("#wp3Refresh")?.addEventListener("click", () => loadLiveOverview());
@@ -3697,12 +3697,18 @@ function renderLiveOverview() {
 
 
 
-async function loadLiveOverview(){
-  if(!selectedBusiness)return;
-  const updated=document.getElementById("wpOverviewUpdated");
-  if(updated)updated.textContent="Loading live business data...";
-  await Promise.allSettled([loadServiceRequests(),loadAppointments(),loadCustomers()]);
-  renderLiveOverview();
+async function loadLiveOverview() {
+  if (!selectedBusiness) return;
+
+  renderLiveOverview(true);
+
+  await Promise.allSettled([
+    loadServiceRequests(),
+    loadAppointments(),
+    loadCustomers()
+  ]);
+
+  renderLiveOverview(false);
 }
 
 function showPage(page) {
