@@ -300,6 +300,22 @@ button.danger:hover { background: #ffe6e9; }
 <div class="message" id="loginMessage"></div>
 </section>
 
+<section class="card" id="registerCard">
+<h2>Create your customer account</h2>
+<p class="muted">New to WorkPilot? Create an account to connect with your service business.</p>
+<label for="registerName">Full name</label>
+<input id="registerName" type="text" autocomplete="name" minlength="2" maxlength="150" placeholder="Your full name">
+<label for="registerEmail">Email address</label>
+<input id="registerEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="registerPassword">Password</label>
+<input id="registerPassword" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters">
+<p class="muted">Use at least 12 characters, including one letter and one number.</p>
+<label for="registerPasswordConfirm">Confirm password</label>
+<input id="registerPasswordConfirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter your password again">
+<button id="registerBtn">Create account</button>
+<div class="message" id="registerMessage" role="status" aria-live="polite"></div>
+</section>
+
 <div id="portal" class="hidden">
 <section class="card">
 <div class="row" style="align-items:center">
@@ -367,6 +383,59 @@ async function api(path, options = {}) {
   }
   return data;
 }
+
+$("registerBtn").onclick = async () => {
+  const button = $("registerBtn");
+  const message = $("registerMessage");
+  const fullName = $("registerName").value.trim();
+  const email = $("registerEmail").value.trim();
+  const password = $("registerPassword").value;
+  const confirmation = $("registerPasswordConfirm").value;
+
+  message.textContent = "";
+
+  if (!fullName || !email || !password) {
+    message.textContent = "Please complete all registration fields.";
+    return;
+  }
+
+  if (password !== confirmation) {
+    message.textContent = "The passwords do not match.";
+    return;
+  }
+
+  if (password.length < 12) {
+    message.textContent = "Your password must contain at least 12 characters.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+  message.textContent = "Please wait...";
+
+  try {
+    await api("/api/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        full_name: fullName,
+        email: email,
+        password: password
+      })
+    });
+
+    message.textContent =
+      "Your account has been created. Please check your email and verify your address before signing in.";
+    $("registerName").value = "";
+    $("registerEmail").value = "";
+    $("registerPassword").value = "";
+    $("registerPasswordConfirm").value = "";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create account";
+  }
+};
 
 $("loginBtn").onclick = async () => {
   $("loginMessage").textContent = "Signing in...";
