@@ -972,145 +972,91 @@ if (sharedBusinessSlug) {
 }
 </script>
 
-<script>
-// WORKPILOT_SAFE_I18N_V1
+<script id="workpilot-customer-i18n">
 (function () {
-  if (window.__workpilotSafeI18n) return;
-  window.__workpilotSafeI18n = true;
+  "use strict";
+  if (window.__workpilotCustomerI18nV2) return;
+  window.__workpilotCustomerI18nV2 = true;
 
-  const dictionaries = {
-  "kn": {
-    "Customer Portal": "\u0c97\u0ccd\u0cb0\u0cbe\u0cb9\u0c95 \u0caa\u0ccb\u0cb0\u0ccd\u0c9f\u0cb2\u0ccd",
-    "Business Dashboard": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0 \u0ca1\u0ccd\u0caf\u0cbe\u0cb6\u0ccd\u200c\u0cac\u0ccb\u0cb0\u0ccd\u0ca1",
-    "Find your business": "\u0ca8\u0cbf\u0cae\u0ccd\u0cae \u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb9\u0cc1\u0ca1\u0cc1\u0c95\u0cbf",
-    "Link my customer account": "\u0ca8\u0ca8\u0ccd\u0ca8 \u0c97\u0ccd\u0cb0\u0cbe\u0cb9\u0c95 \u0c96\u0cbe\u0ca4\u0cc6\u0caf\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb8\u0c82\u0caa\u0cb0\u0ccd\u0c95\u0cbf\u0cb8\u0cbf",
-    "Customer overview": "\u0c97\u0ccd\u0cb0\u0cbe\u0cb9\u0c95\u0cb0 \u0c85\u0cb5\u0cb2\u0ccb\u0c95\u0ca8",
-    "New repair request": "\u0cb9\u0cca\u0cb8 \u0ca6\u0cc1\u0cb0\u0cb8\u0ccd\u0ca4\u0cbf \u0cb5\u0cbf\u0ca8\u0c82\u0ca4\u0cbf",
-    "My requests & quotations": "\u0ca8\u0ca8\u0ccd\u0ca8 \u0cb5\u0cbf\u0ca8\u0c82\u0ca4\u0cbf\u0c97\u0cb3\u0cc1 \u0cae\u0ca4\u0ccd\u0ca4\u0cc1 \u0ca6\u0cb0\u0caa\u0c9f\u0ccd\u0c9f\u0cbf\u0c97\u0cb3\u0cc1",
-    "Appointments": "\u0ca8\u0cc7\u0cae\u0c95\u0cbe\u0ca4\u0cbf\u0c97\u0cb3\u0cc1",
-    "Service history": "\u0cb8\u0cc7\u0cb5\u0cc6\u0caf \u0c87\u0ca4\u0cbf\u0cb9\u0cbe\u0cb8",
-    "Overview": "\u0c85\u0cb5\u0cb2\u0ccb\u0c95\u0ca8",
-    "Analytics": "\u0cb5\u0cbf\u0cb6\u0ccd\u0cb2\u0cc7\u0cb7\u0ca3\u0cc6",
-    "Repair requests": "\u0ca6\u0cc1\u0cb0\u0cb8\u0ccd\u0ca4\u0cbf \u0cb5\u0cbf\u0ca8\u0c82\u0ca4\u0cbf\u0c97\u0cb3\u0cc1",
-    "Customers": "\u0c97\u0ccd\u0cb0\u0cbe\u0cb9\u0c95\u0cb0\u0cc1",
-    "Services": "\u0cb8\u0cc7\u0cb5\u0cc6\u0c97\u0cb3\u0cc1",
-    "Team": "\u0ca4\u0c82\u0ca1",
-    "Business": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0",
-    "Business details": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0ca6 \u0cb5\u0cbf\u0cb5\u0cb0\u0c97\u0cb3\u0cc1",
-    "Share Business": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb9\u0c82\u0c9a\u0cbf\u0c95\u0cca\u0cb3\u0ccd\u0cb3\u0cbf",
-    "Print Business Report": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0 \u0cb5\u0cb0\u0ca6\u0cbf\u0caf\u0ca8\u0ccd\u0ca8\u0cc1 \u0cae\u0cc1\u0ca6\u0ccd\u0cb0\u0cbf\u0cb8\u0cbf",
-    "Copy Customer Link": "\u0c97\u0ccd\u0cb0\u0cbe\u0cb9\u0c95\u0cb0 \u0cb2\u0cbf\u0c82\u0c95\u0ccd \u0ca8\u0c95\u0cb2\u0cbf\u0cb8\u0cbf",
-    "Sign out": "\u0cb8\u0cc8\u0ca8\u0ccd \u0c94\u0c9f\u0ccd",
-    "Request a repair. Track progress. Manage quotations.": "\u0ca6\u0cc1\u0cb0\u0cb8\u0ccd\u0ca4\u0cbf \u0cb5\u0cbf\u0ca8\u0c82\u0ca4\u0cbf\u0cb8\u0cbf. \u0caa\u0ccd\u0cb0\u0c97\u0ca4\u0cbf\u0caf\u0ca8\u0ccd\u0ca8\u0cc1 \u0c97\u0cae\u0ca8\u0cbf\u0cb8\u0cbf. \u0cac\u0cc6\u0cb2\u0cc6 \u0caa\u0ccd\u0cb0\u0cb8\u0ccd\u0ca4\u0cbe\u0cb5\u0ca8\u0cc6\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0ca8\u0cbf\u0cb0\u0ccd\u0cb5\u0cb9\u0cbf\u0cb8\u0cbf.",
-    "Search by the business name. Choose the correct business from the results.": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0ca6 \u0cb9\u0cc6\u0cb8\u0cb0\u0cbf\u0ca8 \u0cae\u0cc2\u0cb2\u0c95 \u0cb9\u0cc1\u0ca1\u0cc1\u0c95\u0cbf. \u0cab\u0cb2\u0cbf\u0ca4\u0cbe\u0c82\u0cb6\u0c97\u0cb3\u0cbf\u0c82\u0ca6 \u0cb8\u0cb0\u0cbf\u0caf\u0cbe\u0ca6 \u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0cb5\u0ca8\u0ccd\u0ca8\u0cc1 \u0c86\u0caf\u0ccd\u0c95\u0cc6\u0cae\u0cbe\u0ca1\u0cbf.",
-    "Business name": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0ca6 \u0cb9\u0cc6\u0cb8\u0cb0\u0cc1",
-    "Search businesses": "\u0cb5\u0ccd\u0caf\u0cb5\u0cb9\u0cbe\u0cb0\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0cb9\u0cc1\u0ca1\u0cc1\u0c95\u0cbf",
-    "Repair Services": "\u0ca6\u0cc1\u0cb0\u0cb8\u0ccd\u0ca4\u0cbf \u0cb8\u0cc7\u0cb5\u0cc6\u0c97\u0cb3\u0cc1",
-    "Save changes": "\u0cac\u0ca6\u0cb2\u0cbe\u0cb5\u0ca3\u0cc6\u0c97\u0cb3\u0ca8\u0ccd\u0ca8\u0cc1 \u0c89\u0cb3\u0cbf\u0cb8\u0cbf",
-    "Cancel": "\u0cb0\u0ca6\u0ccd\u0ca6\u0cc1\u0cae\u0cbe\u0ca1\u0cbf",
-    "Submit": "\u0cb8\u0cb2\u0ccd\u0cb2\u0cbf\u0cb8\u0cbf",
-    "Login": "\u0cb2\u0cbe\u0c97\u0cbf\u0ca8\u0ccd",
-    "Register": "\u0ca8\u0ccb\u0c82\u0ca6\u0ca3\u0cbf",
-    "Email": "\u0c87\u0cae\u0cc7\u0cb2\u0ccd",
-    "Password": "\u0caa\u0cbe\u0cb8\u0ccd\u200c\u0cb5\u0cb0\u0ccd\u0ca1"
-  },
-  "hi": {
-    "Customer Portal": "\u0917\u094d\u0930\u093e\u0939\u0915 \u092a\u094b\u0930\u094d\u091f\u0932",
-    "Business Dashboard": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0921\u0948\u0936\u092c\u094b\u0930\u094d\u0921",
-    "Find your business": "\u0905\u092a\u0928\u093e \u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0916\u094b\u091c\u0947\u0902",
-    "Link my customer account": "\u092e\u0947\u0930\u093e \u0917\u094d\u0930\u093e\u0939\u0915 \u0916\u093e\u0924\u093e \u091c\u094b\u0921\u093c\u0947\u0902",
-    "Customer overview": "\u0917\u094d\u0930\u093e\u0939\u0915 \u0915\u093e \u0935\u093f\u0935\u0930\u0923",
-    "New repair request": "\u0928\u092f\u093e \u092e\u0930\u092e\u094d\u092e\u0924 \u0905\u0928\u0941\u0930\u094b\u0927",
-    "My requests & quotations": "\u092e\u0947\u0930\u0947 \u0905\u0928\u0941\u0930\u094b\u0927 \u0914\u0930 \u0915\u094b\u091f\u0947\u0936\u0928",
-    "Appointments": "\u0905\u092a\u0949\u0907\u0902\u091f\u092e\u0947\u0902\u091f",
-    "Service history": "\u0938\u0947\u0935\u093e \u0915\u093e \u0907\u0924\u093f\u0939\u093e\u0938",
-    "Overview": "\u0905\u0935\u0932\u094b\u0915\u0928",
-    "Analytics": "\u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923",
-    "Repair requests": "\u092e\u0930\u092e\u094d\u092e\u0924 \u0905\u0928\u0941\u0930\u094b\u0927",
-    "Customers": "\u0917\u094d\u0930\u093e\u0939\u0915",
-    "Services": "\u0938\u0947\u0935\u093e\u090f\u0901",
-    "Team": "\u091f\u0940\u092e",
-    "Business": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f",
-    "Business details": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0915\u093e \u0935\u093f\u0935\u0930\u0923",
-    "Share Business": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0938\u093e\u091d\u093e \u0915\u0930\u0947\u0902",
-    "Print Business Report": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u092a\u094d\u0930\u093f\u0902\u091f \u0915\u0930\u0947\u0902",
-    "Copy Customer Link": "\u0917\u094d\u0930\u093e\u0939\u0915 \u0932\u093f\u0902\u0915 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902",
-    "Sign out": "\u0938\u093e\u0907\u0928 \u0906\u0909\u091f",
-    "Request a repair. Track progress. Manage quotations.": "\u092e\u0930\u092e\u094d\u092e\u0924 \u0915\u093e \u0905\u0928\u0941\u0930\u094b\u0927 \u0915\u0930\u0947\u0902\u0964 \u092a\u094d\u0930\u0917\u0924\u093f \u0926\u0947\u0916\u0947\u0902\u0964 \u092e\u0942\u0932\u094d\u092f-\u092a\u094d\u0930\u0938\u094d\u0924\u093e\u0935 \u092a\u094d\u0930\u092c\u0902\u0927\u093f\u0924 \u0915\u0930\u0947\u0902\u0964",
-    "Search by the business name. Choose the correct business from the results.": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0915\u0947 \u0928\u093e\u092e \u0938\u0947 \u0916\u094b\u091c\u0947\u0902\u0964 \u092a\u0930\u093f\u0923\u093e\u092e\u094b\u0902 \u092e\u0947\u0902 \u0938\u0947 \u0938\u0939\u0940 \u0935\u094d\u092f\u0935\u0938\u093e\u092f \u091a\u0941\u0928\u0947\u0902\u0964",
-    "Business name": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0915\u093e \u0928\u093e\u092e",
-    "Search businesses": "\u0935\u094d\u092f\u0935\u0938\u093e\u092f \u0916\u094b\u091c\u0947\u0902",
-    "Repair Services": "\u092e\u0930\u092e\u094d\u092e\u0924 \u0938\u0947\u0935\u093e\u090f\u0901",
-    "Save changes": "\u092c\u0926\u0932\u093e\u0935 \u0938\u0939\u0947\u091c\u0947\u0902",
-    "Cancel": "\u0930\u0926\u094d\u0926 \u0915\u0930\u0947\u0902",
-    "Submit": "\u091c\u092e\u093e \u0915\u0930\u0947\u0902",
-    "Login": "\u0932\u0949\u0917\u093f\u0928",
-    "Register": "\u092a\u0902\u091c\u0940\u0915\u0930\u0923",
-    "Email": "\u0908\u092e\u0947\u0932",
-    "Password": "\u092a\u093e\u0938\u0935\u0930\u094d\u0921"
-  }
-};
-
-  const select = document.createElement("select");
-  select.id = "wp-language-picker";
-  select.setAttribute("aria-label", "Choose language");
-  select.style.cssText =
-    "position:relative;top:auto;right:auto;z-index:100;padding:6px 9px;" +
-    "border:1px solid #cbd5e1;border-radius:9px;background:white;color:#1e293b;" +
-    "font-size:13px;box-shadow:0 1px 4px #0001;margin:8px 12px 8px auto;max-width:120px;";
-
-  select.replaceChildren();
-
-  const addLanguageOption = (value, label) => {
+  const dictionaries = {"kn":{"Customer Portal":"ಗ್ರಾಹಕ ಪೋರ್ಟಲ್","Request a repair. Track progress. Manage quotations.":"ದುರಸ್ತಿ ವಿನಂತಿಸಿ. ಪ್ರಗತಿಯನ್ನು ಗಮನಿಸಿ. ಬೆಲೆ ಉಲ್ಲೇಖಗಳನ್ನು ನಿರ್ವಹಿಸಿ.","Sign in to your account":"ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ","Email address":"ಇಮೇಲ್ ವಿಳಾಸ","Password":"ಪಾಸ್‌ವರ್ಡ್","Sign in":"ಸೈನ್ ಇನ್ ಮಾಡಿ","You need a registered account and verified email to link your customer record.":"ನಿಮ್ಮ ಗ್ರಾಹಕ ದಾಖಲೆಯನ್ನು ಸಂಪರ್ಕಿಸಲು ನೋಂದಾಯಿತ ಖಾತೆ ಮತ್ತು ದೃಢೀಕರಿಸಿದ ಇಮೇಲ್ ಅಗತ್ಯವಿದೆ.","Create your customer account":"ನಿಮ್ಮ ಗ್ರಾಹಕ ಖಾತೆಯನ್ನು ರಚಿಸಿ","New to WorkPilot? Create an account to connect with your service business.":"WorkPilot ಗೆ ಹೊಸಬರೇ? ನಿಮ್ಮ ಸೇವಾ ವ್ಯವಹಾರದೊಂದಿಗೆ ಸಂಪರ್ಕಿಸಲು ಖಾತೆ ರಚಿಸಿ.","Full name":"ಪೂರ್ಣ ಹೆಸರು","Your full name":"ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು","At least 12 characters":"ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳು","Use at least 12 characters, including one letter and one number.":"ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ. ಅದರಲ್ಲಿ ಒಂದು ಅಕ್ಷರ ಮತ್ತು ಒಂದು ಸಂಖ್ಯೆ ಇರಲಿ.","Confirm password":"ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ","Enter your password again":"ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಅನ್ನು ಮತ್ತೆ ನಮೂದಿಸಿ","Create account":"ಖಾತೆ ರಚಿಸಿ","Find your business":"ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಹುಡುಕಿ","Search by the business name. Choose the correct business from the results.":"ವ್ಯವಹಾರದ ಹೆಸರಿನ ಮೂಲಕ ಹುಡುಕಿ. ಫಲಿತಾಂಶಗಳಿಂದ ಸರಿಯಾದ ವ್ಯವಹಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.","Sign out":"ಸೈನ್ ಔಟ್","Business name":"ವ್ಯವಹಾರದ ಹೆಸರು","e.g. WorkPilot Demo Services":"ಉದಾ. WorkPilot ಡೆಮೊ ಸೇವೆಗಳು","Search businesses":"ವ್ಯವಹಾರಗಳನ್ನು ಹುಡುಕಿ","Link my customer account":"ನನ್ನ ಗ್ರಾಹಕ ಖಾತೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ","Overview":"ಅವಲೋಕನ","New repair request":"ಹೊಸ ದುರಸ್ತಿ ವಿನಂತಿ","My requests & quotations":"ನನ್ನ ವಿನಂತಿಗಳು ಮತ್ತು ಬೆಲೆ ಉಲ್ಲೇಖಗಳು","Appointments":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು","Service history":"ಸೇವಾ ಇತಿಹಾಸ","Customer overview":"ಗ್ರಾಹಕ ಅವಲೋಕನ","Your linked business":"ನೀವು ಸಂಪರ್ಕಿಸಿದ ವ್ಯವಹಾರ","Your customer account is linked successfully. Use the sections above to manage your repair requests and appointments.":"ನಿಮ್ಮ ಗ್ರಾಹಕ ಖಾತೆ ಯಶಸ್ವಿಯಾಗಿ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ದುರಸ್ತಿ ವಿನಂತಿಗಳು ಮತ್ತು ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಲು ಮೇಲಿನ ವಿಭಾಗಗಳನ್ನು ಬಳಸಿ.","You can submit a new repair request, review quotations, manage appointments and check completed services.":"ನೀವು ಹೊಸ ದುರಸ್ತಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಬಹುದು, ಬೆಲೆ ಉಲ್ಲೇಖಗಳನ್ನು ಪರಿಶೀಲಿಸಬಹುದು, ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಬಹುದು ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಸೇವೆಗಳನ್ನು ವೀಕ್ಷಿಸಬಹುದು.","Submit a repair request":"ದುರಸ್ತಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ","Select a service offered by this business":"ಈ ವ್ಯವಹಾರವು ನೀಡುವ ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ","Other / not listed":"ಇತರೆ / ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲ","What do you need help with?":"ನಿಮಗೆ ಯಾವ ಸಹಾಯ ಬೇಕು?","e.g. Washing machine not draining":"ಉದಾ. ವಾಷಿಂಗ್ ಮೆಷಿನ್‌ನಿಂದ ನೀರು ಹೊರಹೋಗುತ್ತಿಲ್ಲ","Describe the issue":"ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ","Tell the business what happened...":"ಏನಾಯಿತು ಎಂಬುದನ್ನು ವ್ಯವಹಾರಕ್ಕೆ ತಿಳಿಸಿ...","Preferred date":"ಆದ್ಯತೆಯ ದಿನಾಂಕ","Submit repair request":"ದುರಸ್ತಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಿ","Refresh":"ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ","Your requests will appear here.":"ನಿಮ್ಮ ವಿನಂತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.","My appointments":"ನನ್ನ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು","Your appointments will appear here.":"ನಿಮ್ಮ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.","Completed services will appear here.":"ಪೂರ್ಣಗೊಂಡ ಸೇವೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.","Creating account...":"ಖಾತೆ ರಚಿಸಲಾಗುತ್ತಿದೆ...","Please wait...":"ದಯವಿಟ್ಟು ಕಾಯಿರಿ...","Please complete all registration fields.":"ದಯವಿಟ್ಟು ನೋಂದಣಿಯ ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ.","The passwords do not match.":"ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.","Your password must contain at least 12 characters.":"ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರಬೇಕು.","Your account has been created. Please check your email and verify your address before signing in.":"ನಿಮ್ಮ ಖಾತೆ ರಚಿಸಲಾಗಿದೆ. ಸೈನ್ ಇನ್ ಮಾಡುವ ಮೊದಲು ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ವಿಳಾಸವನ್ನು ದೃಢೀಕರಿಸಿ.","Signing in...":"ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...","Your session has expired. Please sign in again.":"ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.","Request failed":"ವಿನಂತಿ ವಿಫಲವಾಗಿದೆ","Loading business...":"ವ್ಯವಹಾರದ ವಿವರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...","Enter at least 2 characters of the business name.":"ವ್ಯವಹಾರದ ಹೆಸರಿನ ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ನಮೂದಿಸಿ.","Searching businesses...":"ವ್ಯವಹಾರಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...","No matching businesses found. Check the spelling and try again.":"ಹೊಂದಾಣಿಕೆಯ ವ್ಯವಹಾರಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಕಾಗುಣಿತ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.","1 business found. Select it to continue.":"1 ವ್ಯವಹಾರ ಕಂಡುಬಂದಿದೆ. ಮುಂದುವರಿಯಲು ಅದನ್ನು ಆಯ್ಕೆಮಾಡಿ.","businesses found. Select the correct one.":"ವ್ಯವಹಾರಗಳು ಕಂಡುಬಂದಿವೆ. ಸರಿಯಾದದನ್ನು ಆಯ್ಕೆಮಾಡಿ.","Linking account...":"ಖಾತೆಯನ್ನು ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ...","Account linked successfully.":"ಖಾತೆ ಯಶಸ್ವಿಯಾಗಿ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ.","Please enter a request title of at least 3 characters.":"ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳ ವಿನಂತಿ ಶೀರ್ಷಿಕೆಯನ್ನು ನಮೂದಿಸಿ.","Submitting...":"ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...","Your repair request has been submitted.":"ನಿಮ್ಮ ದುರಸ್ತಿ ವಿನಂತಿಯನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ.","Loading requests...":"ವಿನಂತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...","Loading appointments...":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...","Loading service history...":"ಸೇವಾ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...","Action needed":"ಕ್ರಮ ಅಗತ್ಯವಿದೆ","No active repair requests yet.":"ಇನ್ನೂ ಸಕ್ರಿಯ ದುರಸ್ತಿ ವಿನಂತಿಗಳಿಲ್ಲ.","No appointments yet.":"ಇನ್ನೂ ಯಾವುದೇ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳಿಲ್ಲ.","No completed services yet.":"ಇನ್ನೂ ಯಾವುದೇ ಸೇವೆಗಳು ಪೂರ್ಣಗೊಂಡಿಲ್ಲ.","No additional description.":"ಹೆಚ್ಚುವರಿ ವಿವರಣೆ ಇಲ್ಲ.","Preferred date: ":"ಆದ್ಯತೆಯ ದಿನಾಂಕ: ","Quotation: ":"ಬೆಲೆ ಉಲ್ಲೇಖ: ","Amount not provided":"ಮೊತ್ತವನ್ನು ನೀಡಲಾಗಿಲ್ಲ","Accept quotation":"ಬೆಲೆ ಉಲ್ಲೇಖವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ","Decline":"ನಿರಾಕರಿಸಿ","Service appointment":"ಸೇವಾ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್","Date and time: ":"ದಿನಾಂಕ ಮತ್ತು ಸಮಯ: ","Not available":"ಲಭ್ಯವಿಲ್ಲ","Duration: ":"ಅವಧಿ: ","minutes":"ನಿಮಿಷಗಳು","Awaiting your confirmation":"ನಿಮ್ಮ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ","Confirmed":"ದೃಢೀಕರಿಸಲಾಗಿದೆ","Declined":"ನಿರಾಕರಿಸಲಾಗಿದೆ","Cancelled":"ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ","Business notes: ":"ವ್ಯವಹಾರದ ಟಿಪ್ಪಣಿಗಳು: ","Confirm appointment":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಿಸಿ","Decline appointment":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ನಿರಾಕರಿಸಿ","Cancel appointment":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದುಮಾಡಿ","Completed":"ಪೂರ್ಣಗೊಂಡಿದೆ","Could not load appointments.":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.","Could not load service history.":"ಸೇವಾ ಇತಿಹಾಸವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.","accepted":"ಒಪ್ಪಿಕೊಳ್ಳಲಾಗಿದೆ","declined":"ನಿರಾಕರಿಸಲಾಗಿದೆ","this appointment?":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್?","Cancel this appointment? The business will see the cancellation.":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದುಮಾಡಬೇಕೇ? ರದ್ದತಿ ವ್ಯವಹಾರಕ್ಕೆ ಕಾಣಿಸುತ್ತದೆ.","Could not cancel the appointment.":"ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ರದ್ದುಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.","this quotation?":"ಈ ಬೆಲೆ ಉಲ್ಲೇಖ?","Choose language":"ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ","English":"ಇಂಗ್ಲಿಷ್","Kannada":"ಕನ್ನಡ","Hindi":"ಹಿಂದಿ","quoted":"ಬೆಲೆ ನೀಡಲಾಗಿದೆ","pending":"ಬಾಕಿಯಿದೆ","new":"ಹೊಸದು","in_progress":"ಪ್ರಗತಿಯಲ್ಲಿದೆ","completed":"ಪೂರ್ಣಗೊಂಡಿದೆ","cancelled":"ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ","confirmed":"ದೃಢೀಕರಿಸಲಾಗಿದೆ","proposed":"ಪ್ರಸ್ತಾಪಿಸಲಾಗಿದೆ","Business ID: ":"ವ್ಯವಹಾರ ಐಡಿ: ","Request failed (":"ವಿನಂತಿ ವಿಫಲವಾಗಿದೆ (","Loading ":"ಲೋಡ್ ಆಗುತ್ತಿದೆ: ","A quotation is ready for ":"ಈ ವಿನಂತಿಗೆ ಬೆಲೆ ಉಲ್ಲೇಖ ಸಿದ್ಧವಾಗಿದೆ: ","An appointment needs your confirmation for ":"ಈ ಸೇವೆಗೆ ನಿಮ್ಮ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ದೃಢೀಕರಣ ಅಗತ್ಯವಿದೆ: ","confirmed this appointment?":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಅನ್ನು ದೃಢೀಕರಿಸಲು ಬಯಸುವಿರಾ?","declined this appointment?":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಅನ್ನು ನಿರಾಕರಿಸಲು ಬಯಸುವಿರಾ?","accepted this quotation?":"ಈ ಬೆಲೆ ಉಲ್ಲೇಖವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲು ಬಯಸುವಿರಾ?","declined this quotation?":"ಈ ಬೆಲೆ ಉಲ್ಲೇಖವನ್ನು ನಿರಾಕರಿಸಲು ಬಯಸುವಿರಾ?","Are you sure you want to confirmed this appointment?":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಅನ್ನು ದೃಢೀಕರಿಸಲು ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?","Are you sure you want to declined this appointment?":"ಈ ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಅನ್ನು ನಿರಾಕರಿಸಲು ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?","Are you sure you want to accepted this quotation?":"ಈ ಬೆಲೆ ಉಲ್ಲೇಖವನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಲು ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?","Are you sure you want to declined this quotation?":"ಈ ಬೆಲೆ ಉಲ್ಲೇಖವನ್ನು ನಿರಾಕರಿಸಲು ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?"},"hi":{"Customer Portal":"ग्राहक पोर्टल","Request a repair. Track progress. Manage quotations.":"मरम्मत का अनुरोध करें। प्रगति देखें। मूल्य-प्रस्ताव प्रबंधित करें।","Sign in to your account":"अपने खाते में साइन इन करें","Email address":"ईमेल पता","Password":"पासवर्ड","Sign in":"साइन इन करें","You need a registered account and verified email to link your customer record.":"ग्राहक रिकॉर्ड जोड़ने के लिए आपका खाता पंजीकृत और ईमेल सत्यापित होना चाहिए।","Create your customer account":"अपना ग्राहक खाता बनाएँ","New to WorkPilot? Create an account to connect with your service business.":"WorkPilot पर नए हैं? अपने सेवा व्यवसाय से जुड़ने के लिए खाता बनाएँ।","Full name":"पूरा नाम","Your full name":"आपका पूरा नाम","At least 12 characters":"कम से कम 12 अक्षर","Use at least 12 characters, including one letter and one number.":"कम से कम 12 अक्षर इस्तेमाल करें, जिनमें एक अक्षर और एक संख्या हो।","Confirm password":"पासवर्ड की पुष्टि करें","Enter your password again":"अपना पासवर्ड फिर से दर्ज करें","Create account":"खाता बनाएँ","Find your business":"अपना व्यवसाय खोजें","Search by the business name. Choose the correct business from the results.":"व्यवसाय के नाम से खोजें। परिणामों में से सही व्यवसाय चुनें।","Sign out":"साइन आउट","Business name":"व्यवसाय का नाम","e.g. WorkPilot Demo Services":"जैसे WorkPilot डेमो सर्विसेज़","Search businesses":"व्यवसाय खोजें","Link my customer account":"मेरा ग्राहक खाता जोड़ें","Overview":"अवलोकन","New repair request":"नया मरम्मत अनुरोध","My requests & quotations":"मेरे अनुरोध और मूल्य-प्रस्ताव","Appointments":"अपॉइंटमेंट","Service history":"सेवा इतिहास","Customer overview":"ग्राहक विवरण","Your linked business":"आपसे जुड़ा व्यवसाय","Your customer account is linked successfully. Use the sections above to manage your repair requests and appointments.":"आपका ग्राहक खाता सफलतापूर्वक जुड़ गया है। मरम्मत अनुरोध और अपॉइंटमेंट प्रबंधित करने के लिए ऊपर दिए गए अनुभागों का उपयोग करें।","You can submit a new repair request, review quotations, manage appointments and check completed services.":"आप नया मरम्मत अनुरोध भेज सकते हैं, मूल्य-प्रस्ताव देख सकते हैं, अपॉइंटमेंट प्रबंधित कर सकते हैं और पूरी हुई सेवाएँ देख सकते हैं।","Submit a repair request":"मरम्मत अनुरोध भेजें","Select a service offered by this business":"इस व्यवसाय की सेवा चुनें","Other / not listed":"अन्य / सूची में नहीं","What do you need help with?":"आपको किस काम में सहायता चाहिए?","e.g. Washing machine not draining":"जैसे वॉशिंग मशीन का पानी नहीं निकल रहा","Describe the issue":"समस्या का विवरण दें","Tell the business what happened...":"व्यवसाय को बताएँ कि क्या हुआ...","Preferred date":"पसंदीदा तारीख","Submit repair request":"मरम्मत अनुरोध भेजें","Refresh":"रीफ़्रेश करें","Your requests will appear here.":"आपके अनुरोध यहाँ दिखाई देंगे।","My appointments":"मेरे अपॉइंटमेंट","Your appointments will appear here.":"आपके अपॉइंटमेंट यहाँ दिखाई देंगे।","Completed services will appear here.":"पूरी हुई सेवाएँ यहाँ दिखाई देंगी।","Creating account...":"खाता बनाया जा रहा है...","Please wait...":"कृपया प्रतीक्षा करें...","Please complete all registration fields.":"कृपया पंजीकरण के सभी फ़ील्ड भरें।","The passwords do not match.":"दोनों पासवर्ड मेल नहीं खाते।","Your password must contain at least 12 characters.":"आपके पासवर्ड में कम से कम 12 अक्षर होने चाहिए।","Your account has been created. Please check your email and verify your address before signing in.":"आपका खाता बन गया है। साइन इन करने से पहले अपना ईमेल देखें और पते की पुष्टि करें।","Signing in...":"साइन इन हो रहा है...","Your session has expired. Please sign in again.":"आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।","Loading business...":"व्यवसाय लोड हो रहा है...","Enter at least 2 characters of the business name.":"व्यवसाय के नाम के कम से कम 2 अक्षर दर्ज करें।","Searching businesses...":"व्यवसाय खोजे जा रहे हैं...","No matching businesses found. Check the spelling and try again.":"कोई मेल खाता व्यवसाय नहीं मिला। वर्तनी जाँचें और फिर प्रयास करें।","1 business found. Select it to continue.":"1 व्यवसाय मिला। आगे बढ़ने के लिए उसे चुनें।","businesses found. Select the correct one.":"व्यवसाय मिले। सही व्यवसाय चुनें।","Linking account...":"खाता जोड़ा जा रहा है...","Account linked successfully.":"खाता सफलतापूर्वक जुड़ गया।","Please enter a request title of at least 3 characters.":"कृपया अनुरोध का शीर्षक कम से कम 3 अक्षरों में लिखें।","Submitting...":"जमा किया जा रहा है...","Your repair request has been submitted.":"आपका मरम्मत अनुरोध भेज दिया गया है।","Loading requests...":"अनुरोध लोड हो रहे हैं...","Loading appointments...":"अपॉइंटमेंट लोड हो रहे हैं...","Loading service history...":"सेवा इतिहास लोड हो रहा है...","Action needed":"कार्रवाई आवश्यक","No active repair requests yet.":"अभी कोई सक्रिय मरम्मत अनुरोध नहीं है।","No appointments yet.":"अभी कोई अपॉइंटमेंट नहीं है।","No completed services yet.":"अभी कोई सेवा पूरी नहीं हुई है।","No additional description.":"कोई अतिरिक्त विवरण नहीं।","Preferred date: ":"पसंदीदा तारीख: ","Quotation: ":"मूल्य-प्रस्ताव: ","Amount not provided":"राशि नहीं दी गई","Accept quotation":"मूल्य-प्रस्ताव स्वीकार करें","Decline":"अस्वीकार करें","Service appointment":"सेवा अपॉइंटमेंट","Date and time: ":"तारीख और समय: ","Not available":"उपलब्ध नहीं","Duration: ":"अवधि: ","minutes":"मिनट","Awaiting your confirmation":"आपकी पुष्टि की प्रतीक्षा है","Confirmed":"पुष्टि हो गई","Declined":"अस्वीकार किया गया","Cancelled":"रद्द किया गया","Business notes: ":"व्यवसाय की टिप्पणी: ","Confirm appointment":"अपॉइंटमेंट की पुष्टि करें","Decline appointment":"अपॉइंटमेंट अस्वीकार करें","Cancel appointment":"अपॉइंटमेंट रद्द करें","Completed":"पूरा हुआ","Could not load appointments.":"अपॉइंटमेंट लोड नहीं हो सके।","Could not load service history.":"सेवा इतिहास लोड नहीं हो सका।","accepted":"स्वीकार किया गया","declined":"अस्वीकार किया गया","this appointment?":"यह अपॉइंटमेंट?","Cancel this appointment? The business will see the cancellation.":"क्या यह अपॉइंटमेंट रद्द करें? व्यवसाय को रद्द करने की सूचना मिलेगी।","Could not cancel the appointment.":"अपॉइंटमेंट रद्द नहीं किया जा सका।","this quotation?":"यह मूल्य-प्रस्ताव?","Choose language":"भाषा चुनें","English":"अंग्रेज़ी","Kannada":"कन्नड़","Hindi":"हिंदी","quoted":"मूल्य दिया गया","pending":"लंबित","new":"नया","in_progress":"प्रगति पर","completed":"पूरा हुआ","cancelled":"रद्द किया गया","confirmed":"पुष्टि हो गई","proposed":"प्रस्तावित","Business ID: ":"व्यवसाय आईडी: ","Request failed (":"अनुरोध विफल हुआ (","Loading ":"लोड हो रहा है: ","A quotation is ready for ":"इस अनुरोध के लिए मूल्य-प्रस्ताव तैयार है: ","An appointment needs your confirmation for ":"इस सेवा के अपॉइंटमेंट की पुष्टि आवश्यक है: ","confirmed this appointment?":"क्या आप इस अपॉइंटमेंट की पुष्टि करना चाहते हैं?","declined this appointment?":"क्या आप इस अपॉइंटमेंट को अस्वीकार करना चाहते हैं?","accepted this quotation?":"क्या आप यह मूल्य-प्रस्ताव स्वीकार करना चाहते हैं?","declined this quotation?":"क्या आप यह मूल्य-प्रस्ताव अस्वीकार करना चाहते हैं?","Are you sure you want to confirmed this appointment?":"क्या आप इस अपॉइंटमेंट की पुष्टि करना चाहते हैं?","Are you sure you want to declined this appointment?":"क्या आप इस अपॉइंटमेंट को अस्वीकार करना चाहते हैं?","Are you sure you want to accepted this quotation?":"क्या आप यह मूल्य-प्रस्ताव स्वीकार करना चाहते हैं?","Are you sure you want to declined this quotation?":"क्या आप यह मूल्य-प्रस्ताव अस्वीकार करना चाहते हैं?"}};
+  const picker = document.createElement("select");
+  picker.id = "wp-language-picker";
+  picker.setAttribute("aria-label", "Choose language");
+  picker.style.cssText = "display:block;margin:0 auto 12px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:#1e293b;font-size:14px;max-width:150px;";
+  [["en","English"],["kn","ಕನ್ನಡ"],["hi","हिन्दी"]].forEach(([value,label]) => {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = label;
-    select.appendChild(option);
-  };
-
-  addLanguageOption("en", "English");
-  addLanguageOption("kn", String.fromCodePoint(0x0C95, 0x0CA8, 0x0CCD, 0x0CA8, 0x0CA1));
-  addLanguageOption("hi", String.fromCodePoint(0x0939, 0x093F, 0x0928, 0x094D, 0x0926, 0x0940));
+    picker.appendChild(option);
+  });
 
   const saved = localStorage.getItem("workpilot_language");
-  select.value = dictionaries[saved] ? saved : "en";
+  picker.value = dictionaries[saved] ? saved : "en";
+
+  function translateValue(value, dict) {
+    if (!value) return value;
+    const trimmed = value.trim();
+    if (!trimmed) return value;
+    if (dict[trimmed]) return value.replace(trimmed, dict[trimmed]);
+    // Translate known UI prefixes while preserving user-entered names and descriptions.
+    const prefixes = Object.keys(dict).filter(key => key.endsWith(" ") && trimmed.startsWith(key))
+      .sort((a,b) => b.length-a.length);
+    if (prefixes.length) {
+      const key = prefixes[0];
+      return value.replace(key, dict[key]);
+    }
+    return value;
+  }
+
+  function translateNode(node, dict) {
+    if (node.nodeType !== Node.TEXT_NODE) return;
+    const parent = node.parentElement;
+    if (!parent || parent.closest("script,style,textarea,select,#wp-language-picker")) return;
+    if (node.__wpOriginal === undefined) node.__wpOriginal = node.nodeValue;
+    else if (node.nodeValue !== node.__wpLastRendered) node.__wpOriginal = node.nodeValue;
+    node.nodeValue = translateValue(node.__wpOriginal, dict);
+    node.__wpLastRendered = node.nodeValue;
+  }
 
   function translatePage() {
-    const lang = select.value;
+    const lang = picker.value;
     const dict = dictionaries[lang] || {};
-    const walker = document.createTreeWalker(
-      document.body, NodeFilter.SHOW_TEXT
-    );
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
+    while ((node = walker.nextNode())) translateNode(node, dict);
 
-    while ((node = walker.nextNode())) {
-      const parent = node.parentElement;
-      if (!parent || parent.closest("script,style,select,option,textarea")) continue;
+    document.querySelectorAll("input[placeholder],textarea[placeholder],*[title],*[aria-label]").forEach(el => {
+      ["placeholder","title","aria-label"].forEach(attr => {
+        if (!el.hasAttribute(attr)) return;
+        const store = "__wpOriginal_" + attr.replace(/-([a-z])/g, (_,c)=>c.toUpperCase());
+        if (el.dataset[store] === undefined) el.dataset[store] = el.getAttribute(attr);
+        el.setAttribute(attr, translateValue(el.dataset[store], dict));
+      });
+    });
 
-      if (node.__wpOriginal === undefined) node.__wpOriginal = node.nodeValue;
-      const original = node.__wpOriginal;
-      const key = original.trim();
-      const translated = dict[key];
-      node.nodeValue = translated
-        ? original.replace(key, translated)
-        : original;
-    }
-
-    document.querySelectorAll("input[placeholder]").forEach(input => {
-      if (input.dataset.wpOriginalPlaceholder === undefined) {
-        input.dataset.wpOriginalPlaceholder = input.placeholder;
-      }
-      const original = input.dataset.wpOriginalPlaceholder;
-      input.placeholder = dict[original] || original;
+    document.querySelectorAll("select option").forEach(option => {
+      if (option.closest("#wp-language-picker")) return;
+      if (option.dataset.wpOriginal === undefined) option.dataset.wpOriginal = option.textContent;
+      option.textContent = translateValue(option.dataset.wpOriginal, dict);
     });
 
     localStorage.setItem("workpilot_language", lang);
+    document.documentElement.lang = lang === "kn" ? "kn" : lang === "hi" ? "hi" : "en";
+    window.__workpilotCustomerLanguage = lang;
+    if (window.__workpilotCustomerObserver) window.__workpilotCustomerObserver.takeRecords();
   }
 
-  select.addEventListener("change", translatePage);
-  const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
-  host.appendChild(select);
+  picker.addEventListener("change", translatePage);
+  const header = document.querySelector("header");
+  if (header) header.appendChild(picker);
+  else document.body.insertBefore(picker, document.body.firstChild);
   translatePage();
+
+  const observer = new MutationObserver(records => {
+    if (records.length) translatePage();
+  });
+  window.__workpilotCustomerObserver = observer;
+  observer.observe(document.body, {subtree:true, childList:true, characterData:true});
 })();
 </script>
 
