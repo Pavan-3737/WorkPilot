@@ -736,15 +736,6 @@ $("logoutBtn").onclick = () => {
 async function loadBusinessServices() {
   const select = $("requestService");
 
-function addLanguageOption(value, label) {
-  const option = document.createElement("option");
-  option.value = value;
-  option.textContent = label;
-  select.appendChild(option);
-}
-addLanguageOption("en", "English");
-addLanguageOption("kn", "\u0C95\u0CA8\u0CCD\u0CA8\u0CA1");
-addLanguageOption("hi", "\u0939\u093F\u0928\u094D\u0926\u0940");
   try {
     const services = await api(
       "/api/v1/businesses/public/" +
