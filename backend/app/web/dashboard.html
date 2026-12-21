@@ -1030,6 +1030,54 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+/* WORKPILOT_MOBILE_NAV_FIX_20261221 */
+@media (max-width: 760px) {
+  .app {
+    display: block !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 13px 14px !important;
+    overflow: visible !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--wp-border) !important;
+  }
+
+  .sidebar .logo {
+    padding: 5px 7px 12px !important;
+  }
+
+  .nav-label,
+  .sidebar-bottom {
+    display: none !important;
+  }
+
+  .nav {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100% !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 3px 0 5px !important;
+  }
+
+  .nav button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 39px !important;
+    white-space: nowrap !important;
+    padding: 9px 12px !important;
+    margin: 0 !important;
+  }
+}
+
 </style>
 
 
@@ -1113,28 +1161,28 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
     <div class="wp-live-indicator"><span></span> Live business data</div>
   </section>
   <section class="wp-overview-metrics">
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><strong id="wpTotalRequests">—</strong><small id="wpOpenRequests">Loading requests</small></article>
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="wpTotalCustomers">—</strong><small>Customer records</small></article>
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div><strong id="wpTotalAppointments">—</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
-    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg></span></div><strong id="wpNeedsAttention">—</strong><small>Requests and appointments awaiting action</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><strong id="wpTotalRequests">â€”</strong><small id="wpOpenRequests">Loading requests</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="wpTotalCustomers">â€”</strong><small>Customer records</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div><strong id="wpTotalAppointments">â€”</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
+    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg></span></div><strong id="wpNeedsAttention">â€”</strong><small>Requests and appointments awaiting action</small></article>
   </section>
   <section class="wp-overview-bottom">
     <article class="wp-overview-panel">
       <div class="wp-panel-heading"><div><span class="wp-eyebrow">YOUR WORK QUEUE</span><h3>Request status</h3></div><button type="button" class="wp-text-action" onclick="showPage('requests')">View requests</button></div>
       <div class="wp-status-list">
-        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">—</strong></div>
-        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">—</strong></div>
-        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">—</strong></div>
-        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">—</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">â€”</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">â€”</strong></div>
       </div>
     </article>
     <article class="wp-overview-panel">
       <div class="wp-panel-heading"><div><span class="wp-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div><button type="button" class="wp-text-action" onclick="showPage('appointments')">View schedule</button></div>
       <div class="wp-status-list">
-        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">—</strong></div>
-        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">—</strong></div>
-        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">—</strong></div>
-        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">—</strong></div>
+        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">â€”</strong></div>
+        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">â€”</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">â€”</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">â€”</strong></div>
       </div>
     </article>
   </section>
