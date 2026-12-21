@@ -1191,6 +1191,104 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
   .wp-appt-button { padding: 0 8px; }
 }
 
+
+/* Customer Management 2.0 */
+.wp-customer-welcome { margin: 0 0 18px; }
+.wp-customer-welcome h2 { margin: 5px 0; }
+.wp-customer-welcome p { margin: 0; color: var(--wp-muted, #687386); font-size: 13px; }
+.wp-customer-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; padding: 15px 17px; margin-bottom: 15px;
+  border: 1px solid var(--wp-border, #e5e7eb); border-radius: 15px;
+  background: var(--wp-surface, #fff);
+}
+.wp-customer-toolbar-text { display: grid; gap: 4px; }
+.wp-customer-toolbar-text strong { font-size: 14px; }
+.wp-customer-toolbar-text span { font-size: 12px; }
+.wp-customer-refresh {
+  min-height: 38px; padding: 0 14px; border-radius: 9px;
+  border: 1px solid var(--wp-border, #d8dee7); background: #fff;
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.wp-customer-refresh:disabled { opacity: .55; cursor: wait; }
+.wp-customer-metrics {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 20px;
+}
+.wp-customer-metric {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 15px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 14px; background: var(--wp-surface, #fff);
+}
+.wp-customer-metric-label { color: var(--wp-muted, #687386); font-size: 11px; font-weight: 650; }
+.wp-customer-metric-value { color: var(--wp-text, #202938); font-size: 26px; }
+.wp-customer-metric-detail { color: var(--wp-muted, #687386); font-size: 11px; }
+.wp-customer-form {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px !important; max-width: none !important; padding: 18px;
+  margin-bottom: 23px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-customer-form-heading { grid-column: 1 / -1; }
+.wp-customer-form-heading h3 { margin: 0 0 4px; }
+.wp-customer-form-heading p { margin: 0; font-size: 12px; }
+.wp-customer-field { display: grid; gap: 6px; color: var(--wp-text, #344054); font-size: 12px; font-weight: 650; }
+.wp-customer-field input, .wp-customer-field textarea {
+  min-height: 40px; padding: 9px 11px; border: 1px solid var(--wp-border, #d8dee7);
+  border-radius: 9px; background: #fff; color: var(--wp-text, #202938);
+  font: inherit; font-size: 13px;
+}
+.wp-customer-field textarea { min-height: 75px; resize: vertical; }
+.wp-customer-submit { justify-self: start; min-height: 40px; padding: 0 16px; }
+.wp-customer-form > p { align-self: center; margin: 0; font-size: 12px; }
+.wp-customer-records-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 0 0 12px;
+}
+.wp-customer-records-heading h3 { margin: 0; font-size: 17px; }
+.wp-customer-records-heading span { font-size: 12px; }
+.wp-customer-filters { display: flex; gap: 9px; margin-bottom: 13px; }
+.wp-customer-search, .wp-customer-status-filter {
+  min-height: 41px; padding: 0 12px; border: 1px solid var(--wp-border, #d8dee7);
+  border-radius: 10px; background: #fff; color: var(--wp-text, #202938);
+  font: inherit; font-size: 12px;
+}
+.wp-customer-search { flex: 1; min-width: 160px; }
+.wp-customer-status-filter { min-width: 155px; }
+.wp-customer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.wp-customer-card {
+  min-width: 0; padding: 16px; border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px; background: var(--wp-surface, #fff);
+}
+.wp-customer-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wp-customer-identity { min-width: 0; }
+.wp-customer-eyebrow { color: var(--wp-muted, #687386); font-size: 9px; font-weight: 750; letter-spacing: .09em; }
+.wp-customer-identity h3 { margin: 4px 0 0; font-size: 16px; overflow-wrap: anywhere; }
+.wp-customer-badge { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; font-size: 10px; font-weight: 750; }
+.wp-customer-badge-active { color: #12633d; background: #e4f6ec; }
+.wp-customer-badge-inactive { color: #596273; background: #edf0f4; }
+.wp-customer-details { display: grid; gap: 10px; margin-top: 15px; }
+.wp-customer-detail { display: grid; gap: 3px; min-width: 0; }
+.wp-customer-detail span { color: var(--wp-muted, #687386); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.wp-customer-detail strong { color: var(--wp-text, #344054); font-size: 12px; font-weight: 550; line-height: 1.5; overflow-wrap: anywhere; }
+.wp-customer-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--wp-border, #edf0f3); }
+.wp-customer-button { min-height: 36px; padding: 0 12px; border-radius: 9px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.wp-customer-button:disabled { opacity: .55; cursor: wait; }
+.wp-customer-edit { border: 1px solid var(--wp-border, #d8dee7); color: var(--wp-text, #344054); background: #fff; }
+.wp-customer-deactivate { border: 1px solid #efcaca; color: #a12d2d; background: #fff; }
+.wp-customer-empty { padding: 19px; border: 1px dashed var(--wp-border, #d8dee7); border-radius: 13px; color: var(--wp-muted, #687386); font-size: 13px; line-height: 1.5; }
+.wp-customer-card[hidden], .wp-customer-empty[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .wp-customer-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wp-customer-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .wp-customer-form { grid-template-columns: 1fr; padding: 14px; }
+  .wp-customer-form-heading { grid-column: auto; }
+  .wp-customer-filters { flex-direction: column; }
+  .wp-customer-search, .wp-customer-status-filter { width: 100%; box-sizing: border-box; }
+}
+
 </style>
 
 
@@ -2024,33 +2122,63 @@ async function loadCustomers() {
 
 function renderCustomers(loading = false, error = "") {
   const root = $("otherContent");
+  if (!root) return;
   root.innerHTML = "";
-  root.append(
-    requestElement("h2", "", "Customers"),
-    requestElement("p", "muted", "Manage customers for " + selectedBusiness.name + ".")
-  );
 
-  const toolbar = requestElement("div", "request-toolbar");
-  toolbar.appendChild(requestElement("span", "muted",
-    loading ? "Loading..." : `${businessCustomers.length} customer(s)`));
-  const refresh = requestElement("button", "", "Refresh");
+  const activeCount = businessCustomers.filter(customer => customer.is_active).length;
+  const inactiveCount = businessCustomers.length - activeCount;
+  const withEmail = businessCustomers.filter(customer => customer.email).length;
+  const withPhone = businessCustomers.filter(customer => customer.phone).length;
+
+  const welcome = requestElement("section", "wp-customer-welcome");
+  welcome.append(
+    requestElement("span", "wp3-eyebrow", "CUSTOMER RELATIONSHIPS"),
+    requestElement("h2", "", "Customers"),
+    requestElement("p", "", "Manage customer profiles and keep contact information organised.")
+  );
+  root.appendChild(welcome);
+
+  const toolbar = requestElement("div", "wp-customer-toolbar");
+  const toolbarText = requestElement("div", "wp-customer-toolbar-text");
+  toolbarText.append(
+    requestElement("strong", "", "Customer directory"),
+    requestElement("span", "muted", "Records for " + selectedBusiness.name + ".")
+  );
+  const refresh = requestElement("button", "wp-customer-refresh", loading || customersLoading ? "Refreshing..." : "Refresh");
   refresh.type = "button";
+  refresh.disabled = loading || customersLoading;
   refresh.addEventListener("click", loadCustomers);
-  toolbar.appendChild(refresh);
+  toolbar.append(toolbarText, refresh);
   root.appendChild(toolbar);
 
-  if (error) root.appendChild(requestElement("p", "error", error));
+  const metrics = requestElement("section", "wp-customer-metrics");
+  [
+    ["Total customers", businessCustomers.length, "All customer records"],
+    ["Active customers", activeCount, "Currently active"],
+    ["Inactive customers", inactiveCount, "Deactivated records"],
+    ["Email contacts", withEmail, "Profiles with an email"]
+  ].forEach(([label, value, detail]) => {
+    const metric = requestElement("article", "wp-customer-metric");
+    metric.append(
+      requestElement("span", "wp-customer-metric-label", label),
+      requestElement("strong", "wp-customer-metric-value", String(value)),
+      requestElement("span", "wp-customer-metric-detail", detail)
+    );
+    metrics.appendChild(metric);
+  });
+  root.appendChild(metrics);
 
-  const form = requestElement("form", "request-form");
-  form.style.display = "grid";
-  form.style.gap = "12px";
-  form.style.maxWidth = "650px";
-  form.appendChild(requestElement("h3", "", "Add a customer"));
+  if (error) root.appendChild(requestElement("div", "request-message request-error", error));
+
+  const form = requestElement("form", "request-form wp-customer-form");
+  form.append(
+    requestElement("div", "wp-customer-form-heading"),
+    requestElement("h3", "", "Add a customer"),
+    requestElement("p", "muted", "Create a customer profile for your business.")
+  );
 
   function addField(labelText, type) {
-    const label = requestElement("label", "", labelText);
-    label.style.display = "grid";
-    label.style.gap = "6px";
+    const label = requestElement("label", "wp-customer-field", labelText);
     const input = requestElement(type === "textarea" ? "textarea" : "input");
     if (type !== "textarea") input.type = type || "text";
     else input.rows = 3;
@@ -2069,11 +2197,10 @@ function renderCustomers(loading = false, error = "") {
   const address = addField("Address (optional)", "text");
   const notes = addField("Notes (optional)", "textarea");
 
-  const submit = requestElement("button", "primary", "Add customer");
+  const submit = requestElement("button", "primary wp-customer-submit", "Add customer");
   submit.type = "submit";
-  form.appendChild(submit);
   const message = requestElement("p", "muted", "");
-  form.appendChild(message);
+  form.append(submit, message);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -2102,7 +2229,7 @@ function renderCustomers(loading = false, error = "") {
       message.textContent = "Customer added successfully.";
       await loadCustomers();
     } catch (error) {
-      message.textContent = error.message;
+      message.textContent = error.message || "Could not add customer.";
     } finally {
       submit.disabled = false;
       submit.textContent = "Add customer";
@@ -2110,29 +2237,79 @@ function renderCustomers(loading = false, error = "") {
   });
 
   root.appendChild(form);
-  root.appendChild(requestElement("h3", "", "Customer records"));
 
-  if (loading) return;
+  const recordsHeading = requestElement("div", "wp-customer-records-heading");
+  recordsHeading.append(
+    requestElement("h3", "", "Customer records"),
+    requestElement("span", "muted", loading ? "Loading..." : `${businessCustomers.length} records`)
+  );
+  root.appendChild(recordsHeading);
 
-  if (!error && businessCustomers.length === 0) {
-    root.appendChild(requestElement("p", "empty", "No customers yet. Add your first customer above."));
+  if (loading) {
+    root.appendChild(requestElement("div", "wp-customer-empty", "Loading customer records..."));
     return;
   }
 
+  if (!businessCustomers.length) {
+    root.appendChild(requestElement("div", "wp-customer-empty", "No customers yet. Add your first customer above."));
+    return;
+  }
+
+  const filters = requestElement("div", "wp-customer-filters");
+  const search = requestElement("input", "wp-customer-search");
+  search.type = "search";
+  search.placeholder = "Search name, email, phone or address...";
+  search.setAttribute("aria-label", "Search customers");
+  const status = requestElement("select", "wp-customer-status-filter");
+  status.setAttribute("aria-label", "Filter customers by status");
+  [
+    ["all", "All customers"],
+    ["active", "Active customers"],
+    ["inactive", "Inactive customers"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    status.appendChild(option);
+  });
+  filters.append(search, status);
+  root.appendChild(filters);
+
+  const list = requestElement("div", "wp-customer-list");
+  const cards = [];
+
   businessCustomers.forEach(customer => {
-    const card = requestElement("div", "request-card");
-    card.style.marginBottom = "12px";
-    card.appendChild(requestElement("h3", "", customer.full_name));
-    card.appendChild(requestElement("p", "muted", customer.email || "No email provided"));
-    if (customer.phone) card.appendChild(requestElement("p", "", "Phone: " + customer.phone));
-    if (customer.address) card.appendChild(requestElement("p", "", "Address: " + customer.address));
-    if (customer.notes) card.appendChild(requestElement("p", "", "Notes: " + customer.notes));
-    card.appendChild(requestElement("span", "status", customer.is_active ? "Active" : "Inactive"));
+    const card = requestElement("article", "wp-customer-card");
+    const top = requestElement("div", "wp-customer-card-top");
+    const identity = requestElement("div", "wp-customer-identity");
+    identity.append(
+      requestElement("span", "wp-customer-eyebrow", "CUSTOMER PROFILE"),
+      requestElement("h3", "", customer.full_name || "Unnamed customer")
+    );
+    const badge = requestElement(
+      "span",
+      "wp-customer-badge " + (customer.is_active ? "wp-customer-badge-active" : "wp-customer-badge-inactive"),
+      customer.is_active ? "Active" : "Inactive"
+    );
+    top.append(identity, badge);
 
-    const actions = requestElement("div", "request-toolbar");
-    actions.style.marginTop = "12px";
+    const details = requestElement("div", "wp-customer-details");
+    [
+      ["Email", customer.email || "Not provided"],
+      ["Phone", customer.phone || "Not provided"],
+      ["Address", customer.address || "Not provided"],
+      ["Notes", customer.notes || "No notes"]
+    ].forEach(([label, value]) => {
+      const detail = requestElement("div", "wp-customer-detail");
+      detail.append(
+        requestElement("span", "", label),
+        requestElement("strong", "", value)
+      );
+      details.appendChild(detail);
+    });
 
-    const editButton = requestElement("button", "", "Edit");
+    const actions = requestElement("div", "wp-customer-actions");
+    const editButton = requestElement("button", "wp-customer-button wp-customer-edit", "Edit profile");
     editButton.type = "button";
     editButton.addEventListener("click", async () => {
       const full_name = prompt("Customer name:", customer.full_name);
@@ -2141,7 +2318,6 @@ function renderCustomers(loading = false, error = "") {
         alert("Name must contain at least 2 characters.");
         return;
       }
-
       const email = prompt("Email (optional):", customer.email || "");
       if (email === null) return;
       const phone = prompt("Phone (optional):", customer.phone || "");
@@ -2168,7 +2344,7 @@ function renderCustomers(loading = false, error = "") {
         alert("Customer updated successfully.");
         await loadCustomers();
       } catch (error) {
-        alert(error.message);
+        alert(error.message || "Could not update customer.");
       } finally {
         editButton.disabled = false;
       }
@@ -2176,7 +2352,7 @@ function renderCustomers(loading = false, error = "") {
     actions.appendChild(editButton);
 
     if (customer.is_active) {
-      const deactivateButton = requestElement("button", "", "Deactivate");
+      const deactivateButton = requestElement("button", "wp-customer-button wp-customer-deactivate", "Deactivate");
       deactivateButton.type = "button";
       deactivateButton.addEventListener("click", async () => {
         if (!confirm(`Deactivate ${customer.full_name}?`)) return;
@@ -2190,7 +2366,7 @@ function renderCustomers(loading = false, error = "") {
           alert("Customer deactivated successfully.");
           await loadCustomers();
         } catch (error) {
-          alert(error.message);
+          alert(error.message || "Could not deactivate customer.");
         } finally {
           deactivateButton.disabled = false;
         }
@@ -2198,9 +2374,34 @@ function renderCustomers(loading = false, error = "") {
       actions.appendChild(deactivateButton);
     }
 
-    card.appendChild(actions);
-    root.appendChild(card);
+    card.append(top, details, actions);
+    card.dataset.customerSearch = [
+      customer.full_name, customer.email, customer.phone,
+      customer.address, customer.notes
+    ].filter(Boolean).join(" ").toLowerCase();
+    card.dataset.customerStatus = customer.is_active ? "active" : "inactive";
+    cards.push(card);
+    list.appendChild(card);
   });
+
+  const emptyFilter = requestElement("div", "wp-customer-empty", "No customers match your search or filter.");
+  emptyFilter.hidden = true;
+  root.append(list, emptyFilter);
+
+  const applyFilters = () => {
+    const term = search.value.trim().toLowerCase();
+    const selectedStatus = status.value;
+    let shown = 0;
+    cards.forEach(card => {
+      const matchesText = !term || card.dataset.customerSearch.includes(term);
+      const matchesStatus = selectedStatus === "all" || card.dataset.customerStatus === selectedStatus;
+      card.hidden = !(matchesText && matchesStatus);
+      if (!card.hidden) shown += 1;
+    });
+    emptyFilter.hidden = shown !== 0;
+  };
+  search.addEventListener("input", applyFilters);
+  status.addEventListener("change", applyFilters);
 }
 // WORKPILOT_SERVICES_TEAM_V1
 function wpPanel(title) {
