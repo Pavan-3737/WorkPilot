@@ -63,12 +63,6 @@ h2{font-size:17px;margin:0 0 8px}
 .empty{padding:35px;text-align:center;color:var(--muted)}
 .mobile-menu{display:none}
 @media(max-width:760px){
- .sidebar{width:70px;padding:18px 8px}
- .sidebar .logo{font-size:0;padding:8px 0 25px;text-align:center}
- .sidebar .logo:after{content:"W";font-size:24px}
- .nav-label,.nav button span,.sidebar-bottom{display:none}
- .nav button{justify-content:center;font-size:0;padding:14px 5px}
- .nav button::first-letter{font-size:17px}
  .topbar{padding:0 15px}
  .content{padding:22px 15px}
  .grid{grid-template-columns:1fr}
@@ -110,9 +104,6 @@ h2{font-size:17px;margin:0 0 8px}
 .new-request-panel button{margin-top:12px;border:0;border-radius:9px;padding:11px 17px;background:var(--primary);color:white;font-weight:700}
 .new-request-panel button:disabled{opacity:.6}
 
-</style>
-
-<style id="workpilot-premium-ui-v1">
 /* WorkPilot Premium UI */
 :root {
   --wp-primary: #5865d9;
@@ -252,10 +243,7 @@ section[class*="card"], div[class*="card"] {
     transition-duration: .01ms !important;
   }
 }
-</style>
 
-
-<style id="workpilot-enterprise-ui-v2">
 /* WORKPILOT ? ENTERPRISE DESIGN SYSTEM */
 
 :root {
@@ -576,7 +564,7 @@ tr:hover td {
   .topbar { padding: 0 24px !important; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .app { display: block !important; }
   .sidebar {
     position: relative;
@@ -650,6 +638,7 @@ tr:hover td {
 .wp-overview-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 .wp-metric-card,.wp-overview-panel{min-width:0;padding:21px;border:1px solid #e9eaf1;border-radius:17px;background:#fff;box-shadow:0 3px 14px rgba(34,43,80,.035)}
 .wp-metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#747c95;font-size:12px;font-weight:650}
+.wp-metric-symbol svg{width:17px;height:17px;display:block}
 .wp-metric-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:#f0f2ff;color:#5968ce;font-size:17px}
 .wp-metric-card strong{display:block;margin:17px 0 5px;color:#20243a;font-size:32px;font-weight:750;letter-spacing:-1px}
 .wp-metric-card small{color:#8a90a4;font-size:11px}
@@ -674,10 +663,6 @@ tr:hover td {
 @media(max-width:900px){.wp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.wp-overview-hero{align-items:flex-start;flex-direction:column;padding:23px}.wp-overview-hero h2{font-size:23px}.wp-overview-bottom{grid-template-columns:1fr}.wp-overview-footer{flex-direction:column}}
 
-</style>
-
-
-<style id="workpilot-3-command-centre">
 .wp3-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:26px;margin:0 0 20px;border:1px solid #e6eaf5;border-radius:20px;background:linear-gradient(120deg,#f7f9ff,#f0f7ff)}
 .wp3-welcome h2{font-size:25px;letter-spacing:-.7px;margin:7px 0;color:#172554}
 .wp3-welcome p{margin:0;color:#64748b;font-size:13px}
@@ -685,7 +670,12 @@ tr:hover td {
 .wp3-refresh,.wp3-text-button{border:1px solid #dce4f5;background:#fff;color:#354a91;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 .wp3-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .wp3-metric,.wp3-panel{background:#fff;border:1px solid #e8ecf4;border-radius:16px;padding:19px;box-shadow:0 4px 16px rgba(28,46,90,.035);min-width:0}
-.wp3-metric-top{display:flex;gap:8px;align-items:center;color:#64748b;font-size:12px;font-weight:650}
+.wp3-metric-top{display:flex;gap:9px;align-items:center;color:#64748b;font-size:12px;font-weight:650}
+.wp3-metric-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:#eef2ff;color:#5267c9}
+.wp3-metric-icon svg{width:17px;height:17px;display:block}
+.wp3-metric-icon.attention{background:#fff4e8;color:#c47b27}
+.wp3-metric-icon.customers{background:#eaf8f3;color:#27866a}
+.wp3-metric-icon.appointments{background:#edf5ff;color:#3979bd}
 .wp3-metric strong{display:block;font-size:30px;letter-spacing:-1px;color:#172554;margin:14px 0 5px}
 .wp3-metric small,.wp3-footer-note,.wp3-updated{color:#8290a7;font-size:11px}
 .wp3-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:17px}
@@ -714,11 +704,6 @@ tr:hover td {
 .wp3-bar-track span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8297e5,#69b6ce)}
 @media(max-width:900px){.wp3-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wp3-grid{grid-template-columns:1fr}.wp3-welcome{align-items:flex-start;flex-direction:column}.wp3-metrics{gap:9px}.wp3-metric{padding:14px}.wp3-metric strong{font-size:25px}}
-</style>
-
-</head>
-
-<style id="workpilot-2-design-layer">
 
 /* WORKPILOT 2.0 ? BUSINESS WORKSPACE */
 :root {
@@ -1023,13 +1008,6 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
   .wp-overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
-  .sidebar { width: 66px; padding: 20px 8px; overflow: hidden; }
-  .sidebar .logo { padding: 5px 7px 30px; font-size: 0; }
-  .sidebar .logo span { font-size: 23px; }
-  .nav-label, .nav button span, .logout { display: none; }
-  .nav button { justify-content: center; padding: 0; }
-  .nav-icon { width: 20px; height: 20px; }
-  .main { width: calc(100% - 66px); margin-left: 66px; }
   .topbar { min-height: 64px; padding: 12px 16px; }
   .content { padding: 23px 15px 38px; }
   .heading { align-items: flex-start; flex-wrap: wrap; }
@@ -1052,8 +1030,19 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
-
 </style>
+
+
+
+
+
+
+
+
+
+</head>
+
+
 
 <body>
 
@@ -1124,28 +1113,28 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
     <div class="wp-live-indicator"><span></span> Live business data</div>
   </section>
   <section class="wp-overview-metrics">
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalRequests">?</strong><small id="wpOpenRequests">Loading requests</small></article>
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalCustomers">?</strong><small>Customer records</small></article>
-    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol">?</span></div><strong id="wpTotalAppointments">?</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
-    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol">?</span></div><strong id="wpNeedsAttention">?</strong><small>Requests and appointments awaiting action</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Repair requests</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><strong id="wpTotalRequests">—</strong><small id="wpOpenRequests">Loading requests</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Customers</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><strong id="wpTotalCustomers">—</strong><small>Customer records</small></article>
+    <article class="wp-metric-card"><div class="wp-metric-top"><span>Appointments</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></span></div><strong id="wpTotalAppointments">—</strong><small id="wpConfirmedAppointments">Loading appointments</small></article>
+    <article class="wp-metric-card wp-attention-card"><div class="wp-metric-top"><span>Needs attention</span><span class="wp-metric-symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg></span></div><strong id="wpNeedsAttention">—</strong><small>Requests and appointments awaiting action</small></article>
   </section>
   <section class="wp-overview-bottom">
     <article class="wp-overview-panel">
       <div class="wp-panel-heading"><div><span class="wp-eyebrow">YOUR WORK QUEUE</span><h3>Request status</h3></div><button type="button" class="wp-text-action" onclick="showPage('requests')">View requests</button></div>
       <div class="wp-status-list">
-        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">?</strong></div>
-        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">?</strong></div>
-        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">?</strong></div>
-        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">?</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Pending review</span><strong id="wpPendingRequests">—</strong></div>
+        <div><span><i class="wp-status-dot review"></i>In review</span><strong id="wpInReviewRequests">—</strong></div>
+        <div><span><i class="wp-status-dot quoted"></i>Quotation issued</span><strong id="wpQuotedRequests">—</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Completed</span><strong id="wpCompletedRequests">—</strong></div>
       </div>
     </article>
     <article class="wp-overview-panel">
       <div class="wp-panel-heading"><div><span class="wp-eyebrow">SCHEDULE</span><h3>Appointment status</h3></div><button type="button" class="wp-text-action" onclick="showPage('appointments')">View schedule</button></div>
       <div class="wp-status-list">
-        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">?</strong></div>
-        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">?</strong></div>
-        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">?</strong></div>
-        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">?</strong></div>
+        <div><span><i class="wp-status-dot review"></i>Proposed</span><strong id="wpProposedAppointments">—</strong></div>
+        <div><span><i class="wp-status-dot confirmed"></i>Confirmed</span><strong id="wpConfirmedAppointmentsCount">—</strong></div>
+        <div><span><i class="wp-status-dot pending"></i>Declined</span><strong id="wpDeclinedAppointments">—</strong></div>
+        <div><span><i class="wp-status-dot completed"></i>Cancelled</span><strong id="wpCancelledAppointments">—</strong></div>
       </div>
     </article>
   </section>
@@ -1621,86 +1610,144 @@ function renderServiceRequests(loading = false, error = "") {
 // WORKPILOT_CREATE_REQUEST_V1
 function createRequestForm() {
   const panel = requestElement("section", "new-request-panel");
-  panel.appendChild(requestElement("h3", "", "+ New repair request"));
+  panel.appendChild(requestElement("h3", "", "Create repair request"));
   panel.appendChild(requestElement("p", "request-meta",
-    "Create a real request for this business. Customer and service links are optional."
+    "Create a request and optionally link an existing customer and service."
   ));
 
   const form = requestElement("form");
+  const customerLabel = requestElement("label", "", "Customer (optional)");
+  const customerSelect = requestElement("select");
+  const noCustomer = requestElement("option");
+  noCustomer.value = "";
+  noCustomer.textContent = "No linked customer";
+  customerSelect.appendChild(noCustomer);
+  customerLabel.appendChild(customerSelect);
+
+  const serviceLabel = requestElement("label", "", "Service (optional)");
+  const serviceSelect = requestElement("select");
+  const noService = requestElement("option");
+  noService.value = "";
+  noService.textContent = "No linked service";
+  serviceSelect.appendChild(noService);
+  serviceLabel.appendChild(serviceSelect);
+
   const titleLabel = requestElement("label", "", "Request title");
   const title = requestElement("input");
   title.type = "text";
   title.required = true;
   title.minLength = 3;
   title.maxLength = 200;
-  title.placeholder = "Example: Washing Machine Repair";
+  title.placeholder = "Example: Washing machine not draining";
+  titleLabel.appendChild(title);
 
-  const serviceLabel = requestElement("label", "", "Link a service (optional)");
-  const serviceSelect = requestElement("select");
-  const noService = requestElement("option");
-  noService.value = "";
-  noService.textContent = "No linked service";
-  serviceSelect.appendChild(noService);
-  if (selectedBusiness) {
-    api(`/api/v1/businesses/${encodeURIComponent(selectedBusiness.id)}/services/`)
-      .then(services => (Array.isArray(services) ? services : []).forEach(service => {
-        const option = requestElement("option");
-        option.value = service.id;
-        option.textContent = service.name;
-        serviceSelect.appendChild(option);
-      }))
-      .catch(error => console.warn("Could not load services:", error));
-  }
   const descriptionLabel = requestElement("label", "", "Problem description");
   const description = requestElement("textarea");
   description.maxLength = 5000;
   description.placeholder = "Describe the customer's repair problem...";
+  descriptionLabel.appendChild(description);
 
   const dateLabel = requestElement("label", "", "Preferred date (optional)");
   const date = requestElement("input");
   date.type = "date";
+  dateLabel.appendChild(date);
 
   const submit = requestElement("button", "", "Create request");
   submit.type = "submit";
   const message = requestElement("div", "request-meta");
+  message.setAttribute("role", "status");
 
-  titleLabel.appendChild(title);
-  serviceLabel.appendChild(serviceSelect);
-  descriptionLabel.appendChild(description);
-  dateLabel.appendChild(date);
-  form.append(titleLabel, serviceLabel, descriptionLabel, dateLabel, submit, message);
+  form.append(
+    customerLabel,
+    serviceLabel,
+    titleLabel,
+    descriptionLabel,
+    dateLabel,
+    submit,
+    message
+  );
+
+  const businessId = selectedBusiness.id;
+  let requestOptionsLoaded = false;
+
+  submit.disabled = true;
+  message.textContent = "Loading customer and service choices...";
+
+  (async () => {
+    const results = await Promise.allSettled([
+      api(`/api/v1/businesses/${encodeURIComponent(businessId)}/customers/`),
+      api(`/api/v1/businesses/${encodeURIComponent(businessId)}/services/`)
+    ]);
+
+    if (results[0].status === "fulfilled" && Array.isArray(results[0].value)) {
+      results[0].value.forEach(customer => {
+        const option = requestElement("option");
+        option.value = customer.id;
+        option.textContent =
+          customer.name || customer.full_name || customer.email || "Customer";
+        customerSelect.appendChild(option);
+      });
+    } else {
+      message.textContent = "Customer choices could not be loaded.";
+    }
+
+    if (results[1].status === "fulfilled" && Array.isArray(results[1].value)) {
+      results[1].value.forEach(service => {
+        const option = requestElement("option");
+        option.value = service.id;
+        option.textContent = service.name || service.title || "Service";
+        serviceSelect.appendChild(option);
+      });
+    } else {
+      message.textContent += " Service choices could not be loaded.";
+    }
+    message.textContent = message.textContent.replace(
+      "Loading customer and service choices...", ""
+    ).trim();
+  })().finally(() => {
+    requestOptionsLoaded = true;
+    submit.disabled = false;
+  });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!title.value.trim() || title.value.trim().length < 3) {
+
+    if (!requestOptionsLoaded) {
+      message.textContent = "Please wait while customer and service choices load.";
+      return;
+    }
+
+    if (title.value.trim().length < 3) {
       message.textContent = "Please enter a title with at least 3 characters.";
       return;
     }
 
-    const body = {
+    const payload = {
       title: title.value.trim(),
       description: description.value.trim() || null,
-      service_id: serviceSelect.value || null
+      customer_id: customerSelect.value || null,
+      service_id: serviceSelect.value || null,
+      preferred_date: date.value || null
     };
-    if (date.value) body.preferred_date = date.value;
 
     submit.disabled = true;
     submit.textContent = "Creating...";
     message.textContent = "Saving request...";
 
     try {
-      const businessId = encodeURIComponent(selectedBusiness.id);
-      await api(`/api/v1/businesses/${businessId}/requests/`, {
+      await api(`/api/v1/businesses/${encodeURIComponent(businessId)}/requests/`, {
         method: "POST",
-        body: JSON.stringify(body)
+        body: JSON.stringify(payload)
       });
-      alert("Repair request created successfully.");
+
+      message.textContent = "Repair request created successfully.";
+      form.reset();
       requestSearch = "";
       requestFilter = "all";
       await loadServiceRequests();
     } catch (error) {
       if (error.message !== "Session expired") {
-        message.textContent = error.message;
+        message.textContent = "Could not create request: " + error.message;
       }
     } finally {
       submit.disabled = false;
@@ -2422,7 +2469,7 @@ async function loadAnalytics() {
       <div><span class="wp3-eyebrow">BUSINESS INSIGHTS</span>
       <h2>Analytics</h2><p>Understand request and appointment activity.</p></div>
     </section>
-    <section class="wp3-panel"><p class="wp3-empty">Loading your business analytics?</p></section>`;
+    <section class="wp3-panel"><p class="wp3-empty">Loading your business analytics...</p></section>`;
 
   try {
     const businessId = encodeURIComponent(selectedBusiness.id);
@@ -2529,9 +2576,16 @@ function renderLiveOverview() {
     .sort((a, b) => new Date(a.proposed_start_at || 0) - new Date(b.proposed_start_at || 0))
     .slice(0, 5);
 
-  const metric = (label, value, note, id, icon) => `
+  const metricIcons = {
+    requests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    attention: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16h.01"/></svg>',
+    customers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    appointments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg>'
+  };
+
+  const metric = (label, value, note, id, icon, tone = "") => `
     <article class="wp3-metric">
-      <div class="wp3-metric-top"><span>${icon}</span><span>${label}</span></div>
+      <div class="wp3-metric-top"><span class="wp3-metric-icon ${tone}">${metricIcons[icon]}</span><span>${label}</span></div>
       <strong id="${id}">${value}</strong>
       <small>${note}</small>
     </article>`;
@@ -2547,10 +2601,10 @@ function renderLiveOverview() {
     </section>
 
     <section class="wp3-metrics">
-      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "REQ")}
-      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "!")}
-      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "CUS")}
-      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "CAL")}
+      ${metric("Total requests", requests.length, `${pending} awaiting action`, "wpTotalRequests", "requests")}
+      ${metric("Needs attention", attention, "Requests and proposed appointments", "wpNeedsAttention", "attention", "attention")}
+      ${metric("Customers", customers.length, "Customer records", "wpTotalCustomers", "customers", "customers")}
+      ${metric("Appointments", appointments.length, `${confirmed} confirmed`, "wpTotalAppointments", "appointments", "appointments")}
     </section>
 
     <div class="wp3-grid">
@@ -2633,7 +2687,7 @@ function renderLiveOverview() {
 async function loadLiveOverview(){
   if(!selectedBusiness)return;
   const updated=document.getElementById("wpOverviewUpdated");
-  if(updated)updated.textContent="Loading live business data?";
+  if(updated)updated.textContent="Loading live business data...";
   await Promise.allSettled([loadServiceRequests(),loadAppointments(),loadCustomers()]);
   renderLiveOverview();
 }
@@ -2689,7 +2743,9 @@ function showPage(page) {
     renderCustomers(false);
     loadCustomers();
     return;
-  }  if (page === "services") {
+  }
+
+  if (page === "services") {
     loadServices();
     return;
   }
@@ -2741,289 +2797,6 @@ async function getWorkpilotServiceForRequest(request) {
   }
   return workpilotServiceCache.find(service => service.id === request.service_id) || null;
 }
-
-// WORKPILOT_REQUESTS_UI_V1
-const workpilotOriginalShowPage = showPage;
-
-showPage = function(page) {
-    workpilotOriginalShowPage(page);
-    if (page === "requests") loadBusinessRequests();
-};
-
-async function loadBusinessRequests() {
-    const target = $("otherContent");
-    target.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-            <div>
-                <h2>Incoming repair requests</h2>
-                <p class="muted">Live requests received by your business.</p>
-            </div>
-            <button class="primary" id="refreshBusinessRequests">Refresh</button>
-        </div>
-        <div id="businessRequestList" style="margin-top:20px">Loading requests...</div>
-    `;
-
-    $("refreshBusinessRequests").addEventListener("click", loadBusinessRequests);
-
-    const list = $("businessRequestList");
-
-    try {
-        const requests = await api(
-            `/api/v1/businesses/${selectedBusiness.id}/requests/`
-        );
-
-        list.innerHTML = "";
-
-        if (!requests.length) {
-            list.textContent = "No repair requests yet. New requests will appear here.";
-            list.className = "empty";
-            return;
-        }
-
-        requests.forEach(request => {
-            const card = document.createElement("div");
-            card.className = "card";
-            card.style.marginBottom = "14px";
-
-            const title = document.createElement("h2");
-            title.textContent = request.title;
-
-            const status = document.createElement("p");
-            status.textContent = "Status: " + request.status;
-
-            const description = document.createElement("p");
-            description.className = "muted";
-            description.textContent = request.description || "No description provided.";
-
-            const date = document.createElement("p");
-            date.className = "muted";
-            date.textContent = "Preferred date: " + (request.preferred_date || "Not specified");
-
-
-            const actions = document.createElement("div");
-            actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:15px";
-
-            const review = document.createElement("button");
-            review.className = "primary";
-            review.textContent = "Mark in review";
-            review.disabled = request.status !== "pending";
-            review.addEventListener("click", async () => {
-                try {
-                    await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}`, {
-                        method: "PATCH",
-                        body: JSON.stringify({status: "in_review"})
-                    });
-                    await loadBusinessRequests();
-                } catch (error) {
-                    alert(error.message);
-                }
-            });
-
-            const quote = document.createElement("button");
-            quote.className = "primary";
-            quote.textContent = "Issue quotation";
-            quote.disabled = !["pending", "in_review"].includes(request.status);
-            quote.addEventListener("click", async () => {
-                try {
-                    const service = await getWorkpilotServiceForRequest(request);
-                    const currency = service?.currency || "INR";
-                    const suggestion = service?.base_price == null ? "" : String(service.base_price);
-                    const promptText = suggestion
-                        ? `Suggested base price: ${currency} ${suggestion} (editable). Enter final quotation amount:`
-                        : `Enter quotation amount in ${currency}:`;
-                    const amount = prompt(promptText, suggestion);
-                    if (amount === null) return;
-                    const value = Number(amount.trim());
-                    if (!Number.isFinite(value) || value < 0 || !/^\d+(\.\d{1,2})?$/.test(amount.trim())) {
-                        alert("Enter a valid non-negative amount with up to two decimal places.");
-                        return;
-                    }
-                    const notes = prompt("Quotation notes (optional):") || "";
-                    await api(`/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}`, {
-                        method: "PATCH",
-                        body: JSON.stringify({status:"quoted", quoted_amount:value, quote_currency:currency, quote_notes:notes})
-                    });
-                    await loadBusinessRequests();
-                } catch (error) {
-                    alert("Could not prepare quotation: " + error.message);
-                }
-            });
-
-
-                        const schedule = document.createElement("button");
-            schedule.className = "primary";
-            schedule.textContent = "Schedule appointment";
-            schedule.disabled = request.status !== "accepted";
-            schedule.addEventListener("click", async () => {
-                const startAt = prompt(
-                    "Appointment date and time (YYYY-MM-DDTHH:MM):",
-                    new Date(Date.now() + 86400000).toISOString().slice(0, 16)
-                );
-                if (!startAt) return;
-                const parsedDate = new Date(startAt);
-                if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
-                    alert("Please enter a valid future date and time.");
-                    return;
-                }
-                let suggestedDuration = 60;
-                try {
-                    const linkedService = await getWorkpilotServiceForRequest(request);
-                    if (Number.isInteger(Number(linkedService?.duration_minutes))) suggestedDuration = Number(linkedService.duration_minutes);
-                } catch (error) {
-                    alert("Could not load the linked service duration: " + error.message);
-                    return;
-                }
-                const duration = Number(prompt("Appointment duration in minutes (suggested from service; editable):", String(suggestedDuration)));
-                if (!Number.isInteger(duration) || duration < 15 || duration > 480) {
-                    alert("Duration must be between 15 and 480 minutes.");
-                    return;
-                }
-                const notes = prompt("Appointment notes (optional):") || "";
-                try {
-                    await api(
-                        `/api/v1/businesses/${selectedBusiness.id}/requests/${request.id}/appointment`,
-                        {
-                            method: "POST",
-                            body: JSON.stringify({
-                                proposed_start_at: parsedDate.toISOString(),
-                                duration_minutes: duration,
-                                business_notes: notes
-                            })
-                        }
-                    );
-                    alert("Appointment proposed. The customer can now confirm or decline it.");
-                    await loadBusinessRequests();
-                    await loadAppointments();
-                } catch (error) {
-                    alert(error.message);
-                }
-            });
-            actions.append(schedule);
-
-            actions.append(review, quote);
-            card.append(title, status, description, date, actions);
-
-            list.appendChild(card);
-        });
-    } catch (error) {
-        list.textContent = "Could not load requests: " + error.message;
-        list.className = "error";
-    }
-}
-
-
-// WORKPILOT_CREATE_REQUEST_UI_V1
-const workpilotOriginalLoadRequests = loadBusinessRequests;
-
-loadBusinessRequests = async function() {
-  await workpilotOriginalLoadRequests();
-
-  const host = $("otherContent");
-  if (!host || !selectedBusiness) return;
-  if (document.getElementById("wpCreateRequestForm")) return;
-
-  const panel = document.createElement("section");
-  panel.className = "card";
-  panel.style.marginBottom = "18px";
-
-  panel.innerHTML = `
-    <h3>Create repair request</h3>
-    <form id="wpCreateRequestForm">
-      <label>Customer</label>
-      <select id="wpRequestCustomer">
-        <option value="">Select customer (optional)</option>
-      </select>
-
-      <label>Service</label>
-      <select id="wpRequestService">
-        <option value="">Select service (optional)</option>
-      </select>
-
-      <label>Request title</label>
-      <input id="wpRequestTitle" required minlength="3" maxlength="200"
-        placeholder="e.g. Washing machine not draining">
-
-      <label>Issue description</label>
-      <textarea id="wpRequestDescription" maxlength="5000"
-        placeholder="Describe the customer's issue"></textarea>
-
-      <label>Preferred date</label>
-      <input id="wpRequestDate" type="date">
-
-      <button type="submit">Create request</button>
-      <p id="wpRequestMessage" role="status"></p>
-    </form>
-  `;
-
-  host.prepend(panel);
-
-  const customerSelect = $("wpRequestCustomer");
-  const serviceSelect = $("wpRequestService");
-
-  const addOptions = (select, items, labelFn) => {
-    (Array.isArray(items) ? items : []).forEach(item => {
-      const option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = labelFn(item);
-      select.appendChild(option);
-    });
-  };
-
-  try {
-    const [customers, services] = await Promise.all([
-      api(`/api/v1/businesses/${selectedBusiness.id}/customers/`),
-      api(`/api/v1/businesses/${selectedBusiness.id}/services/`)
-    ]);
-
-    addOptions(
-      customerSelect,
-      customers,
-      x => x.name || x.full_name || x.email || "Customer"
-    );
-
-    addOptions(
-      serviceSelect,
-      services,
-      x => x.name || x.title || "Service"
-    );
-  } catch (e) {
-    $("wpRequestMessage").textContent =
-      "Could not load customer/service choices: " + e.message;
-  }
-
-  $("wpCreateRequestForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const message = $("wpRequestMessage");
-
-    const payload = {
-      title: $("wpRequestTitle").value.trim(),
-      description: $("wpRequestDescription").value.trim() || null,
-      customer_id: customerSelect.value || null,
-      service_id: serviceSelect.value || null,
-      preferred_date: $("wpRequestDate").value || null
-    };
-
-    message.textContent = "Creating request...";
-
-    try {
-      await api(
-        `/api/v1/businesses/${selectedBusiness.id}/requests/`,
-        {
-          method: "POST",
-          body: JSON.stringify(payload)
-        }
-      );
-
-      message.textContent = "Repair request created successfully.";
-      $("wpCreateRequestForm").reset();
-      await workpilotOriginalLoadRequests();
-
-    } catch (e) {
-      message.textContent = "Could not create request: " + e.message;
-    }
-  });
-};
 
 </script>
 </body>
