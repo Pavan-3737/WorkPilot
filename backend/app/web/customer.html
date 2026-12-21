@@ -592,9 +592,16 @@ $("findBtn").onclick = async () => {
 
   $("businessMessage").textContent = "Searching businesses...";
   try {
-    const results = await api(
+    const responseData = await api(
       "/api/v1/businesses/public/search?q=" + encodeURIComponent(query)
     );
+    const results = Array.isArray(responseData)
+      ? responseData
+      : (Array.isArray(responseData?.value)
+          ? responseData.value
+          : Array.isArray(responseData?.items)
+            ? responseData.items
+            : []);
 
     if (!results.length) {
       $("businessMessage").textContent =
