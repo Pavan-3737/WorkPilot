@@ -534,7 +534,7 @@ $("logoutBtn").onclick = () => {
 
 async function loadBusinessServices() {
   const select = $("requestService");
-  select.innerHTML = '<option value="">Other / not listed</option>';
+  select.innerHTML = '<option value="en">English</option>' + '<option value="kn">&#3221;&#3240;&#3277;&#3240;&#3233;</option>' + '<option value="hi">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</option>';
   try {
     const services = await api(
       "/api/v1/businesses/public/" +
