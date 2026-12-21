@@ -2556,6 +2556,8 @@ async function loadAnalytics() {
       <section class="wp3-metrics">
         <article class="wp3-metric"><div class="wp3-metric-top">Quoted value</div>
           <strong>${money(data.quoted_value_inr)}</strong><small>Total quotation value recorded</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Accepted quote value</div>
+          <strong>${money(Math.max(0, (Number(data.quoted_value_inr) || 0) - (Number(data.completed_quoted_value_inr) || 0)))}</strong><small>Accepted requests awaiting completion</small></article>
         <article class="wp3-metric"><div class="wp3-metric-top">Completed quote value</div>
           <strong>${money(data.completed_quoted_value_inr)}</strong><small>Value associated with completed requests</small></article>
       </section>
