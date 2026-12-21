@@ -2944,6 +2944,32 @@ function renderBusinessDetails(messageText = "") {
   const slug = wpField("Public business URL slug", "text", selectedBusiness.slug || "");
   slug.disabled = true;
 
+  const customerLink = document.createElement("input");
+  customerLink.type = "url";
+  customerLink.readOnly = true;
+  customerLink.value = window.location.origin + "/customer?business=" + encodeURIComponent(selectedBusiness.slug);
+  customerLink.setAttribute("aria-label", "Shareable customer portal link");
+
+  const shareButton = document.createElement("button");
+  shareButton.type = "button";
+  shareButton.className = "wp-team-primary";
+  shareButton.textContent = "Copy Customer Link";
+
+  const shareStatus = document.createElement("p");
+  shareStatus.className = "muted";
+  shareStatus.setAttribute("role", "status");
+
+  shareButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(customerLink.value);
+      shareStatus.textContent = "Customer link copied successfully.";
+    } catch (error) {
+      customerLink.focus();
+      customerLink.select();
+      shareStatus.textContent = "Select and copy the link above.";
+    }
+  });
+
   const status = document.createElement("p");
   status.className = "muted";
   status.setAttribute("role", "status");
@@ -2961,6 +2987,9 @@ function renderBusinessDetails(messageText = "") {
     phone.parentElement,
     address.parentElement,
     slug.parentElement,
+    customerLink,
+    shareButton,
+    shareStatus,
     status,
     submit
   );

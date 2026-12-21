@@ -937,6 +937,13 @@ document.querySelectorAll("[data-customer-target]").forEach(button => {
 });
 
 $("refreshBtn").onclick = loadRequests;
+
+// Automatically open the business supplied in a shared customer link.
+const sharedBusinessSlug = new URLSearchParams(window.location.search).get("business");
+if (sharedBusinessSlug) {
+  $("businessMessage").textContent = "Opening your business...";
+  selectPublicBusiness({slug: sharedBusinessSlug});
+}
 </script>
 </body>
 </html>
