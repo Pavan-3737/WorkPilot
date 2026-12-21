@@ -2561,11 +2561,33 @@ async function loadAnalytics() {
         <article class="wp3-metric"><div class="wp3-metric-top">Completed quote value</div>
           <strong>${money(data.completed_quoted_value_inr)}</strong><small>Value associated with completed requests</small></article>
       </section>
+      <section class="wp3-metrics">
+        <article class="wp3-metric"><div class="wp3-metric-top">Quote acceptance rate</div>
+          <strong>${data.quote_acceptance_rate_percent == null ? "\u2014" : `${data.quote_acceptance_rate_percent}%`}</strong>
+          <small>${Number(data.quote_acceptance_decisions || 0)} accepted or declined decisions</small></article>
+        <article class="wp3-metric"><div class="wp3-metric-top">Appointment confirmation rate</div>
+          <strong>${data.appointment_confirmation_rate_percent == null ? "\u2014" : `${data.appointment_confirmation_rate_percent}%`}</strong>
+          <small>${Number(data.appointment_confirmation_decisions || 0)} confirmed or declined decisions</small></article>
+      </section>
       <div class="wp3-grid">
+        <section class="wp3-panel">
+          <h3>Repair requests \u00b7 Last 6 months</h3>
+          ${(Array.isArray(data.monthly_requests) && data.monthly_requests.length)
+            ? (() => {
+                const rows = data.monthly_requests;
+                const max = Math.max(1, ...rows.map(row => Number(row.count) || 0));
+                return rows.map(row => `
+                  <div class="wp3-bar-row">
+                    <div><span>${String(row.month)}</span><strong>${Number(row.count) || 0}</strong></div>
+                    <div class="wp3-bar-track"><span style="width:${Math.max(0, (Number(row.count) || 0) / max * 100)}%"></span></div>
+                  </div>`).join("");
+              })()
+            : `<p class="wp3-empty">No monthly request data available.</p>`}
+        </section>
         ${chart("Repair request status", requestData)}
         ${chart("Appointment status", appointmentData)}
       </div>
-      <p class="wp3-updated">Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.</p>
+      <p class="wp3-updated">Rates use recorded decisions only. Requests or appointments still awaiting a decision are excluded. Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.</p>
     `;
 
     $("wp3AnalyticsRefresh")?.addEventListener("click", () => loadAnalytics());
