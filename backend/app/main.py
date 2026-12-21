@@ -11,6 +11,7 @@ from backend.app.api.services import router as services_router
 from backend.app.api.customers import router as customers_router
 from backend.app.api.service_requests import customer_router as customer_service_requests_router, router as service_requests_router
 from backend.app.api.analytics import router as analytics_router
+from backend.app.api.help_chat import router as help_chat_router
 
 
 settings = get_settings()
@@ -29,6 +30,7 @@ app.include_router(customers_router)
 app.include_router(service_requests_router)
 app.include_router(customer_service_requests_router)
 app.include_router(analytics_router)
+app.include_router(help_chat_router)
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)
@@ -82,3 +84,11 @@ def customer_portal():
 def business_dashboard():
     dashboard_file = Path(__file__).parent / "web" / "dashboard.html"
     return FileResponse(dashboard_file, media_type="text/html")
+
+
+@app.get("/help-chat.js", include_in_schema=False)
+def help_chat_javascript():
+    return FileResponse(
+        Path(__file__).parent / "web" / "help-chat.js",
+        media_type="application/javascript",
+    )
