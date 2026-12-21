@@ -4144,9 +4144,9 @@ async function getWorkpilotServiceForRequest(request) {
   select.id = "wp-language-picker";
   select.setAttribute("aria-label", "Choose language");
   select.style.cssText =
-    "position:fixed;top:12px;right:14px;z-index:99999;padding:9px 12px;" +
+    "position:relative;top:auto;right:auto;z-index:100;padding:6px 9px;" +
     "border:1px solid #cbd5e1;border-radius:9px;background:white;color:#1e293b;" +
-    "font-size:14px;box-shadow:0 2px 8px #0001";
+    "font-size:13px;box-shadow:0 1px 4px #0001;margin:8px 12px 8px auto;max-width:120px;";
 
   select.innerHTML =
     '<option value="en">English</option>' +
@@ -4189,7 +4189,8 @@ async function getWorkpilotServiceForRequest(request) {
   }
 
   select.addEventListener("change", translatePage);
-  document.body.appendChild(select);
+  const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
+  host.appendChild(select);
   translatePage();
 })();
 </script>
