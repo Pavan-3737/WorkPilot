@@ -2525,6 +2525,37 @@ async function loadAnalytics() {
 
     const requestData = data.requests || {};
     const appointmentData = data.appointments || {};
+    const actionItems = [
+      {
+        count: Number(requestData.pending || 0),
+        title: "Review pending requests",
+        detail: "Customer requests awaiting initial review.",
+        page: "requests",
+        button: "Open requests"
+      },
+      {
+        count: Number(requestData.in_review || 0),
+        title: "Continue request reviews",
+        detail: "Requests currently marked as in review.",
+        page: "requests",
+        button: "View requests"
+      },
+      {
+        count: Number(requestData.quoted || 0),
+        title: "Check outstanding quotes",
+        detail: "Quotes awaiting a customer decision.",
+        page: "requests",
+        button: "View quotes"
+      },
+      {
+        count: Number(appointmentData.proposed || 0),
+        title: "Check proposed appointments",
+        detail: "Appointment proposals awaiting a response.",
+        page: "appointments",
+        button: "View appointments"
+      }
+    ].filter(item => item.count > 0);
+
     const money = value => "\u20B9" + Number(value || 0).toLocaleString("en-IN", {
       maximumFractionDigits: 0
     });
@@ -2569,6 +2600,23 @@ async function loadAnalytics() {
           <strong>${data.appointment_confirmation_rate_percent == null ? "\u2014" : `${data.appointment_confirmation_rate_percent}%`}</strong>
           <small>${Number(data.appointment_confirmation_decisions || 0)} confirmed or declined decisions</small></article>
       </section>
+      <section class="wp3-panel" style="margin-bottom:17px">
+        <span class="wp3-eyebrow">NEXT STEPS</span>
+        <h3>Actionable business insights</h3>
+        ${actionItems.length
+          ? `<div class="wp3-metrics">
+              ${actionItems.map(item => `
+                <article class="wp3-metric">
+                  <div class="wp3-metric-top">${item.title}</div>
+                  <strong>${item.count}</strong>
+                  <small>${item.detail}</small>
+                  <button class="wp3-refresh" type="button"
+                    data-analytics-page="${item.page}"
+                    style="margin-top:12px">${item.button}</button>
+                </article>`).join("")}
+            </div>`
+          : `<p class="wp3-empty">No pending request or proposed-appointment actions are recorded right now.</p>`}
+      </section>
       <div class="wp3-grid">
         <section class="wp3-panel">
           <h3>Repair requests \u00b7 Last 6 months</h3>
@@ -2591,6 +2639,9 @@ async function loadAnalytics() {
     `;
 
     $("wp3AnalyticsRefresh")?.addEventListener("click", () => loadAnalytics());
+    root.querySelectorAll("[data-analytics-page]").forEach(button => {
+      button.addEventListener("click", () => showPage(button.dataset.analyticsPage));
+    });
   } catch (error) {
     root.innerHTML = `
       <section class="wp3-panel">
