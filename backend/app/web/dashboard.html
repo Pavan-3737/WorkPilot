@@ -1762,8 +1762,61 @@ function showBusinessChooser() {
   $("businessError").textContent = "";
 }
 
+
+function getBusinessWorkspaceConfig(type) {
+  const value = String(type || "").toLowerCase();
+
+  if (/cloth|wear|fashion|handcraft|handicraft|retail|shop|gift|electronic|jewel|boutique/.test(value)) {
+    return {
+      request: "Customer enquiries",
+      requestDescription: "Manage customer questions and purchase enquiries.",
+      services: "Products & offerings"
+    };
+  }
+
+  if (/food|grocery|restaurant|cafe|bakery|catering|supermarket/.test(value)) {
+    return {
+      request: "Customer enquiries",
+      requestDescription: "Manage customer questions and item enquiries.",
+      services: "Menu & offerings"
+    };
+  }
+
+  if (/salon|spa|clinic|appointment|booking|beauty/.test(value)) {
+    return {
+      request: "Service enquiries",
+      requestDescription: "Manage customer enquiries about your services.",
+      services: "Services"
+    };
+  }
+
+  if (/professional|consult|agency|freelanc|account|legal|design|education|training/.test(value)) {
+    return {
+      request: "Client enquiries",
+      requestDescription: "Manage enquiries from your clients.",
+      services: "Professional services"
+    };
+  }
+
+  return {
+    request: "Repair requests",
+    requestDescription: "Manage customer repair enquiries and service requests.",
+    services: "Services"
+  };
+}
+
+function configureBusinessWorkspace(business) {
+  const config = getBusinessWorkspaceConfig(business.business_type);
+  const requestLabel = document.querySelector('.nav button[data-page="requests"] span');
+  const servicesLabel = document.querySelector('.nav button[data-page="services"] span');
+
+  if (requestLabel) requestLabel.textContent = config.request;
+  if (servicesLabel) servicesLabel.textContent = config.services;
+}
+
 function selectBusiness(business) {
   selectedBusiness = business;
+  configureBusinessWorkspace(business);
   $("businessChooser").classList.add("hidden");
   $("dashboardPage").classList.remove("hidden");
   $("topBusiness").textContent = business.name;
@@ -4308,12 +4361,13 @@ function showPage(page) {
   $("overviewContent").classList.toggle("hidden", page !== "overview");
   $("otherContent").classList.toggle("hidden", page === "overview");
 
+  const workspace = getBusinessWorkspaceConfig(selectedBusiness?.business_type);
   const pages = {
-    requests: ["Repair requests", "Manage customer repair enquiries and service requests."],
+    requests: [workspace.request, workspace.requestDescription],
     appointments: ["Appointments", "Manage appointments and review appointment history."],
-    analytics: ["Analytics", "Track live requests, appointments and quotation values."],
+    analytics: ["Analytics", "Track live business activity."],
     customers: ["Customers", "View and manage your customer relationships."],
-    services: ["Services", "Manage the services your business offers."],
+    services: [workspace.services, "Manage the offerings your business provides."],
     team: ["Team", "Manage your business team members."],
     business: ["Business details", "Your selected business workspace."]
   };
