@@ -26,6 +26,7 @@ def register_user(db: Session, user_data: UserCreate) -> User:
         full_name=user_data.full_name,
         email=email,
         password_hash=hash_password(user_data.password),
+        is_verified=True,
     )
 
     db.add(user)
@@ -60,6 +61,4 @@ def authenticate_user(
     if not user.is_active:
         return None
 
-    if not user.is_verified:
-        return None
     return user

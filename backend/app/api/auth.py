@@ -37,17 +37,6 @@ def register(
 ):
     try:
         user = register_user(db, user_data)
-        token = create_verification_token(db, user)
-        subject, html = build_verification_email(user.full_name, token)
-
-        try:
-            send_email(user.email, subject, html)
-        except EmailDeliveryError:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Account created, but verification email could not be sent. Please try again later.",
-            )
-
         return user
     except EmailAlreadyRegistered:
         raise HTTPException(
