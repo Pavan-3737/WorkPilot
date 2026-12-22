@@ -2659,6 +2659,240 @@ function wpButton(label, callback) {
   return b;
 }
 
+
+function isRetailBusiness(type) {
+  return /cloth|wear|fashion|handcraft|handicraft|retail|shop|gift|electronic|jewel|boutique/.test(
+    String(type || "").toLowerCase()
+  );
+}
+
+async function loadProducts() {
+  const id = selectedBusiness?.id;
+  if (!id) return;
+
+  const root = $("otherContent");
+  root.textContent = "Loading products...";
+
+  try {
+    const products = await api(`/api/v1/businesses/${id}/products/`);
+    if (selectedBusiness?.id === id) renderProducts(products);
+  } catch (error) {
+    root.textContent = error.message || "Could not load products.";
+  }
+}
+
+function renderProducts(products) {
+  const root = $("otherContent");
+  root.innerHTML = "";
+  products = Array.isArray(products) ? products : [];
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Products & Inventory";
+  root.appendChild(heading);
+
+  const summary = document.createElement("p");
+  const stockUnits = products.reduce((sum, p) => sum + Number(p.stock_quantity || 0), 0);
+  const outOfStock = products.filter(p => Number(p.stock_quantity || 0) <= 0).length;
+  summary.textContent =
+    `${products.length} active products · ${stockUnits} units in stock · ${outOfStock} out of stock`;
+  root.appendChild(summary);
+
+  const panel = document.createElement("section");
+  panel.style.cssText = "background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;";
+  const formTitle = document.createElement("h3");
+  formTitle.textContent = "Add a product";
+  panel.appendChild(formTitle);
+
+  const fields = {};
+  function addField(labelText, name, type, required = false) {
+    const label = document.createElement("label");
+    label.style.cssText = "display:block;margin:10px 0;";
+    label.appendChild(document.createTextNode(labelText));
+
+    const input = document.createElement("input");
+    input.type = type;
+    input.required = required;
+    input.name = name;
+    input.style.cssText = "display:block;width:100%;max-width:420px;padding:10px;margin-top:5px;border:1px solid #d1d5db;border-radius:7px;box-sizing:border-box;";
+    if (type === "number") {
+      input.min = "0";
+      if (name === "price") input.step = "0.01";
+      else input.step = "1";
+    }
+    label.appendChild(input);
+    panel.appendChild(label);
+    fields[name] = input;
+  }
+
+  addField("Product name *", "name", "text", true);
+  addField("Description", "description", "text");
+  addField("SKU", "sku", "text");
+  addField("Category", "category", "text");
+  addField("Price (INR) *", "price", "number", true);
+  addField("Stock quantity", "stock_quantity", "number");
+
+  const message = document.createElement("p");
+  message.style.cssText = "margin:8px 0;color:#b45309;";
+  panel.appendChild(message);
+
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.textContent = "Add product";
+  addButton.style.cssText = "padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer;";
+  addButton.addEventListener("click", async () => {
+    if (!fields.name.value.trim() || fields.price.value === "") {
+      message.textContent = "Enter a product name and price.";
+      return;
+    }
+
+    const payload = {
+      name: fields.name.value.trim(),
+      description: fields.description.value.trim() || null,
+      sku: fields.sku.value.trim() || null,
+      category: fields.category.value.trim() || null,
+      price: Number(fields.price.value),
+      currency: "INR",
+      stock_quantity: Number(fields.stock_quantity.value || 0)
+    };
+
+    if (payload.price < 0 || payload.stock_quantity < 0 ||
+        !Number.isInteger(payload.stock_quantity)) {
+      message.textContent = "Price and stock must be valid non-negative numbers.";
+      return;
+    }
+
+    addButton.disabled = true;
+    message.textContent = "Adding product...";
+    try {
+      await api(`/api/v1/businesses/${selectedBusiness.id}/products/`, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      await loadProducts();
+    } catch (error) {
+      message.textContent = error.message || "Could not add product.";
+      addButton.disabled = false;
+    }
+  });
+  panel.appendChild(addButton);
+  root.appendChild(panel);
+
+  const listPanel = document.createElement("section");
+  listPanel.style.cssText = "background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;";
+  const listTitle = document.createElement("h3");
+  listTitle.textContent = "Product catalogue";
+  listPanel.appendChild(listTitle);
+
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search products by name, SKU or category...";
+  search.style.cssText = "width:100%;max-width:460px;padding:10px;border:1px solid #d1d5db;border-radius:7px;box-sizing:border-box;";
+  listPanel.appendChild(search);
+
+  const cards = document.createElement("div");
+  cards.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;";
+  listPanel.appendChild(cards);
+
+  function drawCards() {
+    cards.innerHTML = "";
+    const term = search.value.trim().toLowerCase();
+    const filtered = products.filter(p =>
+      [p.name, p.sku, p.category].some(value =>
+        String(value || "").toLowerCase().includes(term)
+      )
+    );
+
+    if (!filtered.length) {
+      const empty = document.createElement("p");
+      empty.textContent = products.length
+        ? "No products match your search."
+        : "No products yet. Add your first product above.";
+      cards.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(product => {
+      const card = document.createElement("article");
+      card.style.cssText = "border:1px solid #e5e7eb;border-radius:10px;padding:14px;min-width:0;";
+
+      const name = document.createElement("h4");
+      name.textContent = product.name;
+      card.appendChild(name);
+
+      const details = document.createElement("p");
+      details.style.cssText = "white-space:pre-line;color:#4b5563;";
+      details.textContent =
+        `${product.category || "Uncategorised"}\n` +
+        `SKU: ${product.sku || "—"}\n` +
+        `Price: ${product.currency || "INR"} ${product.price}\n` +
+        `Stock: ${product.stock_quantity}`;
+      card.appendChild(details);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.style.cssText = "padding:7px 11px;margin:4px;border:1px solid #ddd;border-radius:7px;background:white;cursor:pointer;";
+      edit.addEventListener("click", async () => {
+        const nameValue = prompt("Product name:", product.name);
+        if (nameValue === null) return;
+        const priceValue = prompt("Price:", product.price);
+        if (priceValue === null) return;
+        const stockValue = prompt("Stock quantity:", product.stock_quantity);
+        if (stockValue === null) return;
+
+        const price = Number(priceValue);
+        const stock = Number(stockValue);
+        if (nameValue.trim().length < 2 || !Number.isFinite(price) ||
+            price < 0 || !Number.isInteger(stock) || stock < 0) {
+          alert("Enter a valid name, non-negative price and whole-number stock.");
+          return;
+        }
+
+        edit.disabled = true;
+        try {
+          await api(`/api/v1/businesses/${selectedBusiness.id}/products/${product.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              name: nameValue.trim(),
+              price,
+              stock_quantity: stock
+            })
+          });
+          await loadProducts();
+        } catch (error) {
+          alert(error.message || "Could not update product.");
+          edit.disabled = false;
+        }
+      });
+      card.appendChild(edit);
+
+      const deactivate = document.createElement("button");
+      deactivate.type = "button";
+      deactivate.textContent = "Deactivate";
+      deactivate.style.cssText = "padding:7px 11px;margin:4px;border:1px solid #ddd;border-radius:7px;background:white;cursor:pointer;";
+      deactivate.addEventListener("click", async () => {
+        if (!confirm(`Deactivate ${product.name}?`)) return;
+        deactivate.disabled = true;
+        try {
+          await api(`/api/v1/businesses/${selectedBusiness.id}/products/${product.id}/deactivate`, {
+            method: "PATCH"
+          });
+          await loadProducts();
+        } catch (error) {
+          alert(error.message || "Could not deactivate product.");
+          deactivate.disabled = false;
+        }
+      });
+      card.appendChild(deactivate);
+      cards.appendChild(card);
+    });
+  }
+
+  search.addEventListener("input", drawCards);
+  drawCards();
+  root.appendChild(listPanel);
+}
+
 async function loadServices() {
   const id = selectedBusiness.id;
   $("otherContent").textContent = "Loading services...";
@@ -4419,7 +4653,11 @@ function showPage(page) {
   }
 
   if (page === "services") {
-    loadServices();
+    if (isRetailBusiness(selectedBusiness?.business_type)) {
+      loadProducts();
+    } else {
+      loadServices();
+    }
     return;
   }
 

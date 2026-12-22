@@ -1,4 +1,4 @@
-﻿from enum import StrEnum
+from enum import StrEnum
 
 
 class BusinessRole(StrEnum):
@@ -11,6 +11,7 @@ ROLE_PERMISSIONS = {
     BusinessRole.OWNER: {
         "view_business",
         "manage_services",
+        "manage_products",
         "manage_customers",
         "manage_requests",
         "manage_team",
@@ -19,6 +20,7 @@ ROLE_PERMISSIONS = {
     BusinessRole.MANAGER: {
         "view_business",
         "manage_services",
+        "manage_products",
         "manage_customers",
         "manage_requests",
     },
