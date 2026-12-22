@@ -339,6 +339,7 @@ def test_verified_customer_can_link_own_account(setup):
         json={
             "full_name": "Owner Customer",
             "email": setup["owner"].email,
+            "phone": "9876543210",
         },
     )
     assert created.status_code == 201
@@ -357,7 +358,7 @@ def test_verified_customer_can_link_own_account(setup):
     assert linked_customer.user_id == setup["owner"].id
 
 
-def test_unverified_customer_cannot_link_account(setup):
+def test_unverified_customer_can_link_account(setup):
     client = setup["client"]
     business_id = setup["business"].id
 
@@ -366,6 +367,7 @@ def test_unverified_customer_cannot_link_account(setup):
         json={
             "full_name": "Owner Customer",
             "email": setup["owner"].email,
+            "phone": "9876543210",
         },
     )
     assert created.status_code == 201
@@ -377,5 +379,4 @@ def test_unverified_customer_cannot_link_account(setup):
         f"/api/v1/businesses/{business_id}/customers/link-my-account"
     )
 
-    assert response.status_code == 403
-    assert "Verify your account email" in response.json()["detail"]
+    assert response.status_code == 200

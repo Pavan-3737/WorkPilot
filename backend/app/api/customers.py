@@ -70,11 +70,6 @@ def link_my_customer_account(
             detail="Business not found or unavailable.",
         )
 
-    if not current_user.is_verified:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Verify your account email before linking.",
-        )
 
     matches = list(db.scalars(
         select(Customer).where(

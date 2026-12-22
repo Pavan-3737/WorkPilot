@@ -13,8 +13,8 @@ from pydantic import (
 
 class CustomerCreate(BaseModel):
     full_name: str = Field(min_length=2, max_length=200)
-    email: EmailStr | None = None
-    phone: str | None = Field(default=None, max_length=30)
+    email: EmailStr
+    phone: str = Field(min_length=7, max_length=30)
     address: str | None = None
     notes: str | None = None
 
@@ -28,11 +28,11 @@ class CustomerCreate(BaseModel):
 
     @field_validator("phone")
     @classmethod
-    def clean_phone(cls, value: str | None) -> str | None:
-        if value is None:
-            return value
+    def clean_phone(cls, value: str) -> str:
         value = value.strip()
-        return value or None
+        if len(value) < 7:
+            raise ValueError("A valid phone number is required.")
+        return value
 
 
 class CustomerUpdate(BaseModel):

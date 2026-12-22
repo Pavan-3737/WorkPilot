@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WorkPilot | Business Dashboard</title>
+<meta name="description" content="Manage service requests, appointments, customers and your business operations in WorkPilot.">
+<meta name="robots" content="noindex, nofollow">
 <style>
 :root {
   --primary:#5267df;
@@ -1076,6 +1078,12 @@ button.full { width: 100%; margin-top: 22px; padding: 13px 16px; }
     padding: 9px 12px !important;
     margin: 0 !important;
   }
+
+  .main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    min-width: 0 !important;
+  }
 }
 
 
@@ -1417,6 +1425,15 @@ textarea:focus-visible {
   }
 }
 
+
+.skip-link{position:absolute;left:12px;top:-60px;z-index:9999;padding:10px 14px;border-radius:10px;background:#fff;color:#243b8a;border:2px solid #5267df;font-weight:700;text-decoration:none}.skip-link:focus{top:12px}
+
+/* WORKPILOT_LOGIN_VISIBILITY_FIX */
+.app.hidden,
+.login-page.hidden {
+  display: none !important;
+}
+
 </style>
 
 
@@ -1432,6 +1449,7 @@ textarea:focus-visible {
 
 
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
 <div id="loginPage" class="login-page">
   <div class="login-card">
@@ -1471,7 +1489,7 @@ textarea:focus-visible {
     <div class="sidebar-bottom"><button class="logout" id="logoutButton">Sign out</button></div>
   </aside>
 
-  <main class="main">
+  <main class="main" id="main-content">
     <header class="topbar">
       <div><strong id="topBusiness">My workspace</strong><br><small>Business management</small></div>
       <div class="user-pill" id="userLabel">WorkPilot account</div>
@@ -1633,6 +1651,9 @@ async function loadBusinesses() {
     businesses = await api("/api/v1/businesses/");
     $("loginPage").classList.add("hidden");
     $("app").classList.remove("hidden");
+    if (window.__workpilotMoveLanguageSelector) {
+      window.__workpilotMoveLanguageSelector();
+    }
     $("userLabel").textContent = "Signed in";
     if (!businesses.length) {
       $("dashboardPage").classList.add("hidden");
@@ -1751,6 +1772,7 @@ function selectBusiness(business) {
   $("pageTitle").textContent = "Business overview";
   $("pageSubtitle").textContent = "Welcome to " + business.name + ". Manage your business from here.";
   showPage("overview");
+  window.__workpilotTranslatePage?.();
 }
 
 
@@ -2318,7 +2340,7 @@ function renderCustomers(loading = false, error = "") {
     if (type !== "textarea") input.type = type || "text";
     else input.rows = 3;
     input.placeholder = labelText;
-    input.required = labelText === "Full name";
+    input.required = ["Full name", "Email", "Phone"].includes(labelText);
     input.style.width = "100%";
     input.style.boxSizing = "border-box";
     label.appendChild(input);
@@ -2327,8 +2349,8 @@ function renderCustomers(loading = false, error = "") {
   }
 
   const name = addField("Full name", "text");
-  const email = addField("Email (optional)", "email");
-  const phone = addField("Phone (optional)", "tel");
+  const email = addField("Email *", "email");
+  const phone = addField("Phone *", "tel");
   const address = addField("Address (optional)", "text");
   const notes = addField("Notes (optional)", "textarea");
 
@@ -2354,8 +2376,8 @@ function renderCustomers(loading = false, error = "") {
         method: "POST",
         body: JSON.stringify({
           full_name: name.value.trim(),
-          email: email.value.trim() || null,
-          phone: phone.value.trim() || null,
+          email: email.value.trim(),
+          phone: phone.value.trim(),
           address: address.value.trim() || null,
           notes: notes.value.trim() || null
         })
@@ -2453,10 +2475,14 @@ function renderCustomers(loading = false, error = "") {
         alert("Name must contain at least 2 characters.");
         return;
       }
-      const email = prompt("Email (optional):", customer.email || "");
+      const email = prompt("Email (required):", customer.email || "");
       if (email === null) return;
-      const phone = prompt("Phone (optional):", customer.phone || "");
+      const phone = prompt("Phone (required):", customer.phone || "");
       if (phone === null) return;
+      if (!email.trim() || !phone.trim()) {
+        alert("Email and phone number are required.");
+        return;
+      }
       const address = prompt("Address (optional):", customer.address || "");
       if (address === null) return;
       const notes = prompt("Notes (optional):", customer.notes || "");
@@ -2470,8 +2496,8 @@ function renderCustomers(loading = false, error = "") {
           method: "PATCH",
           body: JSON.stringify({
             full_name: full_name.trim(),
-            email: email.trim() || null,
-            phone: phone.trim() || null,
+            email: email.trim(),
+            phone: phone.trim(),
             address: address.trim() || null,
             notes: notes.trim() || null
           })
@@ -3014,6 +3040,326 @@ h1{color:#2563a6}p{color:#64748b}.row{padding:14px 0;border-bottom:1px solid #e2
 strong{display:inline-block;width:180px}.link{overflow-wrap:anywhere}
 button{margin-top:25px;padding:12px 20px;background:#2563a6;color:white;border:0;border-radius:7px;cursor:pointer}
 @media print{button{display:none}body{margin:15px auto}}
+
+/* WORKPILOT PREMIUM SAAS DESIGN */
+:root {
+  --wp-premium-blue: #315ee8;
+  --wp-premium-ink: #18243a;
+  --wp-premium-muted: #68768d;
+  --wp-premium-border: #e7ebf3;
+  --wp-premium-surface: #ffffff;
+  --wp-premium-bg: #f6f8fc;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  color: var(--wp-premium-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--wp-premium-ink);
+  letter-spacing: -.025em;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease,
+              box-shadow .18s ease, transform .18s ease;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(.97);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:focus-visible, a:focus-visible,
+input:focus-visible, select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(49,94,232,.22);
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  border-radius: 10px;
+  border: 1px solid #dfe5ef;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #8da8f5;
+  box-shadow: 0 0 0 4px rgba(49,94,232,.09);
+}
+
+.request-card, .business-card, .request-stat,
+.request-quote, .new-request-panel, .card,
+.stat-card, .panel {
+  border-radius: 15px;
+}
+
+.request-card, .business-card, .card, .panel {
+  border-color: var(--wp-premium-border);
+  box-shadow: 0 5px 20px rgba(26,43,78,.035);
+  transition: box-shadow .2s ease, border-color .2s ease,
+              transform .2s ease;
+}
+
+.request-card:hover, .business-card:hover,
+.card:hover, .panel:hover {
+  border-color: #d7e1f5;
+  box-shadow: 0 12px 28px rgba(26,43,78,.07);
+}
+
+.request-stat {
+  background: linear-gradient(145deg,#fff,#f5f7ff);
+  border: 1px solid var(--wp-premium-border);
+}
+
+.request-quote {
+  background: #f7f9ff;
+  border: 1px solid #e5eaff;
+}
+
+.new-request-panel {
+  background: linear-gradient(145deg,#fff,#f7f9ff);
+  border: 1px solid var(--wp-premium-border);
+}
+
+table {
+  border-color: var(--wp-premium-border);
+}
+
+th {
+  color: var(--wp-premium-muted);
+  font-weight: 650;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  body { -webkit-text-size-adjust: 100%; }
+  .request-card, .business-card, .new-request-panel {
+    border-radius: 13px;
+  }
+  input, select, textarea, button {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
+}
+/* END WORKPILOT PREMIUM SAAS DESIGN */
+
+/* WORKPILOT GLOBAL PRODUCT DESIGN SYSTEM — 2026 */
+:root{
+  --primary:#4f5bd5;--primary-light:#eef0ff;--bg:#f5f7fb;--surface:#fff;
+  --text:#172033;--muted:#69758a;--border:#e6eaf1;--green:#0f9f79;
+  --shadow:0 8px 28px rgba(24,39,75,.055);
+  --wp-ink:#172033;--wp-indigo:#4f5bd5;--wp-indigo-soft:#eef0ff;
+  --wp-line:#e6eaf1;--wp-canvas:#f5f7fb;--wp-muted:#69758a;
+}
+html{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{background:var(--wp-canvas);color:var(--wp-ink);letter-spacing:-.01em}
+button,input,select,textarea{font-family:inherit}
+.app{min-height:100vh}
+.sidebar{
+ width:258px;flex:0 0 258px;padding:27px 17px 20px;background:#fff;
+ border-right:1px solid var(--wp-line);box-shadow:5px 0 24px rgba(24,39,75,.025);
+ position:sticky;top:0;height:100vh;overflow-y:auto
+}
+.sidebar .logo{padding:2px 13px 34px;font-size:25px;letter-spacing:-1.2px;color:#25315a}
+.logo span{color:var(--wp-indigo)}
+.nav-label{padding:11px 13px 9px;color:#9aa4b4;font-size:10px;letter-spacing:1.35px}
+.nav button{
+ min-height:44px;display:flex;align-items:center;gap:12px;padding:11px 13px;
+ border-radius:11px;color:#68758b;font-size:13px;font-weight:620;letter-spacing:0;
+ transition:background .18s,color .18s,transform .18s
+}
+.nav button .nav-icon{width:18px;height:18px;opacity:.82;flex:0 0 18px}
+.nav button:hover{background:#f5f6ff;color:#3949b5;transform:translateX(2px)}
+.nav button.active{background:#eef0ff;color:#4653c7;box-shadow:inset 3px 0 #5966dc}
+.sidebar-bottom{padding:16px 8px 0;border-top:1px solid #eef0f4}
+.logout{border:1px solid var(--wp-line);border-radius:10px;background:#fff;color:#667287;font-size:13px;font-weight:600}
+.logout:hover{background:#fff5f5;border-color:#f2dada;color:#b34a4a}
+.main{min-width:0;background:var(--wp-canvas)}
+.topbar{
+ height:72px;padding:0 clamp(20px,3vw,42px);background:rgba(255,255,255,.94);
+ border-bottom:1px solid var(--wp-line);position:sticky;top:0;z-index:20;
+ backdrop-filter:blur(14px)
+}
+.topbar strong{font-size:14px;font-weight:700;color:#27334a}
+.topbar small{font-size:11px;color:#8a95a7;letter-spacing:.02em}
+.user-pill{border:1px solid #e4e8f7;background:#f4f5ff;color:#4d59c9;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:650}
+.content{max-width:1440px;padding:clamp(22px,3vw,40px);width:100%}
+.heading{margin-bottom:28px;align-items:center}
+.heading h1{font-size:clamp(24px,2.4vw,31px);font-weight:760;letter-spacing:-1.1px;color:#19243a}
+.heading .muted{font-size:13px;color:#7c8799}
+.primary{background:#4f5bd5;border-radius:10px;padding:11px 17px;font-size:13px;font-weight:680;box-shadow:0 3px 8px rgba(79,91,213,.16)}
+.primary:hover{background:#414dc4;transform:translateY(-1px);box-shadow:0 6px 14px rgba(79,91,213,.2)}
+.card,.wp-overview-panel,.wp-metric-card,.wp3-panel,.wp3-metric{
+ border:1px solid var(--wp-line);border-radius:15px;background:#fff;
+ box-shadow:0 3px 12px rgba(25,40,75,.025)
+}
+.wp-overview-hero,.wp3-welcome{
+ border:1px solid #e4e8f7;border-radius:18px;
+ background:linear-gradient(112deg,#fff 0%,#f7f8ff 58%,#f0f5ff 100%);
+ box-shadow:0 5px 18px rgba(36,50,100,.035);padding:30px 32px
+}
+.wp-overview-hero h2,.wp3-welcome h2{font-size:26px;letter-spacing:-1px;color:#1d2940}
+.wp-eyebrow,.wp3-eyebrow{color:#6572c8;font-size:10px;letter-spacing:1.4px}
+.wp-live-indicator{border:1px solid #d9eee7;background:#f1fbf7;color:#168264;border-radius:999px;font-size:11px;font-weight:650}
+.wp-metric-card,.wp3-metric{padding:21px;border-radius:15px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.wp-metric-card:hover,.wp3-metric:hover,.wp-overview-panel:hover,.wp3-panel:hover{
+ transform:translateY(-2px);border-color:#d9def1;box-shadow:0 10px 26px rgba(30,45,90,.065)
+}
+.wp-metric-card strong,.wp3-metric strong{font-size:30px;letter-spacing:-1.2px;color:#1b2941}
+.wp-metric-top{font-size:12px;color:#758196}
+.wp-metric-symbol{background:#f0f2ff;color:#5663cf;border-radius:10px}
+.wp-overview-panel,.wp3-panel{padding:22px}
+.wp-panel-heading,.wp3-panel-heading{color:#26334a}
+input,select,textarea{
+ border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:#26334a;
+ padding:12px 13px;transition:border-color .15s,box-shadow .15s
+}
+input:focus,select:focus,textarea:focus{border-color:#7b86e3;box-shadow:0 0 0 3px rgba(79,91,213,.12);outline:0}
+label{font-size:12px;font-weight:650;color:#526078}
+table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;border:1px solid var(--wp-line);border-radius:12px;background:#fff}
+th{background:#f8f9fc;color:#778398;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:750}
+td,th{padding:13px 15px;border-bottom:1px solid #edf0f4;text-align:left}
+tr:last-child td{border-bottom:0}
+a{color:#4f5bd5}
+.error{color:#bd4854}
+.login-page{
+ background:radial-gradient(ellipse at 18% 18%,rgba(110,125,230,.13),transparent 36%),
+            radial-gradient(ellipse at 85% 82%,rgba(90,190,170,.10),transparent 34%),#f5f7fb
+}
+.login-card{
+ width:min(440px,100%);padding:42px 40px;border:1px solid #e8ebf3;border-radius:20px;
+ box-shadow:0 24px 70px rgba(31,44,83,.10)
+}
+.login-card h2{font-size:25px;letter-spacing:-.8px;color:#1b2940}
+.login-card .subtitle{font-size:13px}
+.login-card input{min-height:47px}
+.login-card .logo{font-size:27px}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .sidebar{width:220px;flex-basis:220px;padding-left:12px;padding-right:12px}
+ .content{padding:24px}
+}
+@media(max-width:700px){
+ .app{display:block}
+ .sidebar{position:relative;width:100%;height:auto;min-height:0;padding:12px 14px;border-right:0;border-bottom:1px solid var(--wp-line)}
+ .sidebar .logo{padding:5px 8px 12px}
+ .nav-label{display:none}
+ .nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:3px}
+ .nav button{white-space:nowrap;width:auto;flex:0 0 auto;margin:0;padding:9px 11px}
+ .nav button.active{box-shadow:inset 0 -2px #5966dc}
+ .sidebar-bottom{display:none}
+ .topbar{height:60px;padding:0 18px}
+ .content{padding:20px 15px 34px}
+ .heading{align-items:flex-start;flex-direction:column}
+ .heading>button{width:100%}
+ .wp-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wp-overview-hero,.wp3-welcome{padding:22px}
+ .login-card{padding:32px 24px}
+}
+@media(max-width:420px){
+ .wp-overview-metrics,.wp3-metrics{grid-template-columns:1fr 1fr}
+ .wp-metric-card,.wp3-metric{padding:15px}
+ .wp-metric-card strong,.wp3-metric strong{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* WORKPILOT_MOBILE_LAYOUT_FIX */
+@media (max-width: 760px) {
+  .app {
+    display: block !important;
+    min-width: 0 !important;
+  }
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+  }
+  .main {
+    width: 100% !important;
+    margin-left: 0 !important;
+    min-width: 0 !important;
+  }
+  .nav {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+  .nav button {
+    flex: 0 0 auto !important;
+  }
+}
+
+/* WORKPILOT_PORTRAIT_LAYOUT_FIX */
+@media (max-width: 760px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .app {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  .content {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .content > * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* WORKPILOT_PORTRAIT_MAIN_WIDTH_FIX */
+@media screen and (max-width: 760px) {
+  .main {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
 </style></head><body>
 <h1>Business Profile Report</h1>
 <p>Generated by WorkPilot on ${safe(new Date().toLocaleString())}</p>
@@ -3066,8 +3412,8 @@ ${rows.map(([label, value]) => `<div class="row"><strong>${safe(label)}</strong>
         body: JSON.stringify({
           name: name.value.trim(),
           business_type: type.value.trim(),
-          email: email.value.trim() || null,
-          phone: phone.value.trim() || null,
+          email: email.value.trim(),
+          phone: phone.value.trim(),
           address: address.value.trim() || null
         })
       });
@@ -3926,6 +4272,8 @@ function renderLiveOverview(isLoading = false) {
     <p class="wp3-updated" id="wpOverviewUpdated">${isLoading ? "Loading live business data..." : "Dashboard data loaded from your business records."}</p>
   `;
 
+  window.__workpilotTranslatePage?.();
+
   root.querySelector("#wp3Refresh")?.addEventListener("click", () => loadLiveOverview());
   root.querySelectorAll("[data-wp3-page]").forEach(button => {
     button.addEventListener("click", () => showPage(button.dataset.wp3Page));
@@ -3981,6 +4329,7 @@ function showPage(page) {
 
   $("pageTitle").textContent = pages[page][0];
   $("pageSubtitle").textContent = pages[page][1];
+  window.__workpilotTranslatePage?.();
   $("otherContent").innerHTML = "";
 
   if (page === "appointments") {
@@ -4072,73 +4421,1017 @@ async function getWorkpilotServiceForRequest(request) {
   window.__workpilotSafeI18n = true;
 
   const dictionaries = {
-    kn: {
-      "Customer Portal":"?????? ???????",
-      "Business Dashboard":"??????? ?????????????",
-      "Find your business":"????? ???????????? ??????",
-      "Link my customer account":"???? ?????? ????????? ????? ????",
-      "Customer overview":"??????? ??????",
-      "New repair request":"??? ??????? ??????",
-      "My requests & quotations":"???? ????????? ????? ????????????",
-      "Appointments":"??????????????????",
-      "Service history":"???? ??????",
-      "Overview":"??????",
-      "Analytics":"?????????",
-      "Repair requests":"??????? ?????????",
-      "Customers":"????????",
-      "Services":"???????",
-      "Team":"???",
-      "Business":"???????",
-      "Business details":"???????? ???????",
-      "Share Business":"???????????? ??????????",
-      "Print Business Report":"??????? ????????? ????????",
-      "Copy Customer Link":"?????? ????? ??????",
-      "Sign out":"???? ???",
-      "Business name":"???????? ?????",
-      "Search businesses":"????????????? ??????",
-      "Repair Services":"??????? ???????",
-      "Save changes":"????????????? ?????",
-      "Cancel":"?????????",
-      "Submit":"???????",
-      "Login":"??????",
-      "Register":"??????",
-      "Email":"?????",
-      "Password":"??????????"
-    },
-    hi: {
-      "Customer Portal":"?????? ??????",
-      "Business Dashboard":"??????? ????????",
-      "Find your business":"???? ??????? ?????",
-      "Link my customer account":"???? ?????? ???? ???? ????",
-      "Customer overview":"?????? ?????",
-      "New repair request":"?? ?????? ?? ??????",
-      "My requests & quotations":"???? ?????? ?? ??????",
-      "Appointments":"??????????",
-      "Service history":"???? ??????",
-      "Overview":"??????",
-      "Analytics":"????????",
-      "Repair requests":"?????? ??????",
-      "Customers":"??????",
-      "Services":"??????",
-      "Team":"???",
-      "Business":"???????",
-      "Business details":"??????? ?? ?????",
-      "Share Business":"??????? ???? ????",
-      "Print Business Report":"??????? ??????? ?????? ????",
-      "Copy Customer Link":"?????? ???? ???? ????",
-      "Sign out":"???? ???",
-      "Business name":"??????? ?? ???",
-      "Search businesses":"??????? ?????",
-      "Repair Services":"?????? ??????",
-      "Save changes":"????? ??? ????",
-      "Cancel":"???? ????",
-      "Submit":"??? ????",
-      "Login":"?????",
-      "Register":"???????",
-      "Email":"????",
-      "Password":"???????"
+    "kn": {
+        "Customer Portal": "ಗ್ರಾಹಕ ಪೋರ್ಟಲ್",
+        "Business Dashboard": "ವ್ಯವಹಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ",
+        "Find your business": "ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಹುಡುಕಿ",
+        "Link my customer account": "ನನ್ನ ಗ್ರಾಹಕ ಖಾತೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ",
+        "Customer overview": "ಗ್ರಾಹಕರ ಅವಲೋಕನ",
+        "New repair request": "ಹೊಸ ದುರಸ್ತಿ ವಿನಂತಿ",
+        "My requests & quotations": "ನನ್ನ ವಿನಂತಿಗಳು ಮತ್ತು ದರಪಟ್ಟಿಗಳು",
+        "Appointments": "ನೇಮಕಾತಿಗಳು",
+        "Service history": "ಸೇವೆಯ ಇತಿಹಾಸ",
+        "Overview": "ಅವಲೋಕನ",
+        "Analytics": "ವಿಶ್ಲೇಷಣೆ",
+        "Repair requests": "ದುರಸ್ತಿ ವಿನಂತಿಗಳು",
+        "Customers": "ಗ್ರಾಹಕರು",
+        "Services": "ಸೇವೆಗಳು",
+        "Team": "ತಂಡ",
+        "Business": "ವ್ಯವಹಾರ",
+        "Business details": "ವ್ಯವಹಾರದ ವಿವರಗಳು",
+        "Share Business": "ವ್ಯವಹಾರವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ",
+        "Print Business Report": "ವ್ಯವಹಾರ ವರದಿಯನ್ನು ಮುದ್ರಿಸಿ",
+        "Copy Customer Link": "ಗ್ರಾಹಕರ ಲಿಂಕ್ ನಕಲಿಸಿ",
+        "Sign out": "ಸೈನ್ ಔಟ್",
+        "Business name": "ವ್ಯವಹಾರದ ಹೆಸರು",
+        "Search businesses": "ವ್ಯವಹಾರಗಳನ್ನು ಹುಡುಕಿ",
+        "Repair Services": "ದುರಸ್ತಿ ಸೇವೆಗಳು",
+        "Save changes": "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ",
+        "Cancel": "ರದ್ದುಮಾಡಿ",
+        "Submit": "ಸಲ್ಲಿಸಿ",
+        "Login": "ಲಾಗಿನ್",
+        "Register": "ನೋಂದಣಿ",
+        "Email": "ಇಮೇಲ್",
+        "Password": "ಪಾಸ್‌ವರ್ಡ",
+        "Welcome back": "ಪರಳಿ ಸ್ವಾಗತ",
+        "Sign in to manage your repair service business.": "ನಿಮ್ಮ ವ್ಯವಹಾರ ನಿರ್ವಹಣೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+        "Full name": "ಪೂರ್ಣ ಹೆಸರು",
+        "Your full name": "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು",
+        "Email address": "ಇಮೇಲ್ ವಿಳಾಸ",
+        "Sign in": "ಸೈನ್ ಇನ್",
+        "Forgot password?": "ಪಾಸ್ವರ್ಡ್ ಮರೆತಿದ್ದೀರಾ?",
+        "Don't have an account?": "ನಿಮ್ಮಿಂದ ಖಾತೆ ಇಲ್ಲವೇ?",
+        "Create account": "ಖಾತೆ ರಚಿಸಿ",
+        "At least 12 characters": "ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳು",
+        "Signing in...": "ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...",
+        "Business management": "ವ್ಯವಹಾರ ನಿರ್ವಹಣೆ",
+        "Signed in": "ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ",
+        "Business overview": "ವ್ಯವಹಾರದ ಅವಲೋಕನ",
+        "Your live business workspace at a glance.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಪ್ರಸ್ತುತ ಕಾರ್ಯಸ್ಥಳದ ಒಂದು ನೋಟ.",
+        "Switch business": "ವ್ಯವಹಾರ ಬದಲಿಸಿ",
+        "BUSINESS COMMAND CENTRE": "ವ್ಯವಹಾರ ನಿರ್ವಹಣಾ ಕೇಂದ್ರ",
+        "Your business at a glance": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಒಂದು ನೋಟ",
+        "Track customer requests, appointments and daily operations in one place.": "ಗ್ರಾಹಕರ ವಿನಂತಿಗಳು, ನೇಮಕಾತಿಗಳು ಮತ್ತು ದೈನಂದಿನ ಕಾರ್ಯಗಳನ್ನು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಗಮನಿಸಿ.",
+        "Refresh data": "ಮಾಹಿತಿಯನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ",
+        "Total requests": "ಒಟ್ಟು ವಿನಂತಿಗಳು",
+        "awaiting action": "ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿವೆ",
+        "Needs attention": "ಗಮನ ಅಗತ್ಯವಿದೆ",
+        "Requests and proposed appointments": "ವಿನಂತಿಗಳು ಮತ್ತು ಸೂಚಿಸಿದ ನೇಮಕಾತಿಗಳು",
+        "Customer records": "ಗ್ರಾಹಕರ ದಾಖಲೆಗಳು",
+        "confirmed": "ಖಚಿತಪಡಿಸಲಾಗಿದೆ",
+        "WORK QUEUE": "ಕೆಲಸದ ಸರದಿ",
+        "Request pipeline": "ವಿನಂತಿಗಳ ಪ್ರಗತಿ",
+        "Open requests": "ವಿನಂತಿಗಳನ್ನು ತೆರೆಯಿರಿ",
+        "Pending": "ಬಾಕಿ ಇದೆ",
+        "pending": "ಬಾಕಿ ಇದೆ",
+        "In review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+        "in review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+        "Quoted": "ದರ ನೀಡಲಾಗಿದೆ",
+        "quoted": "ದರ ನೀಡಲಾಗಿದೆ",
+        "Accepted": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+        "accepted": "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+        "Completed": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+        "completed": "ಪೂರ್ಣಗೊಂಡಿದೆ",
+        "Awaiting action:": "ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ:",
+        "Accepted requests awaiting scheduling:": "ವೇಳಾಪಟ್ಟಿಗಾಗಿ ಕಾಯುತ್ತಿರುವ ಸ್ವೀಕರಿಸಿದ ವಿನಂತಿಗಳು:",
+        "SCHEDULE": "ವೇಳಾಪಟ್ಟಿ",
+        "Appointment status": "ನೇಮಕಾತಿಯ ಸ್ಥಿತಿ",
+        "Open calendar": "ಕ್ಯಾಲೆಂಡರ್ ತೆರೆಯಿರಿ",
+        "Proposed": "ಸೂಚಿಸಲಾಗಿದೆ",
+        "proposed": "ಸೂಚಿಸಲಾಗಿದೆ",
+        "Confirmed": "ಖಚಿತಪಡಿಸಲಾಗಿದೆ",
+        "Declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+        "declined": "ನಿರಾಕರಿಸಲಾಗಿದೆ",
+        "Cancelled": "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+        "cancelled": "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+        "Customer confirmation remains part of the booking process.": "ಬುಕಿಂಗ್ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿ ಗ್ರಾಹಕರ ದೃಢೀಕರಣವೂ ಅಗತ್ಯವಾಗಿದೆ.",
+        "LATEST ACTIVITY": "ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ",
+        "Requests needing attention": "ಗಮನ ಅಗತ್ಯವಿರುವ ವಿನಂತಿಗಳು",
+        "No active requests at the moment.": "ಈಗ ಯಾವುದೇ ಸಕ್ರಿಯ ವಿನಂತಿಗಳಿಲ್ಲ.",
+        "UPCOMING WORK": "ಮುಂಬರುವ ಕೆಲಸಗಳು",
+        "No proposed or confirmed appointments.": "ಯಾವುದೇ ಸೂಚಿಸಿದ ಅಥವಾ ಖಚಿತಗೊಂಡ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
+        "Loading live business data...": "ವ್ಯವಹಾರದ ಪ್ರಸ್ತುತ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "Dashboard data loaded from your business records.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ದಾಖಲೆಗಳಿಂದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮಾಹಿತಿ ಲೋಡ್ ಆಗಿದೆ.",
+        "Date not set": "ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ",
+        "Service request": "ಸೇವೆಯ ವಿನಂತಿ",
+        "Service appointment": "ಸೇವೆಯ ನೇಮಕಾತಿ",
+        "Here's your business workspace at a glance.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಸ್ಥಿತಿಯನ್ನು ಒಂದೇ ನೋಟದಲ್ಲಿ ನೋಡಿ.",
+        "Manage customer repair enquiries and service requests.": "ಗ್ರಾಹಕರ ದುರಸ್ತಿ ವಿಚಾರಣೆಗಳು ಮತ್ತು ಸೇವಾ ವಿನಂತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "Manage appointments and review appointment history.": "ನೇಮಕಾತಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಅವುಗಳ ಇತಿಹಾಸವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+        "Track live requests, appointments and quotation values.": "ಪ್ರಸ್ತುತ ವಿನಂತಿಗಳು, ನೇಮಕಾತಿಗಳು ಮತ್ತು ದರಗಳ ವಿವರಗಳನ್ನು ಗಮನಿಸಿ.",
+        "View and manage your customer relationships.": "ನಿಮ್ಮ ಗ್ರಾಹಕರ ಸಂಬಂಧಗಳನ್ನು ವೀಕ್ಷಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ.",
+        "Manage the services your business offers.": "ನಿಮ್ಮ ವ್ಯವಹಾರ ನೀಡುವ ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "Manage your business team members.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ತಂಡದ ಸದಸ್ಯರನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "Your selected business workspace.": "ನೀವು ಆಯ್ಕೆ ಮಾಡಿದ ವ್ಯವಹಾರದ ಕಾರ್ಯಸ್ಥಳ.",
+        "Already have an account?": "ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?",
+        "Pending requests": "ಬಾಕಿ ಇರುವ ವಿನಂತಿಗಳು",
+        "Completed requests": "ಪೂರ್ಣಗೊಂಡ ವಿನಂತಿಗಳು",
+        "Total customers": "ಒಟ್ಟು ಗ್ರಾಹಕರು",
+        "Total appointments": "ಒಟ್ಟು ನೇಮಕಾತಿಗಳು",
+        "Quotation value": "ಅಂದಾಜು ಮೊತ್ತ",
+        "Recent requests": "ಇತ್ತೀಚಿನ ವಿನಂತಿಗಳು",
+        "Recent appointments": "ಇತ್ತೀಚಿನ ನೇಮಕಾತಿಗಳು",
+        "View all": "ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ",
+        "View details": "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+        "Add customer": "ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಿ",
+        "Add service": "ಸೇವೆಯನ್ನು ಸೇರಿಸಿ",
+        "Add team member": "ತಂಡದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
+        "Edit": "ತಿದ್ದುಪಡಿ ಮಾಡಿ",
+        "Delete": "ಅಳಿಸಿ",
+        "Update": "ನವೀಕರಿಸಿ",
+        "Save": "ಉಳಿಸಿ",
+        "Close": "ಮುಚ್ಚಿ",
+        "Back": "ಹಿಂದೆ",
+        "Next": "ಮುಂದೆ",
+        "Search": "ಹುಡುಕಿ",
+        "Filter": "ಫಿಲ್ಟರ್",
+        "All": "ಎಲ್ಲವೂ",
+        "All statuses": "ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು",
+        "Status": "ಸ್ಥಿತಿ",
+        "Actions": "ಕ್ರಿಯೆಗಳು",
+        "Name": "ಹೆಸರು",
+        "Phone": "ದೂರವಾಣಿ",
+        "Mobile": "ಮೊಬೈಲ್",
+        "Address": "ವಿಳಾಸ",
+        "Created": "ರಚಿಸಲಾಗಿದೆ",
+        "Created at": "ರಚಿಸಿದ ದಿನಾಂಕ",
+        "Updated at": "ನವೀಕರಿಸಿದ ದಿನಾಂಕ",
+        "Customer": "ಗ್ರಾಹಕರು",
+        "Service": "ಸೇವೆ",
+        "Description": "ವಿವರಣೆ",
+        "Issue description": "ಸಮಸ್ಯೆಯ ವಿವರಣೆ",
+        "Request date": "ವಿನಂತಿಯ ದಿನಾಂಕ",
+        "Appointment date": "ನೇಮಕಾತಿ ದಿನಾಂಕ",
+        "Scheduled date": "ನಿಗದಿತ ದಿನಾಂಕ",
+        "Amount": "ಮೊತ್ತ",
+        "Price": "ಬೆಲೆ",
+        "Estimated price": "ಅಂದಾಜು ಬೆಲೆ",
+        "Notes": "ಟಿಪ್ಪಣಿಗಳು",
+        "No data available": "ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ",
+        "No results found": "ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+        "Loading...": "ಲೋಡ್ ಆಗುತ್ತಿದೆ...",
+        "Please wait...": "ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ...",
+        "Confirm": "ದೃಢೀಕರಿಸಿ",
+        "Are you sure?": "ನೀವು ಖಚಿತವಾಗಿದ್ದೀರಾ?",
+        "Active": "ಸಕ್ರಿಯ",
+        "Inactive": "ನಿಷ್ಕ್ರಿಯ",
+        "In progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
+        "Approved": "ಅನುಮೋದಿಸಲಾಗಿದೆ",
+        "Rejected": "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+        "New request": "ಹೊಸ ವಿನಂತಿ",
+        "Request details": "ವಿನಂತಿಯ ವಿವರಗಳು",
+        "Appointment details": "ನೇಮಕಾತಿಯ ವಿವರಗಳು",
+        "Customer details": "ಗ್ರಾಹಕರ ವಿವರಗಳು",
+        "Service details": "ಸೇವೆಯ ವಿವರಗಳು",
+        "Team members": "ತಂಡದ ಸದಸ್ಯರು",
+        "Business type": "ವ್ಯವಹಾರದ ಪ್ರಕಾರ",
+        "Business address": "ವ್ಯವಹಾರದ ವಿಳಾಸ",
+        "Manage services": "ಸೇವೆಗಳನ್ನು ನಿರ್ವಹಿಸಿ",
+        "Manage team": "ತಂಡವನ್ನು ನಿರ್ವಹಿಸಿ",
+        "Performance overview": "ಕಾರ್ಯಕ್ಷಮತೆಯ ಅವಲೋಕನ",
+        "Requests by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ವಿನಂತಿಗಳು",
+        "Appointments by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ನೇಮಕಾತಿಗಳು",
+        "This month": "ಈ ತಿಂಗಳು",
+        "This week": "ಈ ವಾರ",
+        "Today": "ಇಂದು",
+        "Last 30 days": "ಕಳೆದ 30 ದಿನಗಳು",
+        "From date": "ಆರಂಭ ದಿನಾಂಕ",
+        "To date": "ಅಂತಿಮ ದಿನಾಂಕ",
+        "Choose language": "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "English": "ಇಂಗ್ಲಿಷ್",
+        "Kannada": "ಕನ್ನಡ",
+        "Hindi": "ಹಿಂದಿ",
+        "Repair request": "ದುರಸ್ತಿ ವಿನಂತಿ",
+        "Appointment history": "ನೇಮಕಾತಿ ಇತಿಹಾಸ",
+        "Customer list": "ಗ್ರಾಹಕರ ಪಟ್ಟಿ",
+        "Service list": "ಸೇವೆಗಳ ಪಟ್ಟಿ",
+        "Team list": "ತಂಡದ ಪಟ್ಟಿ",
+        "No customers found.": "ಯಾವುದೇ ಗ್ರಾಹಕರು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "No services found.": "ಯಾವುದೇ ಸೇವೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "No team members found.": "ಯಾವುದೇ ತಂಡದ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "No repair requests found.": "ಯಾವುದೇ ದುರಸ್ತಿ ವಿನಂತಿಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "No appointments found.": "ಯಾವುದೇ ನೇಮಕಾತಿಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+        "Your session has expired. Please sign in again.": "ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+        "Session expired": "ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ",
+        "The request could not be completed.": "ವಿನಂತಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಲಾಗಲಿಲ್ಲ.",
+        "Login failed.": "ಲಾಗಿನ್ ವಿಫಲವಾಗಿದೆ.",
+        "Account created. Check your email for the verification link before signing in.": "ಖಾತೆ ರಚಿಸಲಾಗಿದೆ. ಸೈನ್ ಇನ್ ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲನಾ ಲಿಂಕ್‌ಗಾಗಿ ನಿಮ್ಮ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ.",
+        "e.g. ABC Repair Services": "ಉದಾ. ಎಬಿಸಿ ರಿಪೇರಿ ಸೇವೆಗಳು",
+        "e.g. Repair Services": "ಉದಾ. ದುರಸ್ತಿ ಸೇವೆಗಳು",
+        "Business phone number": "ವ್ಯವಹಾರದ ದೂರವಾಣಿ ಸಂಖ್ಯೆ",
+        "Creating workspace...": "ಕಾರ್ಯಸ್ಥಳವನ್ನು ರಚಿಸಲಾಗುತ್ತಿದೆ...",
+        "Could not create your business. Please try again.": "ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        "Create business workspace": "ವ್ಯವಹಾರದ ಕಾರ್ಯಸ್ಥಳವನ್ನು ರಚಿಸಿ",
+        "Open workspace": "ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯಿರಿ",
+        "Welcome to ": "ಸ್ವಾಗತ ",
+        ". Manage your business from here.": ". ಇಲ್ಲಿಂದ ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "Not specified": "ನಿರ್ದಿಷ್ಟಪಡಿಸಿಲ್ಲ",
+        "The requests API returned an unexpected response.": "ವಿನಂತಿಗಳ API ಯಿಂದ ಅನಿರೀಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ.",
+        "Live service requests belonging to ": "ಇವರಿಗೆ ಸೇರಿದ ಪ್ರಸ್ತುತ ಸೇವಾ ವಿನಂತಿಗಳು: ",
+        "Search requests...": "ವಿನಂತಿಗಳನ್ನು ಹುಡುಕಿ...",
+        "Search repair requests": "ದುರಸ್ತಿ ವಿನಂತಿಗಳನ್ನು ಹುಡುಕಿ",
+        "Filter by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "Loading live service requests...": "ಪ್ರಸ್ತುತ ಸೇವಾ ವಿನಂತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "No requests match your current search or status filter.": "ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಹುಡುಕಾಟ ಅಥವಾ ಸ್ಥಿತಿ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ವಿನಂತಿಗಳು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+        "There are no service requests for this business yet. New customer requests will appear here.": "ಈ ವ್ಯವಹಾರಕ್ಕೆ ಇನ್ನೂ ಯಾವುದೇ ಸೇವಾ ವಿನಂತಿಗಳಿಲ್ಲ. ಗ್ರಾಹಕರ ಹೊಸ ವಿನಂತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+        "Untitled request": "ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ವಿನಂತಿ",
+        "Request ID: ": "ವಿನಂತಿ ಐಡಿ: ",
+        "Preferred date: ": "ಆದ್ಯತೆಯ ದಿನಾಂಕ: ",
+        " | Created: ": " | ರಚಿಸಿದ ದಿನಾಂಕ: ",
+        "Quotation: ": "ದರಪಟ್ಟಿ: ",
+        "Issue quotation": "ದರಪಟ್ಟಿ ನೀಡಿ",
+        "Start review": "ಪರಿಶೀಲನೆ ಪ್ರಾರಂಭಿಸಿ",
+        "Decline": "ನಿರಾಕರಿಸಿ",
+        "Schedule appointment": "ನೇಮಕಾತಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ",
+        "Appointment date and time (YYYY-MM-DDTHH:MM):": "ನೇಮಕಾತಿಯ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ (YYYY-MM-DDTHH:MM):",
+        "Please enter a valid future date and time.": "ದಯವಿಟ್ಟು ಮಾನ್ಯವಾದ ಭವಿಷ್ಯದ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ ನಮೂದಿಸಿ.",
+        "Could not load the linked service duration: ": "ಸಂಪರ್ಕಿತ ಸೇವೆಯ ಅವಧಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ: ",
+        "Appointment duration in minutes (suggested from service; editable):": "ನೇಮಕಾತಿಯ ಅವಧಿ ನಿಮಿಷಗಳಲ್ಲಿ (ಸೇವೆಯ ಆಧಾರದ ಸಲಹೆ; ಬದಲಾಯಿಸಬಹುದು):",
+        "Duration must be between 15 and 480 minutes.": "ಅವಧಿ 15 ರಿಂದ 480 ನಿಮಿಷಗಳ ನಡುವೆ ಇರಬೇಕು.",
+        "Business notes (optional):": "ವ್ಯವಹಾರದ ಟಿಪ್ಪಣಿಗಳು (ಐಚ್ಛಿಕ):",
+        "Appointment proposed successfully.": "ನೇಮಕಾತಿಯ ಸಮಯವನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಸೂಚಿಸಲಾಗಿದೆ.",
+        "Could not schedule appointment: ": "ನೇಮಕಾತಿಯನ್ನು ನಿಗದಿಪಡಿಸಲಾಗಲಿಲ್ಲ: ",
+        "Mark completed": "ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+        "Create repair request": "ದುರಸ್ತಿ ವಿನಂತಿ ರಚಿಸಿ",
+        "Create a request and optionally link an existing customer and service.": "ವಿನಂತಿಯನ್ನು ರಚಿಸಿ; ಬೇಕಿದ್ದರೆ ಈಗಿರುವ ಗ್ರಾಹಕ ಮತ್ತು ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+        "Customer (optional)": "ಗ್ರಾಹಕರು (ಐಚ್ಛಿಕ)",
+        "No linked customer": "ಯಾವುದೇ ಗ್ರಾಹಕರನ್ನು ಸಂಪರ್ಕಿಸಿಲ್ಲ",
+        "Service (optional)": "ಸೇವೆ (ಐಚ್ಛಿಕ)",
+        "No linked service": "ಯಾವುದೇ ಸೇವೆಯನ್ನು ಸಂಪರ್ಕಿಸಿಲ್ಲ",
+        "Request title": "ವಿನಂತಿಯ ಶೀರ್ಷಿಕೆ",
+        "Example: Washing machine not draining": "ಉದಾಹರಣೆ: ವಾಷಿಂಗ್ ಮಷಿನ್‌ನಿಂದ ನೀರು ಹೊರಹೋಗುತ್ತಿಲ್ಲ",
+        "Problem description": "ಸಮಸ್ಯೆಯ ವಿವರಣೆ",
+        "Describe the customer's repair problem...": "ಗ್ರಾಹಕರ ದುರಸ್ತಿ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ...",
+        "Preferred date (optional)": "ಆದ್ಯತೆಯ ದಿನಾಂಕ (ಐಚ್ಛಿಕ)",
+        "Create request": "ವಿನಂತಿ ರಚಿಸಿ",
+        "Loading customer and service choices...": "ಗ್ರಾಹಕ ಮತ್ತು ಸೇವೆಯ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "Customer choices could not be loaded.": "ಗ್ರಾಹಕರ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "Service choices could not be loaded.": "ಸೇವೆಯ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "Please wait while customer and service choices load.": "ಗ್ರಾಹಕ ಮತ್ತು ಸೇವೆಯ ಆಯ್ಕೆಗಳು ಲೋಡ್ ಆಗುವವರೆಗೆ ಕಾಯಿರಿ.",
+        "Please enter a title with at least 3 characters.": "ದಯವಿಟ್ಟು ಕನಿಷ್ಠ 3 ಅಕ್ಷರಗಳ ಶೀರ್ಷಿಕೆ ನಮೂದಿಸಿ.",
+        "Creating...": "ರಚಿಸಲಾಗುತ್ತಿದೆ...",
+        "Saving request...": "ವಿನಂತಿಯನ್ನು ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
+        "Repair request created successfully.": "ದುರಸ್ತಿ ವಿನಂತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ರಚಿಸಲಾಗಿದೆ.",
+        "Could not create request: ": "ವಿನಂತಿಯನ್ನು ರಚಿಸಲಾಗಲಿಲ್ಲ: ",
+        "start reviewing this request": "ಈ ವಿನಂತಿಯ ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ",
+        "decline this request": "ಈ ವಿನಂತಿಯನ್ನು ನಿರಾಕರಿಸಿ",
+        "mark this request as completed": "ಈ ವಿನಂತಿಯನ್ನು ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+        "cancel this request": "ಈ ವಿನಂತಿಯನ್ನು ರದ್ದುಮಾಡಿ",
+        "Are you sure you want to ": "ನೀವು ಖಚಿತವಾಗಿ ಇದನ್ನು ",
+        "Enter a valid non-negative amount with up to two decimal places.": "ದಯವಿಟ್ಟು ಶೂನ್ಯಕ್ಕಿಂತ ಕಡಿಮೆಯಿಲ್ಲದ ಮೊತ್ತವನ್ನು ಗರಿಷ್ಠ ಎರಡು ದಶಮಾಂಶ ಸ್ಥಾನಗಳೊಂದಿಗೆ ನಮೂದಿಸಿ.",
+        "Add quotation notes (optional):": "ದರಪಟ್ಟಿಗೆ ಟಿಪ್ಪಣಿಗಳನ್ನು ಸೇರಿಸಿ (ಐಚ್ಛಿಕ):",
+        "This request is no longer available for quotation. Refresh the requests and try again.": "ಈ ವಿನಂತಿಗೆ ಇನ್ನು ದರಪಟ್ಟಿ ನೀಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ವಿನಂತಿಗಳನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        "Quotation issued successfully. The customer must accept it before an appointment can be scheduled.": "ದರಪಟ್ಟಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನೀಡಲಾಗಿದೆ. ನೇಮಕಾತಿ ನಿಗದಿಪಡಿಸುವ ಮೊದಲು ಗ್ರಾಹಕರು ಅದನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಬೇಕು.",
+        "Could not issue quotation: ": "ದರಪಟ್ಟಿ ನೀಡಲಾಗಲಿಲ್ಲ: ",
+        "Unexpected customer API response.": "ಗ್ರಾಹಕ API ಯಿಂದ ಅನಿರೀಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆ ಬಂದಿದೆ.",
+        "Refreshing...": "ಮರುಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "CUSTOMER RELATIONSHIPS": "ಗ್ರಾಹಕರ ಸಂಬಂಧಗಳು",
+        "Manage customer profiles and keep contact information organised.": "ಗ್ರಾಹಕರ ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಸಂಪರ್ಕ ಮಾಹಿತಿಯನ್ನು ವ್ಯವಸ್ಥಿತವಾಗಿಡಿ.",
+        "Customer directory": "ಗ್ರಾಹಕರ ಪಟ್ಟಿ",
+        "Records for ": "ಇವರ ದಾಖಲೆಗಳು: ",
+        "All customer records": "ಎಲ್ಲಾ ಗ್ರಾಹಕರ ದಾಖಲೆಗಳು",
+        "Currently active": "ಪ್ರಸ್ತುತ ಸಕ್ರಿಯ",
+        "Deactivated records": "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿದ ದಾಖಲೆಗಳು",
+        "Email contacts": "ಇಮೇಲ್ ಸಂಪರ್ಕಗಳು",
+        "Profiles with an email": "ಇಮೇಲ್ ಹೊಂದಿರುವ ಪ್ರೊಫೈಲ್‌ಗಳು",
+        "Add a customer": "ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಿ",
+        "Create a customer profile for your business.": "ನಿಮ್ಮ ವ್ಯವಹಾರಕ್ಕಾಗಿ ಗ್ರಾಹಕರ ಪ್ರೊಫೈಲ್ ರಚಿಸಿ.",
+        "Email (optional)": "ಇಮೇಲ್ (ಐಚ್ಛಿಕ)",
+        "Phone (optional)": "ದೂರವಾಣಿ (ಐಚ್ಛಿಕ)",
+        "Address (optional)": "ವಿಳಾಸ (ಐಚ್ಛಿಕ)",
+        "Notes (optional)": "ಟಿಪ್ಪಣಿಗಳು (ಐಚ್ಛಿಕ)",
+        "Enter the customer's name.": "ಗ್ರಾಹಕರ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.",
+        "Customer added successfully.": "ಗ್ರಾಹಕರನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.",
+        "Could not add customer.": "ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಲಾಗಲಿಲ್ಲ.",
+        "Loading customer records...": "ಗ್ರಾಹಕರ ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "No customers yet. Add your first customer above.": "ಇನ್ನೂ ಗ್ರಾಹಕರಿಲ್ಲ. ಮೇಲಿನಿಂದ ನಿಮ್ಮ ಮೊದಲ ಗ್ರಾಹಕರನ್ನು ಸೇರಿಸಿ.",
+        "Search name, email, phone or address...": "ಹೆಸರು, ಇಮೇಲ್, ದೂರವಾಣಿ ಅಥವಾ ವಿಳಾಸ ಹುಡುಕಿ...",
+        "Search customers": "ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ",
+        "Filter customers by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ಗ್ರಾಹಕರನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "All customers": "ಎಲ್ಲಾ ಗ್ರಾಹಕರು",
+        "CUSTOMER PROFILE": "ಗ್ರಾಹಕರ ಪ್ರೊಫೈಲ್",
+        "Unnamed customer": "ಹೆಸರಿಲ್ಲದ ಗ್ರಾಹಕರು",
+        "Not provided": "ನೀಡಲಾಗಿಲ್ಲ",
+        "No notes": "ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ",
+        "Edit profile": "ಪ್ರೊಫೈಲ್ ತಿದ್ದುಪಡಿ ಮಾಡಿ",
+        "Customer name:": "ಗ್ರಾಹಕರ ಹೆಸರು:",
+        "Name must contain at least 2 characters.": "ಹೆಸರು ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳನ್ನು ಹೊಂದಿರಬೇಕು.",
+        "Email (optional):": "ಇಮೇಲ್ (ಐಚ್ಛಿಕ):",
+        "Phone (optional):": "ದೂರವಾಣಿ (ಐಚ್ಛಿಕ):",
+        "Address (optional):": "ವಿಳಾಸ (ಐಚ್ಛಿಕ):",
+        "Notes (optional):": "ಟಿಪ್ಪಣಿಗಳು (ಐಚ್ಛಿಕ):",
+        "Customer updated successfully.": "ಗ್ರಾಹಕರ ಮಾಹಿತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ.",
+        "Could not update customer.": "ಗ್ರಾಹಕರ ಮಾಹಿತಿಯನ್ನು ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ.",
+        "Deactivate": "ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ",
+        "Customer deactivated successfully.": "ಗ್ರಾಹಕರನ್ನು ಯಶಸ್ವಿಯಾಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
+        "Could not deactivate customer.": "ಗ್ರಾಹಕರನ್ನು ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಲಿಲ್ಲ.",
+        "No customers match your search or filter.": "ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ಗ್ರಾಹಕರು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+        "SERVICE CATALOGUE": "ಸೇವೆಗಳ ಪಟ್ಟಿ",
+        "Manage the services your business offers, including pricing and appointment duration.": "ನಿಮ್ಮ ವ್ಯವಹಾರ ನೀಡುವ ಸೇವೆಗಳು, ಬೆಲೆ ಮತ್ತು ನೇಮಕಾತಿಯ ಅವಧಿಯನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "All catalogue records": "ಎಲ್ಲಾ ಸೇವಾ ದಾಖಲೆಗಳು",
+        "Available for new requests": "ಹೊಸ ವಿನಂತಿಗಳಿಗೆ ಲಭ್ಯ",
+        "Priced services": "ಬೆಲೆ ನಿಗದಿಪಡಿಸಿದ ಸೇವೆಗಳು",
+        "Services with a base price": "ಮೂಲ ಬೆಲೆ ಹೊಂದಿರುವ ಸೇವೆಗಳು",
+        "Add a service": "ಸೇವೆಯನ್ನು ಸೇರಿಸಿ",
+        "Add a service with its standard duration and optional starting price.": "ಸೇವೆಯ ಸಾಮಾನ್ಯ ಅವಧಿ ಮತ್ತು ಐಚ್ಛಿಕ ಆರಂಭಿಕ ಬೆಲೆಯೊಂದಿಗೆ ಸೇರಿಸಿ.",
+        "Service name": "ಸೇವೆಯ ಹೆಸರು",
+        "Example: Washing machine repair": "ಉದಾಹರಣೆ: ವಾಷಿಂಗ್ ಮಷಿನ್ ದುರಸ್ತಿ",
+        "What does this service include?": "ಈ ಸೇವೆಯಲ್ಲಿ ಏನು ಒಳಗೊಂಡಿದೆ?",
+        "Duration (minutes)": "ಅವಧಿ (ನಿಮಿಷಗಳು)",
+        "Base price (optional)": "ಮೂಲ ಬೆಲೆ (ಐಚ್ಛಿಕ)",
+        "Leave blank if not set": "ನಿಗದಿಪಡಿಸದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ",
+        "Please check the service name, duration, price and three-letter currency code.": "ಸೇವೆಯ ಹೆಸರು, ಅವಧಿ, ಬೆಲೆ ಮತ್ತು ಮೂರು ಅಕ್ಷರಗಳ ಕರೆನ್ಸಿ ಕೋಡ್ ಪರಿಶೀಲಿಸಿ.",
+        "Adding service...": "ಸೇವೆಯನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ...",
+        "Service added successfully.": "ಸೇವೆಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಸೇರಿಸಲಾಗಿದೆ.",
+        "Service directory": "ಸೇವೆಗಳ ಪಟ್ಟಿ",
+        "Search services...": "ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ...",
+        "Search services": "ಸೇವೆಗಳನ್ನು ಹುಡುಕಿ",
+        "Filter services by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ಸೇವೆಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "All services": "ಎಲ್ಲಾ ಸೇವೆಗಳು",
+        "Unnamed service": "ಹೆಸರಿಲ್ಲದ ಸೇವೆ",
+        "No description provided.": "ಯಾವುದೇ ವಿವರಣೆ ನೀಡಿಲ್ಲ.",
+        "Duration": "ಅವಧಿ",
+        "Base price": "ಮೂಲ ಬೆಲೆ",
+        "Not set": "ನಿಗದಿಪಡಿಸಿಲ್ಲ",
+        "Edit service": "ಸೇವೆಯನ್ನು ತಿದ್ದುಪಡಿ ಮಾಡಿ",
+        "Service name:": "ಸೇವೆಯ ಹೆಸರು:",
+        "Description:": "ವಿವರಣೆ:",
+        "Duration in minutes:": "ಅವಧಿ ನಿಮಿಷಗಳಲ್ಲಿ:",
+        "Base price (blank for none):": "ಮೂಲ ಬೆಲೆ (ಇಲ್ಲದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ):",
+        "Currency:": "ಕರೆನ್ಸಿ:",
+        "Invalid service details. Check the name, duration, price and currency.": "ಸೇವೆಯ ವಿವರಗಳು ಅಮಾನ್ಯವಾಗಿವೆ. ಹೆಸರು, ಅವಧಿ, ಬೆಲೆ ಮತ್ತು ಕರೆನ್ಸಿ ಪರಿಶೀಲಿಸಿ.",
+        "This service is inactive and is not available for new selections.": "ಈ ಸೇವೆ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ ಮತ್ತು ಹೊಸ ಆಯ್ಕೆಗಳಿಗೆ ಲಭ್ಯವಿಲ್ಲ.",
+        "No services added yet. Add your first service above.": "ಇನ್ನೂ ಸೇವೆಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ. ಮೇಲಿನಿಂದ ನಿಮ್ಮ ಮೊದಲ ಸೇವೆಯನ್ನು ಸೇರಿಸಿ.",
+        "No services match your search or selected filter.": "ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಆಯ್ದ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ಸೇವೆಗಳು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+        "BUSINESS PROFILE": "ವ್ಯವಹಾರದ ಪ್ರೊಫೈಲ್",
+        "Keep your business information accurate and up to date.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಮಾಹಿತಿಯನ್ನು ಸರಿಯಾಗಿ ಮತ್ತು ನವೀಕೃತವಾಗಿಡಿ.",
+        "Business category": "ವ್ಯವಹಾರದ ವರ್ಗ",
+        "Business email": "ವ್ಯವಹಾರದ ಇಮೇಲ್",
+        "Business phone": "ವ್ಯವಹಾರದ ದೂರವಾಣಿ",
+        "Public business URL slug": "ಸಾರ್ವಜನಿಕ ವ್ಯವಹಾರ URL ಸ್ಲಗ್",
+        "Shareable customer portal link": "ಹಂಚಿಕೊಳ್ಳಬಹುದಾದ ಗ್ರಾಹಕ ಪೋರ್ಟಲ್ ಲಿಂಕ್",
+        "View our business and submit a repair request:": "ನಮ್ಮ ವ್ಯವಹಾರವನ್ನು ವೀಕ್ಷಿಸಿ ಮತ್ತು ದುರಸ್ತಿ ವಿನಂತಿ ಸಲ್ಲಿಸಿ:",
+        "Share menu opened successfully.": "ಹಂಚಿಕೆ ಮೆನು ಯಶಸ್ವಿಯಾಗಿ ತೆರೆಯಲಾಗಿದೆ.",
+        "Customer link copied. Share it through WhatsApp or email.": "ಗ್ರಾಹಕರ ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ. ಅದನ್ನು WhatsApp ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ.",
+        "Copy the customer link above to share it.": "ಹಂಚಿಕೊಳ್ಳಲು ಮೇಲಿನ ಗ್ರಾಹಕರ ಲಿಂಕ್ ನಕಲಿಸಿ.",
+        "Allow pop-ups to open the business report.": "ವ್ಯವಹಾರ ವರದಿಯನ್ನು ತೆರೆಯಲು ಪಾಪ್-ಅಪ್‌ಗಳಿಗೆ ಅನುಮತಿ ನೀಡಿ.",
+        "Please try again.": "ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+        "Print / Save as PDF": "ಮುದ್ರಿಸಿ / PDF ಆಗಿ ಉಳಿಸಿ",
+        "This report contains business profile information only.": "ಈ ವರದಿಯಲ್ಲಿ ವ್ಯವಹಾರದ ಪ್ರೊಫೈಲ್ ಮಾಹಿತಿ ಮಾತ್ರ ಇದೆ.",
+        "PEOPLE & ACCESS": "ತಂಡ ಮತ್ತು ಪ್ರವೇಶ",
+        "Manage your business team and see who has access.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ತಂಡವನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಯಾರಿಗೆ ಪ್ರವೇಶವಿದೆ ಎಂದು ನೋಡಿ.",
+        "Registered team accounts": "ನೋಂದಾಯಿತ ತಂಡದ ಖಾತೆಗಳು",
+        "Managers": "ವ್ಯವಸ್ಥಾಪಕರು",
+        "Manager role": "ವ್ಯವಸ್ಥಾಪಕರ ಪಾತ್ರ",
+        "Staff": "ಸಿಬ್ಬಂದಿ",
+        "Staff role": "ಸಿಬ್ಬಂದಿ ಪಾತ್ರ",
+        "Add a team member": "ತಂಡದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
+        "Add an existing registered WorkPilot user using their account email address.": "ಖಾತೆಯ ಇಮೇಲ್ ವಿಳಾಸ ಬಳಸಿ ಈಗಾಗಲೇ ನೋಂದಾಯಿತ WorkPilot ಬಳಕೆದಾರರನ್ನು ಸೇರಿಸಿ.",
+        "Registered user's email": "ನೋಂದಾಯಿತ ಬಳಕೆದಾರರ ಇಮೇಲ್",
+        "Team role": "ತಂಡದ ಪಾತ್ರ",
+        "Manager": "ವ್ಯವಸ್ಥಾಪಕ",
+        "Adding member...": "ಸದಸ್ಯರನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ...",
+        "Team member added.": "ತಂಡದ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಲಾಗಿದೆ.",
+        "Team directory": "ತಂಡದ ಪಟ್ಟಿ",
+        "Search by name or email...": "ಹೆಸರು ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ಹುಡುಕಿ...",
+        "Search team members": "ತಂಡದ ಸದಸ್ಯರನ್ನು ಹುಡುಕಿ",
+        "Filter team members by role": "ಪಾತ್ರದ ಪ್ರಕಾರ ತಂಡದ ಸದಸ್ಯರನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "All roles": "ಎಲ್ಲಾ ಪಾತ್ರಗಳು",
+        "Team member": "ತಂಡದ ಸದಸ್ಯ",
+        "Email not available": "ಇಮೇಲ್ ಲಭ್ಯವಿಲ್ಲ",
+        "Business team member": "ವ್ಯವಹಾರದ ತಂಡದ ಸದಸ್ಯ",
+        "No team members found. Add a registered user above.": "ತಂಡದ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ. ಮೇಲಿನಿಂದ ನೋಂದಾಯಿತ ಬಳಕೆದಾರರನ್ನು ಸೇರಿಸಿ.",
+        "No team members match your search or selected role.": "ನಿಮ್ಮ ಹುಡುಕಾಟ ಅಥವಾ ಆಯ್ದ ಪಾತ್ರಕ್ಕೆ ಯಾವುದೇ ತಂಡದ ಸದಸ್ಯರು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+        "BUSINESS OPERATIONS": "ವ್ಯವಹಾರದ ಕಾರ್ಯಾಚರಣೆಗಳು",
+        "Manage proposed times, confirmed visits and appointment history.": "ಸೂಚಿಸಿದ ಸಮಯಗಳು, ಖಚಿತಗೊಂಡ ಭೇಟಿಗಳು ಮತ್ತು ನೇಮಕಾತಿ ಇತಿಹಾಸವನ್ನು ನಿರ್ವಹಿಸಿ.",
+        "Appointment schedule": "ನೇಮಕಾತಿ ವೇಳಾಪಟ್ಟಿ",
+        "Live appointments belonging to ": "ಇವರಿಗೆ ಸೇರಿದ ಪ್ರಸ್ತುತ ನೇಮಕಾತಿಗಳು: ",
+        "Filter appointments by status": "ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ನೇಮಕಾತಿಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ",
+        "All appointment history": "ಎಲ್ಲಾ ನೇಮಕಾತಿ ಇತಿಹಾಸ",
+        "All recorded appointments": "ದಾಖಲಾದ ಎಲ್ಲಾ ನೇಮಕಾತಿಗಳು",
+        "Waiting for customer response": "ಗ್ರಾಹಕರ ಪ್ರತಿಕ್ರಿಯೆಗೆ ಕಾಯುತ್ತಿದೆ",
+        "Scheduled appointments": "ನಿಗದಿಪಡಿಸಿದ ನೇಮಕಾತಿಗಳು",
+        "Closed": "ಮುಕ್ತಾಯಗೊಂಡಿದೆ",
+        "Declined or cancelled": "ನಿರಾಕರಿಸಿದ ಅಥವಾ ರದ್ದುಗೊಳಿಸಿದವು",
+        "Loading appointments...": "ನೇಮಕಾತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "No appointments yet. Appointments will appear here after a time is proposed for an accepted repair request.": "ಇನ್ನೂ ನೇಮಕಾತಿಗಳಿಲ್ಲ. ಸ್ವೀಕರಿಸಿದ ದುರಸ್ತಿ ವಿನಂತಿಗೆ ಸಮಯ ಸೂಚಿಸಿದ ನಂತರ ಇಲ್ಲಿ ನೇಮಕಾತಿಗಳು ಕಾಣಿಸುತ್ತವೆ.",
+        "No appointments match this status filter.": "ಈ ಸ್ಥಿತಿ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ನೇಮಕಾತಿಗಳು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ.",
+        "Unknown": "ತಿಳಿದಿಲ್ಲ",
+        "Date not available": "ದಿನಾಂಕ ಲಭ್ಯವಿಲ್ಲ",
+        "APPOINTMENT": "ನೇಮಕಾತಿ",
+        "PROPOSED TIME": "ಸೂಚಿಸಿದ ಸಮಯ",
+        "Duration: ": "ಅವಧಿ: ",
+        " minutes": " ನಿಮಿಷಗಳು",
+        "Request ID": "ವಿನಂತಿ ಐಡಿ",
+        "Not available": "ಲಭ್ಯವಿಲ್ಲ",
+        "Business notes": "ವ್ಯವಹಾರದ ಟಿಪ್ಪಣಿಗಳು",
+        "No business notes.": "ವ್ಯವಹಾರದ ಟಿಪ್ಪಣಿಗಳಿಲ್ಲ.",
+        "Reschedule": "ಮರುನಿಗದಿಪಡಿಸಿ",
+        "New appointment date and time (YYYY-MM-DDTHH:MM):": "ಹೊಸ ನೇಮಕಾತಿಯ ದಿನಾಂಕ ಮತ್ತು ಸಮಯ (YYYY-MM-DDTHH:MM):",
+        "Duration in minutes (15-480):": "ಅವಧಿ ನಿಮಿಷಗಳಲ್ಲಿ (15-480):",
+        "New time proposed. The customer must confirm it again.": "ಹೊಸ ಸಮಯವನ್ನು ಸೂಚಿಸಲಾಗಿದೆ. ಗ್ರಾಹಕರು ಮತ್ತೆ ದೃಢೀಕರಿಸಬೇಕು.",
+        "Could not reschedule the appointment.": "ನೇಮಕಾತಿಯನ್ನು ಮರುನಿಗದಿಪಡಿಸಲಾಗಲಿಲ್ಲ.",
+        "Cancel appointment": "ನೇಮಕಾತಿ ರದ್ದುಮಾಡಿ",
+        "Cancel this appointment?": "ಈ ನೇಮಕಾತಿಯನ್ನು ರದ್ದುಮಾಡಬೇಕೇ?",
+        "Cancelling...": "ರದ್ದುಪಡಿಸಲಾಗುತ್ತಿದೆ...",
+        "Could not cancel the appointment.": "ನೇಮಕಾತಿಯನ್ನು ರದ್ದುಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "Active appointments": "ಸಕ್ರಿಯ ನೇಮಕಾತಿಗಳು",
+        "Proposed times and confirmed visits that can still be managed.": "ಇನ್ನೂ ನಿರ್ವಹಿಸಬಹುದಾದ ಸೂಚಿಸಿದ ಸಮಯಗಳು ಮತ್ತು ಖಚಿತಗೊಂಡ ಭೇಟಿಗಳು.",
+        "There are no proposed or confirmed appointments.": "ಯಾವುದೇ ಸೂಚಿಸಿದ ಅಥವಾ ಖಚಿತಗೊಂಡ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
+        "Appointments that have been declined or cancelled.": "ನಿರಾಕರಿಸಿದ ಅಥವಾ ರದ್ದುಗೊಳಿಸಿದ ನೇಮಕಾತಿಗಳು.",
+        "No declined or cancelled appointments.": "ನಿರಾಕರಿಸಿದ ಅಥವಾ ರದ್ದುಗೊಳಿಸಿದ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
+        "Proposed appointments": "ಸೂಚಿಸಿದ ನೇಮಕಾತಿಗಳು",
+        "Confirmed appointments": "ಖಚಿತಗೊಂಡ ನೇಮಕಾತಿಗಳು",
+        "Waiting for the customer to respond.": "ಗ್ರಾಹಕರ ಪ್ರತಿಕ್ರಿಯೆಗೆ ಕಾಯುತ್ತಿದೆ.",
+        "Appointments currently confirmed.": "ಪ್ರಸ್ತುತ ಖಚಿತಗೊಂಡ ನೇಮಕಾತಿಗಳು.",
+        "No appointments in this status.": "ಈ ಸ್ಥಿತಿಯಲ್ಲಿ ಯಾವುದೇ ನೇಮಕಾತಿಗಳಿಲ್ಲ.",
+        "Closed appointment records.": "ಮುಕ್ತಾಯಗೊಂಡ ನೇಮಕಾತಿಗಳ ದಾಖಲೆಗಳು.",
+        "Review pending requests": "ಬಾಕಿ ಇರುವ ವಿನಂತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+        "Customer requests awaiting initial review.": "ಆರಂಭಿಕ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿರುವ ಗ್ರಾಹಕರ ವಿನಂತಿಗಳು.",
+        "Continue request reviews": "ವಿನಂತಿಗಳ ಪರಿಶೀಲನೆಯನ್ನು ಮುಂದುವರಿಸಿ",
+        "Requests currently marked as in review.": "ಪ್ರಸ್ತುತ ಪರಿಶೀಲನೆಯಲ್ಲಿರುವ ವಿನಂತಿಗಳು.",
+        "View requests": "ವಿನಂತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+        "Check outstanding quotes": "ಬಾಕಿ ಇರುವ ದರಪಟ್ಟಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+        "Quotes awaiting a customer decision.": "ಗ್ರಾಹಕರ ನಿರ್ಧಾರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವ ದರಪಟ್ಟಿಗಳು.",
+        "View quotes": "ದರಪಟ್ಟಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+        "Check proposed appointments": "ಸೂಚಿಸಿದ ನೇಮಕಾತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+        "Appointment proposals awaiting a response.": "ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯುತ್ತಿರುವ ನೇಮಕಾತಿ ಪ್ರಸ್ತಾವನೆಗಳು.",
+        "View appointments": "ನೇಮಕಾತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
+        "Repair request status": "ದುರಸ್ತಿ ವಿನಂತಿಯ ಸ್ಥಿತಿ",
+        "Business: ": "ವ್ಯವಹಾರ: ",
+        " | Type: ": " | ಪ್ರಕಾರ: ",
+        " | Status: ": " | ಸ್ಥಿತಿ: ",
+        "This section will be connected to the live WorkPilot V3 records in the next development stage.": "ಈ ವಿಭಾಗವನ್ನು ಮುಂದಿನ ಅಭಿವೃದ್ಧಿ ಹಂತದಲ್ಲಿ WorkPilot V3 ದಾಖಲೆಗಳಿಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.",
+        "WORKSPACE": "ಕಾರ್ಯಸ್ಥಳ",
+        "My workspace": "ನನ್ನ ಕಾರ್ಯಸ್ಥಳ",
+        "WorkPilot account": "WorkPilot ಖಾತೆ",
+        "Select your business": "ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        "Choose a business workspace to continue.": "ಮುಂದುವರಿಯಲು ವ್ಯವಹಾರದ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+        "Good to see you!": "ನಿಮ್ಮನ್ನು ಮತ್ತೆ ನೋಡಲು ಸಂತೋಷ!",
+        "WORKSPACE OVERVIEW": "ಕಾರ್ಯಸ್ಥಳದ ಅವಲೋಕನ",
+        "Good to see you.": "ನಿಮ್ಮನ್ನು ಮತ್ತೆ ನೋಡಲು ಸಂತೋಷ.",
+        "Your business activity, requests and appointments, all in one place.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ಚಟುವಟಿಕೆಗಳು, ವಿನಂತಿಗಳು ಮತ್ತು ನೇಮಕಾತಿಗಳು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ.",
+        "Live business data": "ಪ್ರಸ್ತುತ ವ್ಯವಹಾರ ಮಾಹಿತಿ",
+        "Loading requests": "ವಿನಂತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+        "Loading appointments": "ನೇಮಕಾತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ",
+        "Requests and appointments awaiting action": "ಕ್ರಮಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವ ವಿನಂತಿಗಳು ಮತ್ತು ನೇಮಕಾತಿಗಳು",
+        "YOUR WORK QUEUE": "ನಿಮ್ಮ ಕೆಲಸದ ಪಟ್ಟಿ",
+        "Request status": "ವಿನಂತಿಯ ಸ್ಥಿತಿ",
+        "Pending review": "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ",
+        "Quotation issued": "ದರಪಟ್ಟಿ ನೀಡಲಾಗಿದೆ",
+        "View schedule": "ವೇಳಾಪಟ್ಟಿ ವೀಕ್ಷಿಸಿ",
+        "WorkPilot Business Workspace": "WorkPilot ವ್ಯವಹಾರ ಕಾರ್ಯಸ್ಥಳ",
+        "Connecting to business data...": "ವ್ಯವಹಾರದ ಮಾಹಿತಿಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ...",
+        "Active customers": "ಸಕ್ರಿಯ ಗ್ರಾಹಕರು",
+        "Inactive customers": "ನಿಷ್ಕ್ರಿಯ ಗ್ರಾಹಕರು",
+        "Saving...": "ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
+        "Loading services...": "ಸೇವೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "Total services": "ಒಟ್ಟು ಸೇವೆಗಳು",
+        "Active services": "ಸಕ್ರಿಯ ಸೇವೆಗಳು",
+        "Inactive services": "ನಿಷ್ಕ್ರಿಯ ಸೇವೆಗಳು",
+        "Currency": "ಕರೆನ್ಸಿ",
+        " Service choices could not be loaded.": " ಸೇವೆಯ ಆಯ್ಕೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+        "BUSINESS INSIGHTS": "ವ್ಯವಹಾರದ ಒಳನೋಟಗಳು",
+        "Understand request and appointment activity.": "ವಿನಂತಿಗಳು ಮತ್ತು ನೇಮಕಾತಿಗಳ ಚಟುವಟಿಕೆಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಿ.",
+        "A snapshot of your recorded business activity.": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ದಾಖಲಾದ ಚಟುವಟಿಕೆಯ ಸಂಕ್ಷಿಪ್ತ ನೋಟ.",
+        "Loading your business analytics...": "ನಿಮ್ಮ ವ್ಯವಹಾರದ ವಿಶ್ಲೇಷಣೆಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...",
+        "Refresh": "ಮರುಲೋಡ್ ಮಾಡಿ",
+        "Quoted value": "ಉಲ್ಲೇಖಿತ ಮೊತ್ತ",
+        "Total quotation value recorded": "ದಾಖಲಾದ ಒಟ್ಟು ಅಂದಾಜು ಮೊತ್ತ",
+        "Accepted quote value": "ಒಪ್ಪಿಕೊಂಡ ಅಂದಾಜು ಮೊತ್ತ",
+        "Accepted requests awaiting completion": "ಪೂರ್ಣಗೊಳ್ಳಲು ಕಾಯುತ್ತಿರುವ ಒಪ್ಪಿಕೊಂಡ ವಿನಂತಿಗಳು",
+        "Completed quote value": "ಪೂರ್ಣಗೊಂಡ ಅಂದಾಜು ಮೊತ್ತ",
+        "Value associated with completed requests": "ಪೂರ್ಣಗೊಂಡ ವಿನಂತಿಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಮೊತ್ತ",
+        "Quote acceptance rate": "ಅಂದಾಜು ಸ್ವೀಕಾರ ಪ್ರಮಾಣ",
+        "Appointment confirmation rate": "ನೇಮಕಾತಿ ದೃಢೀಕರಣ ಪ್ರಮಾಣ",
+        "accepted or declined decisions": "ಒಪ್ಪಿಕೊಂಡ ಅಥವಾ ನಿರಾಕರಿಸಿದ ನಿರ್ಧಾರಗಳು",
+        "confirmed or declined decisions": "ದೃಢೀಕರಿಸಿದ ಅಥವಾ ನಿರಾಕರಿಸಿದ ನಿರ್ಧಾರಗಳು",
+        "NEXT STEPS": "ಮುಂದಿನ ಹಂತಗಳು",
+        "Actionable business insights": "ಕಾರ್ಯರೂಪಕ್ಕೆ ತರಬಹುದಾದ ವ್ಯವಹಾರದ ಒಳನೋಟಗಳು",
+        "No pending request or proposed-appointment actions are recorded right now.": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಬಾಕಿ ವಿನಂತಿ ಅಥವಾ ಪ್ರಸ್ತಾಪಿತ ನೇಮಕಾತಿ ಕ್ರಮಗಳು ದಾಖಲಾಗಿಲ್ಲ.",
+        "Repair requests · Last 6 months": "ದುರಸ್ತಿ ವಿನಂತಿಗಳು · ಕಳೆದ 6 ತಿಂಗಳುಗಳು",
+        "No monthly request data available.": "ತಿಂಗಳ ವಿನಂತಿಗಳ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.",
+        "No data available yet.": "ಇನ್ನೂ ಯಾವುದೇ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.",
+        "Rates use recorded decisions only. Requests or appointments still awaiting a decision are excluded. Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.": "ದರಗಳು ದಾಖಲಾದ ನಿರ್ಧಾರಗಳನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ನಿರ್ಧಾರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿರುವ ವಿನಂತಿಗಳು ಅಥವಾ ನೇಮಕಾತಿಗಳನ್ನು ಇದರಲ್ಲಿ ಸೇರಿಸಲಾಗಿಲ್ಲ. ಅಂದಾಜು ಮೊತ್ತಗಳು ಸ್ವೀಕರಿಸಿದ ಪಾವತಿಗಳಾಗಲಿ ದೃಢೀಕರಿಸಿದ ಆದಾಯವಾಗಲಿ ಅಲ್ಲ. WorkPilot ಪ್ರಸ್ತುತ ಇಲ್ಲಿ ಪಾವತಿ ವ್ಯವಹಾರಗಳನ್ನು ದಾಖಲಿಸುವುದಿಲ್ಲ.",
+        "Analytics could not be loaded": "ವಿಶ್ಲೇಷಣೆಯ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ",
+        "Try again": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+        "Request ID:": "ವಿನಂತಿ ID:",
+        "Preferred date:": "ಆದ್ಯತೆಯ ದಿನಾಂಕ:",
+        "Created:": "ರಚಿಸಿದ ದಿನಾಂಕ:",
+        "Could not load the linked service duration:": "ಸಂಪರ್ಕಿತ ಸೇವೆಯ ಅವಧಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ:",
+        "Could not schedule appointment:": "ನೇಮಕಾತಿಯನ್ನು ನಿಗದಿಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ:",
+        "Could not create request:": "ವಿನಂತಿಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ:",
+        "Are you sure you want to": "ನೀವು ಖಚಿತವಾಗಿ ಇದನ್ನು ಮಾಡಲು ಬಯಸುವಿರಾ",
+        "Could not issue quotation:": "ಅಂದಾಜನ್ನು ನೀಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ:",
+        "Live appointments belonging to": "ಇವರಿಗೆ ಸೇರಿದ ಪ್ರಸ್ತುತ ನೇಮಕಾತಿಗಳು:",
+        "Duration:": "ಅವಧಿ:",
+        "minutes": "ನಿಮಿಷಗಳು",
+        "in_review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+        "unknown": "ತಿಳಿದಿಲ್ಲ",
+        "date not set": "ದಿನಾಂಕ ನಿಗದಿಯಾಗಿಲ್ಲ",
+},
+    "hi": {
+        "Customer Portal": "ग्राहक पोर्टल",
+        "Business Dashboard": "व्यवसाय डैशबोर्ड",
+        "Find your business": "अपना व्यवसाय खोजें",
+        "Link my customer account": "मेरा ग्राहक खाता जोड़ें",
+        "Customer overview": "ग्राहक का विवरण",
+        "New repair request": "नया मरम्मत अनुरोध",
+        "My requests & quotations": "मेरे अनुरोध और कोटेशन",
+        "Appointments": "अपॉइंटमेंट",
+        "Service history": "सेवा का इतिहास",
+        "Overview": "अवलोकन",
+        "Analytics": "विश्लेषण",
+        "Repair requests": "मरम्मत अनुरोध",
+        "Customers": "ग्राहक",
+        "Services": "सेवाएँ",
+        "Team": "टीम",
+        "Business": "व्यवसाय",
+        "Business details": "व्यवसाय का विवरण",
+        "Share Business": "व्यवसाय साझा करें",
+        "Print Business Report": "व्यवसाय रिपोर्ट प्रिंट करें",
+        "Copy Customer Link": "ग्राहक लिंक कॉपी करें",
+        "Sign out": "साइन आउट",
+        "Business name": "व्यवसाय का नाम",
+        "Search businesses": "व्यवसाय खोजें",
+        "Repair Services": "मरम्मत सेवाएँ",
+        "Save changes": "बदलाव सहेजें",
+        "Cancel": "रद्द करें",
+        "Submit": "जमा करें",
+        "Login": "लॉगिन",
+        "Register": "पंजीकरण",
+        "Email": "ईमेल",
+        "Password": "पासवर्ड",
+        "Welcome back": "वापसी पर स्वागत है",
+        "Sign in to manage your repair service business.": "अपने व्यवसाय को संभालने के लिए साइन इन करें।",
+        "Full name": "पूरा नाम",
+        "Your full name": "अपना पूरा नाम",
+        "Email address": "ईमेल पता",
+        "Sign in": "साइन इन करें",
+        "Forgot password?": "पासवर्ड भूल गए?",
+        "Don't have an account?": "क्या आपका खाता नहीं है?",
+        "Create account": "खाता बनाएँ",
+        "At least 12 characters": "कम से कम 12 अक्षर",
+        "Signing in...": "साइन इन हो रहा है...",
+        "Already have an account?": "क्या आपका खाता पहले से है?",
+        "Refresh data": "डेटा रीफ़्रेश करें",
+        "Total requests": "कुल अनुरोध",
+        "Pending requests": "लंबित अनुरोध",
+        "Completed requests": "पूरे हुए अनुरोध",
+        "Total customers": "कुल ग्राहक",
+        "Total appointments": "कुल अपॉइंटमेंट",
+        "Quotation value": "कोटेशन राशि",
+        "Recent requests": "हाल के अनुरोध",
+        "Recent appointments": "हाल के अपॉइंटमेंट",
+        "View all": "सभी देखें",
+        "View details": "विवरण देखें",
+        "Add customer": "ग्राहक जोड़ें",
+        "Add service": "सेवा जोड़ें",
+        "Add team member": "टीम सदस्य जोड़ें",
+        "Edit": "संपादित करें",
+        "Delete": "हटाएँ",
+        "Update": "अपडेट करें",
+        "Save": "सहेजें",
+        "Close": "बंद करें",
+        "Back": "वापस",
+        "Next": "आगे",
+        "Search": "खोजें",
+        "Filter": "फ़िल्टर",
+        "All": "सभी",
+        "All statuses": "सभी स्थितियाँ",
+        "Status": "स्थिति",
+        "Actions": "कार्रवाइयाँ",
+        "Name": "नाम",
+        "Phone": "फ़ोन",
+        "Mobile": "मोबाइल",
+        "Address": "पता",
+        "Created": "बनाया गया",
+        "Created at": "बनाने की तारीख",
+        "Updated at": "अपडेट की तारीख",
+        "Customer": "ग्राहक",
+        "Service": "सेवा",
+        "Description": "विवरण",
+        "Issue description": "समस्या का विवरण",
+        "Request date": "अनुरोध की तारीख",
+        "Appointment date": "अपॉइंटमेंट की तारीख",
+        "Scheduled date": "निर्धारित तारीख",
+        "Amount": "राशि",
+        "Price": "कीमत",
+        "Estimated price": "अनुमानित कीमत",
+        "Notes": "टिप्पणियाँ",
+        "No data available": "कोई डेटा उपलब्ध नहीं है",
+        "No results found": "कोई परिणाम नहीं मिला",
+        "Loading...": "लोड हो रहा है...",
+        "Please wait...": "कृपया प्रतीक्षा करें...",
+        "Confirm": "पुष्टि करें",
+        "Are you sure?": "क्या आप निश्चित हैं?",
+        "Active": "सक्रिय",
+        "Inactive": "निष्क्रिय",
+        "Pending": "लंबित",
+        "In progress": "प्रगति पर",
+        "Completed": "पूरा हुआ",
+        "Cancelled": "रद्द किया गया",
+        "Approved": "स्वीकृत",
+        "Rejected": "अस्वीकृत",
+        "New request": "नया अनुरोध",
+        "Request details": "अनुरोध का विवरण",
+        "Appointment details": "अपॉइंटमेंट का विवरण",
+        "Customer details": "ग्राहक का विवरण",
+        "Service details": "सेवा का विवरण",
+        "Team members": "टीम के सदस्य",
+        "Business type": "व्यवसाय का प्रकार",
+        "Business address": "व्यवसाय का पता",
+        "Manage services": "सेवाएँ प्रबंधित करें",
+        "Manage team": "टीम प्रबंधित करें",
+        "Performance overview": "प्रदर्शन का अवलोकन",
+        "Requests by status": "स्थिति के अनुसार अनुरोध",
+        "Appointments by status": "स्थिति के अनुसार अपॉइंटमेंट",
+        "This month": "इस महीने",
+        "This week": "इस सप्ताह",
+        "Today": "आज",
+        "Last 30 days": "पिछले 30 दिन",
+        "From date": "शुरुआती तारीख",
+        "To date": "अंतिम तारीख",
+        "Choose language": "भाषा चुनें",
+        "English": "अंग्रेज़ी",
+        "Kannada": "कन्नड़",
+        "Hindi": "हिन्दी",
+        "Repair request": "मरम्मत अनुरोध",
+        "Appointment history": "अपॉइंटमेंट इतिहास",
+        "Customer list": "ग्राहक सूची",
+        "Service list": "सेवा सूची",
+        "Team list": "टीम सूची",
+        "No customers found.": "कोई ग्राहक नहीं मिला।",
+        "No services found.": "कोई सेवा नहीं मिली।",
+        "No team members found.": "टीम का कोई सदस्य नहीं मिला।",
+        "No repair requests found.": "कोई मरम्मत अनुरोध नहीं मिला।",
+        "No appointments found.": "कोई अपॉइंटमेंट नहीं मिला।",
+        "Your session has expired. Please sign in again.": "आपका सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
+        "Session expired": "सत्र समाप्त हो गया",
+        "The request could not be completed.": "अनुरोध पूरा नहीं किया जा सका।",
+        "Login failed.": "लॉगिन विफल रहा।",
+        "Account created. Check your email for the verification link before signing in.": "खाता बन गया है। साइन इन करने से पहले सत्यापन लिंक के लिए अपना ईमेल देखें।",
+        "e.g. ABC Repair Services": "उदाहरण: एबीसी रिपेयर सर्विसेज़",
+        "e.g. Repair Services": "उदाहरण: रिपेयर सर्विसेज़",
+        "Business phone number": "व्यवसाय का फ़ोन नंबर",
+        "Creating workspace...": "वर्कस्पेस बनाया जा रहा है...",
+        "Could not create your business. Please try again.": "आपका व्यवसाय नहीं बनाया जा सका। कृपया फिर कोशिश करें।",
+        "Create business workspace": "व्यवसाय वर्कस्पेस बनाएँ",
+        "Open workspace": "वर्कस्पेस खोलें",
+        "Welcome to ": "स्वागत है ",
+        ". Manage your business from here.": "। यहाँ से अपना व्यवसाय प्रबंधित करें।",
+        "Not specified": "निर्दिष्ट नहीं",
+        "The requests API returned an unexpected response.": "रिक्वेस्ट API से अनपेक्षित जवाब मिला।",
+        "Live service requests belonging to ": "इनके लाइव सेवा अनुरोध: ",
+        "Search requests...": "अनुरोध खोजें...",
+        "Search repair requests": "मरम्मत अनुरोध खोजें",
+        "Filter by status": "स्थिति के अनुसार फ़िल्टर करें",
+        "Declined": "अस्वीकृत",
+        "Loading live service requests...": "लाइव सेवा अनुरोध लोड हो रहे हैं...",
+        "No requests match your current search or status filter.": "आपकी मौजूदा खोज या स्थिति फ़िल्टर से कोई अनुरोध मेल नहीं खाता।",
+        "There are no service requests for this business yet. New customer requests will appear here.": "इस व्यवसाय के लिए अभी कोई सेवा अनुरोध नहीं है। ग्राहकों के नए अनुरोध यहाँ दिखेंगे।",
+        "Untitled request": "बिना शीर्षक का अनुरोध",
+        "Request ID: ": "अनुरोध आईडी: ",
+        "Preferred date: ": "पसंदीदा तारीख: ",
+        " | Created: ": " | बनाया गया: ",
+        "Quotation: ": "कोटेशन: ",
+        "Issue quotation": "कोटेशन जारी करें",
+        "Start review": "समीक्षा शुरू करें",
+        "Decline": "अस्वीकार करें",
+        "Schedule appointment": "अपॉइंटमेंट तय करें",
+        "Appointment date and time (YYYY-MM-DDTHH:MM):": "अपॉइंटमेंट की तारीख और समय (YYYY-MM-DDTHH:MM):",
+        "Please enter a valid future date and time.": "कृपया भविष्य की सही तारीख और समय दर्ज करें।",
+        "Could not load the linked service duration: ": "लिंक की गई सेवा की अवधि लोड नहीं हो सकी: ",
+        "Appointment duration in minutes (suggested from service; editable):": "अपॉइंटमेंट की अवधि मिनटों में (सेवा के अनुसार सुझाई गई; बदली जा सकती है):",
+        "Duration must be between 15 and 480 minutes.": "अवधि 15 से 480 मिनट के बीच होनी चाहिए।",
+        "Business notes (optional):": "व्यवसाय संबंधी नोट्स (वैकल्पिक):",
+        "Appointment proposed successfully.": "अपॉइंटमेंट का समय सफलतापूर्वक प्रस्तावित किया गया।",
+        "Could not schedule appointment: ": "अपॉइंटमेंट तय नहीं हो सका: ",
+        "Mark completed": "पूरा हुआ चिह्नित करें",
+        "Create repair request": "मरम्मत अनुरोध बनाएँ",
+        "Create a request and optionally link an existing customer and service.": "अनुरोध बनाएँ और चाहें तो मौजूदा ग्राहक और सेवा जोड़ें।",
+        "Customer (optional)": "ग्राहक (वैकल्पिक)",
+        "No linked customer": "कोई ग्राहक लिंक नहीं है",
+        "Service (optional)": "सेवा (वैकल्पिक)",
+        "No linked service": "कोई सेवा लिंक नहीं है",
+        "Request title": "अनुरोध का शीर्षक",
+        "Example: Washing machine not draining": "उदाहरण: वॉशिंग मशीन से पानी नहीं निकल रहा",
+        "Problem description": "समस्या का विवरण",
+        "Describe the customer's repair problem...": "ग्राहक की मरम्मत समस्या का विवरण दें...",
+        "Preferred date (optional)": "पसंदीदा तारीख (वैकल्पिक)",
+        "Create request": "अनुरोध बनाएँ",
+        "Loading customer and service choices...": "ग्राहक और सेवा विकल्प लोड हो रहे हैं...",
+        "Customer choices could not be loaded.": "ग्राहक विकल्प लोड नहीं हो सके।",
+        "Service choices could not be loaded.": "सेवा विकल्प लोड नहीं हो सके।",
+        "Please wait while customer and service choices load.": "ग्राहक और सेवा विकल्प लोड होने तक प्रतीक्षा करें।",
+        "Please enter a title with at least 3 characters.": "कृपया कम से कम 3 अक्षरों का शीर्षक दर्ज करें।",
+        "Creating...": "बनाया जा रहा है...",
+        "Saving request...": "अनुरोध सहेजा जा रहा है...",
+        "Repair request created successfully.": "मरम्मत अनुरोध सफलतापूर्वक बनाया गया।",
+        "Could not create request: ": "अनुरोध नहीं बनाया जा सका: ",
+        "start reviewing this request": "इस अनुरोध की समीक्षा शुरू करें",
+        "decline this request": "इस अनुरोध को अस्वीकार करें",
+        "mark this request as completed": "इस अनुरोध को पूरा हुआ चिह्नित करें",
+        "cancel this request": "इस अनुरोध को रद्द करें",
+        "Are you sure you want to ": "क्या आप वाकई ",
+        "Enter a valid non-negative amount with up to two decimal places.": "कृपया शून्य या उससे अधिक राशि अधिकतम दो दशमलव स्थानों के साथ दर्ज करें।",
+        "Add quotation notes (optional):": "कोटेशन में नोट जोड़ें (वैकल्पिक):",
+        "This request is no longer available for quotation. Refresh the requests and try again.": "इस अनुरोध के लिए अब कोटेशन जारी नहीं किया जा सकता। अनुरोध रीफ़्रेश करके फिर कोशिश करें।",
+        "Quotation issued successfully. The customer must accept it before an appointment can be scheduled.": "कोटेशन सफलतापूर्वक जारी किया गया। अपॉइंटमेंट तय करने से पहले ग्राहक को इसे स्वीकार करना होगा।",
+        "Could not issue quotation: ": "कोटेशन जारी नहीं हो सका: ",
+        "Unexpected customer API response.": "ग्राहक API से अनपेक्षित जवाब मिला।",
+        "Refreshing...": "रीफ़्रेश हो रहा है...",
+        "CUSTOMER RELATIONSHIPS": "ग्राहक संबंध",
+        "Manage customer profiles and keep contact information organised.": "ग्राहक प्रोफ़ाइल प्रबंधित करें और संपर्क जानकारी व्यवस्थित रखें।",
+        "Customer directory": "ग्राहक निर्देशिका",
+        "Records for ": "इनके रिकॉर्ड: ",
+        "All customer records": "सभी ग्राहक रिकॉर्ड",
+        "Currently active": "वर्तमान में सक्रिय",
+        "Deactivated records": "निष्क्रिय रिकॉर्ड",
+        "Email contacts": "ईमेल संपर्क",
+        "Profiles with an email": "ईमेल वाली प्रोफ़ाइल",
+        "Add a customer": "ग्राहक जोड़ें",
+        "Create a customer profile for your business.": "अपने व्यवसाय के लिए ग्राहक प्रोफ़ाइल बनाएँ।",
+        "Email (optional)": "ईमेल (वैकल्पिक)",
+        "Phone (optional)": "फ़ोन (वैकल्पिक)",
+        "Address (optional)": "पता (वैकल्पिक)",
+        "Notes (optional)": "नोट्स (वैकल्पिक)",
+        "Enter the customer's name.": "ग्राहक का नाम दर्ज करें।",
+        "Customer added successfully.": "ग्राहक सफलतापूर्वक जोड़ा गया।",
+        "Could not add customer.": "ग्राहक नहीं जोड़ा जा सका।",
+        "Customer records": "ग्राहक रिकॉर्ड",
+        "Loading customer records...": "ग्राहक रिकॉर्ड लोड हो रहे हैं...",
+        "No customers yet. Add your first customer above.": "अभी कोई ग्राहक नहीं है। ऊपर अपना पहला ग्राहक जोड़ें।",
+        "Search name, email, phone or address...": "नाम, ईमेल, फ़ोन या पता खोजें...",
+        "Search customers": "ग्राहक खोजें",
+        "Filter customers by status": "स्थिति के अनुसार ग्राहक फ़िल्टर करें",
+        "All customers": "सभी ग्राहक",
+        "CUSTOMER PROFILE": "ग्राहक प्रोफ़ाइल",
+        "Unnamed customer": "बिना नाम का ग्राहक",
+        "Not provided": "दिया नहीं गया",
+        "No notes": "कोई नोट नहीं",
+        "Edit profile": "प्रोफ़ाइल संपादित करें",
+        "Customer name:": "ग्राहक का नाम:",
+        "Name must contain at least 2 characters.": "नाम में कम से कम 2 अक्षर होने चाहिए।",
+        "Email (optional):": "ईमेल (वैकल्पिक):",
+        "Phone (optional):": "फ़ोन (वैकल्पिक):",
+        "Address (optional):": "पता (वैकल्पिक):",
+        "Notes (optional):": "नोट्स (वैकल्पिक):",
+        "Customer updated successfully.": "ग्राहक सफलतापूर्वक अपडेट किया गया।",
+        "Could not update customer.": "ग्राहक अपडेट नहीं हो सका।",
+        "Deactivate": "निष्क्रिय करें",
+        "Customer deactivated successfully.": "ग्राहक सफलतापूर्वक निष्क्रिय किया गया।",
+        "Could not deactivate customer.": "ग्राहक निष्क्रिय नहीं किया जा सका।",
+        "No customers match your search or filter.": "आपकी खोज या फ़िल्टर से कोई ग्राहक मेल नहीं खाता।",
+        "SERVICE CATALOGUE": "सेवा सूची",
+        "Manage the services your business offers, including pricing and appointment duration.": "अपने व्यवसाय की सेवाएँ, उनकी कीमत और अपॉइंटमेंट की अवधि प्रबंधित करें।",
+        "All catalogue records": "सभी कैटलॉग रिकॉर्ड",
+        "Available for new requests": "नए अनुरोधों के लिए उपलब्ध",
+        "Priced services": "कीमत वाली सेवाएँ",
+        "Services with a base price": "आधार कीमत वाली सेवाएँ",
+        "Add a service": "सेवा जोड़ें",
+        "Add a service with its standard duration and optional starting price.": "सेवा की सामान्य अवधि और वैकल्पिक शुरुआती कीमत के साथ जोड़ें।",
+        "Service name": "सेवा का नाम",
+        "Example: Washing machine repair": "उदाहरण: वॉशिंग मशीन की मरम्मत",
+        "What does this service include?": "इस सेवा में क्या शामिल है?",
+        "Duration (minutes)": "अवधि (मिनट)",
+        "Base price (optional)": "आधार कीमत (वैकल्पिक)",
+        "Leave blank if not set": "तय नहीं है तो खाली छोड़ें",
+        "Please check the service name, duration, price and three-letter currency code.": "सेवा का नाम, अवधि, कीमत और तीन-अक्षर वाला मुद्रा कोड जाँचें।",
+        "Adding service...": "सेवा जोड़ी जा रही है...",
+        "Service added successfully.": "सेवा सफलतापूर्वक जोड़ी गई।",
+        "Service directory": "सेवा निर्देशिका",
+        "Search services...": "सेवाएँ खोजें...",
+        "Search services": "सेवाएँ खोजें",
+        "Filter services by status": "स्थिति के अनुसार सेवाएँ फ़िल्टर करें",
+        "All services": "सभी सेवाएँ",
+        "Unnamed service": "बिना नाम की सेवा",
+        "No description provided.": "कोई विवरण नहीं दिया गया।",
+        "Duration": "अवधि",
+        "Base price": "आधार कीमत",
+        "Not set": "तय नहीं",
+        "Edit service": "सेवा संपादित करें",
+        "Service name:": "सेवा का नाम:",
+        "Description:": "विवरण:",
+        "Duration in minutes:": "अवधि मिनटों में:",
+        "Base price (blank for none):": "आधार कीमत (नहीं है तो खाली छोड़ें):",
+        "Currency:": "मुद्रा:",
+        "Invalid service details. Check the name, duration, price and currency.": "सेवा का विवरण अमान्य है। नाम, अवधि, कीमत और मुद्रा जाँचें।",
+        "This service is inactive and is not available for new selections.": "यह सेवा निष्क्रिय है और नए चयन के लिए उपलब्ध नहीं है।",
+        "No services added yet. Add your first service above.": "अभी कोई सेवा नहीं जोड़ी गई। ऊपर अपनी पहली सेवा जोड़ें।",
+        "No services match your search or selected filter.": "आपकी खोज या चुने गए फ़िल्टर से कोई सेवा मेल नहीं खाती।",
+        "BUSINESS PROFILE": "व्यवसाय प्रोफ़ाइल",
+        "Keep your business information accurate and up to date.": "अपने व्यवसाय की जानकारी सही और अपडेट रखें।",
+        "Business category": "व्यवसाय श्रेणी",
+        "Business email": "व्यवसाय ईमेल",
+        "Business phone": "व्यवसाय फ़ोन",
+        "Public business URL slug": "सार्वजनिक व्यवसाय URL स्लग",
+        "Shareable customer portal link": "साझा करने योग्य ग्राहक पोर्टल लिंक",
+        "View our business and submit a repair request:": "हमारा व्यवसाय देखें और मरम्मत अनुरोध भेजें:",
+        "Share menu opened successfully.": "शेयर मेनू सफलतापूर्वक खुल गया।",
+        "Customer link copied. Share it through WhatsApp or email.": "ग्राहक लिंक कॉपी हो गया। इसे WhatsApp या ईमेल से साझा करें।",
+        "Copy the customer link above to share it.": "साझा करने के लिए ऊपर दिया ग्राहक लिंक कॉपी करें।",
+        "Allow pop-ups to open the business report.": "व्यवसाय रिपोर्ट खोलने के लिए पॉप-अप की अनुमति दें।",
+        "Please try again.": "कृपया फिर कोशिश करें।",
+        "Print / Save as PDF": "प्रिंट करें / PDF के रूप में सहेजें",
+        "This report contains business profile information only.": "इस रिपोर्ट में केवल व्यवसाय प्रोफ़ाइल की जानकारी है।",
+        "PEOPLE & ACCESS": "लोग और पहुँच",
+        "Manage your business team and see who has access.": "अपनी व्यवसाय टीम प्रबंधित करें और देखें कि किसे पहुँच मिली है।",
+        "Registered team accounts": "पंजीकृत टीम खाते",
+        "Managers": "प्रबंधक",
+        "Manager role": "प्रबंधक की भूमिका",
+        "Staff": "कर्मचारी",
+        "Staff role": "कर्मचारी की भूमिका",
+        "Add a team member": "टीम सदस्य जोड़ें",
+        "Add an existing registered WorkPilot user using their account email address.": "उनके खाता ईमेल पते से पहले से पंजीकृत WorkPilot उपयोगकर्ता जोड़ें।",
+        "Registered user's email": "पंजीकृत उपयोगकर्ता का ईमेल",
+        "Team role": "टीम की भूमिका",
+        "Manager": "प्रबंधक",
+        "Adding member...": "सदस्य जोड़ा जा रहा है...",
+        "Team member added.": "टीम सदस्य जोड़ दिया गया।",
+        "Team directory": "टीम निर्देशिका",
+        "Search by name or email...": "नाम या ईमेल से खोजें...",
+        "Search team members": "टीम सदस्य खोजें",
+        "Filter team members by role": "भूमिका के अनुसार टीम सदस्य फ़िल्टर करें",
+        "All roles": "सभी भूमिकाएँ",
+        "Team member": "टीम सदस्य",
+        "Email not available": "ईमेल उपलब्ध नहीं",
+        "Business team member": "व्यवसाय टीम सदस्य",
+        "No team members found. Add a registered user above.": "कोई टीम सदस्य नहीं मिला। ऊपर पंजीकृत उपयोगकर्ता जोड़ें।",
+        "No team members match your search or selected role.": "आपकी खोज या चुनी गई भूमिका से कोई टीम सदस्य मेल नहीं खाता।",
+        "BUSINESS OPERATIONS": "व्यवसाय संचालन",
+        "Manage proposed times, confirmed visits and appointment history.": "प्रस्तावित समय, पुष्ट मुलाक़ातें और अपॉइंटमेंट इतिहास प्रबंधित करें।",
+        "Appointment schedule": "अपॉइंटमेंट समय-सारणी",
+        "Live appointments belonging to ": "इनके लाइव अपॉइंटमेंट: ",
+        "Filter appointments by status": "स्थिति के अनुसार अपॉइंटमेंट फ़िल्टर करें",
+        "All appointment history": "सभी अपॉइंटमेंट इतिहास",
+        "All recorded appointments": "सभी दर्ज अपॉइंटमेंट",
+        "Waiting for customer response": "ग्राहक के जवाब की प्रतीक्षा",
+        "Scheduled appointments": "तय किए गए अपॉइंटमेंट",
+        "Closed": "बंद",
+        "Declined or cancelled": "अस्वीकृत या रद्द",
+        "Loading appointments...": "अपॉइंटमेंट लोड हो रहे हैं...",
+        "No appointments yet. Appointments will appear here after a time is proposed for an accepted repair request.": "अभी कोई अपॉइंटमेंट नहीं है। स्वीकृत मरम्मत अनुरोध के लिए समय प्रस्तावित होने पर यहाँ अपॉइंटमेंट दिखेंगे।",
+        "No appointments match this status filter.": "इस स्थिति फ़िल्टर से कोई अपॉइंटमेंट मेल नहीं खाता।",
+        "Unknown": "अज्ञात",
+        "Date not available": "तारीख उपलब्ध नहीं",
+        "APPOINTMENT": "अपॉइंटमेंट",
+        "PROPOSED TIME": "प्रस्तावित समय",
+        "Duration: ": "अवधि: ",
+        " minutes": " मिनट",
+        "Request ID": "अनुरोध आईडी",
+        "Not available": "उपलब्ध नहीं",
+        "Business notes": "व्यवसाय नोट्स",
+        "No business notes.": "कोई व्यवसाय नोट्स नहीं।",
+        "Reschedule": "समय बदलें",
+        "New appointment date and time (YYYY-MM-DDTHH:MM):": "नई अपॉइंटमेंट तारीख और समय (YYYY-MM-DDTHH:MM):",
+        "Duration in minutes (15-480):": "अवधि मिनटों में (15-480):",
+        "New time proposed. The customer must confirm it again.": "नया समय प्रस्तावित किया गया। ग्राहक को फिर से पुष्टि करनी होगी।",
+        "Could not reschedule the appointment.": "अपॉइंटमेंट का समय नहीं बदला जा सका।",
+        "Cancel appointment": "अपॉइंटमेंट रद्द करें",
+        "Cancel this appointment?": "क्या यह अपॉइंटमेंट रद्द करें?",
+        "Cancelling...": "रद्द किया जा रहा है...",
+        "Could not cancel the appointment.": "अपॉइंटमेंट रद्द नहीं किया जा सका।",
+        "Active appointments": "सक्रिय अपॉइंटमेंट",
+        "Proposed times and confirmed visits that can still be managed.": "प्रस्तावित समय और पुष्ट मुलाक़ातें जिन्हें अभी प्रबंधित किया जा सकता है।",
+        "There are no proposed or confirmed appointments.": "कोई प्रस्तावित या पुष्ट अपॉइंटमेंट नहीं है।",
+        "Appointments that have been declined or cancelled.": "अस्वीकृत या रद्द किए गए अपॉइंटमेंट।",
+        "No declined or cancelled appointments.": "कोई अस्वीकृत या रद्द अपॉइंटमेंट नहीं।",
+        "Proposed appointments": "प्रस्तावित अपॉइंटमेंट",
+        "Confirmed appointments": "पुष्ट अपॉइंटमेंट",
+        "Waiting for the customer to respond.": "ग्राहक के जवाब की प्रतीक्षा है।",
+        "Appointments currently confirmed.": "वर्तमान में पुष्ट अपॉइंटमेंट।",
+        "No appointments in this status.": "इस स्थिति में कोई अपॉइंटमेंट नहीं।",
+        "Closed appointment records.": "बंद अपॉइंटमेंट रिकॉर्ड।",
+        "Review pending requests": "लंबित अनुरोधों की समीक्षा करें",
+        "Customer requests awaiting initial review.": "प्रारंभिक समीक्षा की प्रतीक्षा कर रहे ग्राहक अनुरोध।",
+        "Open requests": "अनुरोध खोलें",
+        "Continue request reviews": "अनुरोधों की समीक्षा जारी रखें",
+        "Requests currently marked as in review.": "वर्तमान में समीक्षा में चिह्नित अनुरोध।",
+        "View requests": "अनुरोध देखें",
+        "Check outstanding quotes": "बाकी कोटेशन जाँचें",
+        "Quotes awaiting a customer decision.": "ग्राहक के निर्णय की प्रतीक्षा कर रहे कोटेशन।",
+        "View quotes": "कोटेशन देखें",
+        "Check proposed appointments": "प्रस्तावित अपॉइंटमेंट जाँचें",
+        "Appointment proposals awaiting a response.": "जवाब की प्रतीक्षा कर रहे अपॉइंटमेंट प्रस्ताव।",
+        "View appointments": "अपॉइंटमेंट देखें",
+        "Repair request status": "मरम्मत अनुरोध स्थिति",
+        "Appointment status": "अपॉइंटमेंट स्थिति",
+        "Business overview": "व्यवसाय अवलोकन",
+        "Your live business workspace at a glance.": "आपके लाइव व्यवसाय वर्कस्पेस की एक झलक।",
+        "Your business at a glance": "आपके व्यवसाय की एक झलक",
+        "Track customer requests, appointments and daily operations in one place.": "ग्राहक अनुरोध, अपॉइंटमेंट और दैनिक कार्य एक ही जगह देखें।",
+        "Requests and proposed appointments": "अनुरोध और प्रस्तावित अपॉइंटमेंट",
+        "WORK QUEUE": "कार्य सूची",
+        "Request pipeline": "अनुरोध प्रक्रिया",
+        "Open calendar": "कैलेंडर खोलें",
+        "LATEST ACTIVITY": "हाल की गतिविधि",
+        "Requests needing attention": "ध्यान देने योग्य अनुरोध",
+        "No active requests at the moment.": "इस समय कोई सक्रिय अनुरोध नहीं है।",
+        "UPCOMING WORK": "आगामी काम",
+        "No proposed or confirmed appointments.": "कोई प्रस्तावित या पुष्ट अपॉइंटमेंट नहीं।",
+        "Dashboard data loaded from your business records.": "आपके व्यवसाय रिकॉर्ड से डैशबोर्ड डेटा लोड हुआ।",
+        "Awaiting action:": "कार्रवाई की प्रतीक्षा:",
+        "Accepted requests awaiting scheduling:": "समय तय होने की प्रतीक्षा कर रहे स्वीकृत अनुरोध:",
+        "Customer confirmation remains part of the booking process.": "बुकिंग प्रक्रिया में ग्राहक की पुष्टि आवश्यक है।",
+        "Signed in": "साइन इन किया गया",
+        "Your selected business workspace.": "आपका चुना हुआ व्यवसाय वर्कस्पेस।",
+        "Business: ": "व्यवसाय: ",
+        " | Type: ": " | प्रकार: ",
+        " | Status: ": " | स्थिति: ",
+        "This section will be connected to the live WorkPilot V3 records in the next development stage.": "यह अनुभाग अगले विकास चरण में लाइव WorkPilot V3 रिकॉर्ड से जोड़ा जाएगा।",
+        "WORKSPACE": "वर्कस्पेस",
+        "My workspace": "मेरा वर्कस्पेस",
+        "WorkPilot account": "WorkPilot खाता",
+        "Select your business": "अपना व्यवसाय चुनें",
+        "Choose a business workspace to continue.": "जारी रखने के लिए व्यवसाय वर्कस्पेस चुनें।",
+        "Good to see you!": "आपसे फिर मिलकर अच्छा लगा!",
+        "WORKSPACE OVERVIEW": "वर्कस्पेस अवलोकन",
+        "Good to see you.": "आपसे फिर मिलकर अच्छा लगा।",
+        "Your business activity, requests and appointments, all in one place.": "आपकी व्यावसायिक गतिविधियाँ, अनुरोध और अपॉइंटमेंट एक ही जगह।",
+        "Live business data": "लाइव व्यवसाय डेटा",
+        "Loading requests": "अनुरोध लोड हो रहे हैं",
+        "Loading appointments": "अपॉइंटमेंट लोड हो रहे हैं",
+        "Requests and appointments awaiting action": "कार्रवाई की प्रतीक्षा कर रहे अनुरोध और अपॉइंटमेंट",
+        "YOUR WORK QUEUE": "आपकी कार्य सूची",
+        "Request status": "अनुरोध की स्थिति",
+        "Pending review": "समीक्षा लंबित",
+        "Quotation issued": "कोटेशन जारी किया गया",
+        "View schedule": "समय-सारणी देखें",
+        "WorkPilot Business Workspace": "WorkPilot व्यवसाय वर्कस्पेस",
+        "Connecting to business data...": "व्यवसाय डेटा से कनेक्ट हो रहा है...",
+        "Active customers": "सक्रिय ग्राहक",
+        "Inactive customers": "निष्क्रिय ग्राहक",
+        "Saving...": "सहेजा जा रहा है...",
+        "Loading services...": "सेवाएँ लोड हो रही हैं...",
+        "Total services": "कुल सेवाएँ",
+        "Active services": "सक्रिय सेवाएँ",
+        "Inactive services": "निष्क्रिय सेवाएँ",
+        "Currency": "मुद्रा",
+        " Service choices could not be loaded.": " सेवा विकल्प लोड नहीं हो सके।",
+        "BUSINESS INSIGHTS": "व्यवसाय की जानकारी",
+        "Awaiting action: ": "कार्रवाई की प्रतीक्षा: ",
+        "Loading live business data...": "व्यवसाय का लाइव डेटा लोड हो रहा है...",
+        "Needs attention": "ध्यान देने की आवश्यकता",
+        "Date not set": "तारीख तय नहीं है",
+        "Refresh": "रीफ़्रेश करें",
+        "Request ID:": "अनुरोध आईडी:",
+        "Preferred date:": "पसंदीदा तारीख:",
+        "Created:": "बनाया गया:",
+        "Quotation:": "कोटेशन:",
+        "Suggested base price: ": "सुझाई गई मूल कीमत: ",
+        " (editable). Enter final quotation amount:": " (बदल सकते हैं)। अंतिम कोटेशन राशि दर्ज करें:",
+        "Enter quotation amount in ": "कोटेशन की राशि दर्ज करें: ",
+        "The appointments API returned an unexpected response.": "अपॉइंटमेंट सेवा से अप्रत्याशित जवाब मिला।",
+        "Proposed": "प्रस्तावित",
+        "Confirmed": "पुष्ट",
+        "Service appointment": "सेवा अपॉइंटमेंट",
+        "Duration:": "अवधि:",
+        "Understand request and appointment activity.": "अनुरोधों और अपॉइंटमेंट की गतिविधि समझें।",
+        "Loading your business analytics...": "आपके व्यवसाय का विश्लेषण लोड हो रहा है...",
+        "No data available yet.": "अभी कोई डेटा उपलब्ध नहीं है।",
+        "A snapshot of your recorded business activity.": "आपके दर्ज किए गए व्यवसाय की गतिविधियों की झलक।",
+        "Quoted value": "कोटेशन का कुल मूल्य",
+        "Total quotation value recorded": "दर्ज किए गए कोटेशन का कुल मूल्य",
+        "Accepted quote value": "स्वीकृत कोटेशन का मूल्य",
+        "Accepted requests awaiting completion": "स्वीकृत अनुरोध जिनका काम पूरा होना बाकी है",
+        "Completed quote value": "पूरे किए गए कोटेशन का मूल्य",
+        "Value associated with completed requests": "पूरे किए गए अनुरोधों से जुड़ा मूल्य",
+        "Quote acceptance rate": "कोटेशन स्वीकृति दर",
+        "accepted or declined decisions": "स्वीकृति या अस्वीकृति के निर्णय",
+        "Appointment confirmation rate": "अपॉइंटमेंट पुष्टि दर",
+        "confirmed or declined decisions": "पुष्टि या अस्वीकृति के निर्णय",
+        "NEXT STEPS": "अगले कदम",
+        "Actionable business insights": "कार्रवाई योग्य व्यावसायिक जानकारी",
+        "No pending request or proposed-appointment actions are recorded right now.": "अभी किसी लंबित अनुरोध या प्रस्तावित अपॉइंटमेंट पर कार्रवाई दर्ज नहीं है।",
+        "Repair requests · Last 6 months": "मरम्मत अनुरोध · पिछले 6 महीने",
+        "No monthly request data available.": "मासिक अनुरोधों का डेटा उपलब्ध नहीं है।",
+        "Rates use recorded decisions only. Requests or appointments still awaiting a decision are excluded. Quotation values are not collected payments or verified revenue. WorkPilot does not currently record payment transactions here.": "दरें केवल दर्ज किए गए निर्णयों पर आधारित हैं। जिन अनुरोधों या अपॉइंटमेंट पर निर्णय बाकी है, उन्हें शामिल नहीं किया गया है। कोटेशन की राशि प्राप्त भुगतान या सत्यापित आय नहीं है। WorkPilot यहाँ फिलहाल भुगतान लेनदेन दर्ज नहीं करता है।",
+        "Analytics could not be loaded": "विश्लेषण लोड नहीं हो सका",
+        "Try again": "फिर से प्रयास करें",
+        "Business details saved successfully.": "व्यवसाय का विवरण सफलतापूर्वक सेव किया गया।",
+        "Could not save business details.": "व्यवसाय का विवरण सेव नहीं हो सका।",
+        "Only the business owner can save profile changes.": "केवल व्यवसाय का मालिक प्रोफ़ाइल में बदलाव सेव कर सकता है।",
+        "Save business details": "व्यवसाय का विवरण सेव करें",
+        "pending": "लंबित",
+        "in_review": "समीक्षा में",
+        "quoted": "कोटेशन दिया गया",
+        "accepted": "स्वीकृत",
+        "declined": "अस्वीकृत",
+        "completed": "पूरा हुआ",
+        "cancelled": "रद्द",
+        "proposed": "प्रस्तावित",
+        "confirmed": "पुष्ट",
+        "unknown": "अज्ञात",
+        "all": "सभी",
+        "service records": "सेवा रिकॉर्ड",
+        "Existing records will be preserved.": "मौजूदा रिकॉर्ड सुरक्षित रहेंगे।",
+        "team members": "टीम सदस्य",
+        "Business report opened. Choose Save as PDF to save it.": "व्यवसाय रिपोर्ट खुल गई है। इसे सेव करने के लिए PDF के रूप में सेव करें चुनें।",
+        "Loading team...": "टीम लोड हो रही है..."
+
     }
-  };
+};
 
   const select = document.createElement("select");
   select.id = "wp-language-picker";
@@ -4163,44 +5456,151 @@ async function getWorkpilotServiceForRequest(request) {
   const saved = localStorage.getItem("workpilot_language");
   select.value = dictionaries[saved] ? saved : "en";
 
+  let translationObserver = null;
+
   function translatePage() {
     const lang = select.value;
     const dict = dictionaries[lang] || {};
-    const walker = document.createTreeWalker(
-      document.body, NodeFilter.SHOW_TEXT
-    );
+    const entries = Object.entries(dict).sort((a, b) => b[0].length - a[0].length);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
 
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent || parent.closest("script,style,select,option,textarea")) continue;
 
-      if (node.__wpOriginal === undefined) node.__wpOriginal = node.nodeValue;
+      // Keep the source text separately so switching languages always starts
+      // from the original English, while still detecting newly updated text.
+      if (
+        node.__wpOriginal === undefined ||
+        (node.__wpLastTranslated !== undefined &&
+         node.nodeValue !== node.__wpLastTranslated)
+      ) {
+        node.__wpOriginal = node.nodeValue;
+      }
+
       const original = node.__wpOriginal;
       const key = original.trim();
-      const translated = dict[key];
-      node.nodeValue = translated
-        ? original.replace(key, translated)
+      let translated = dict[key]
+        ? original.replace(key, dict[key])
         : original;
+
+      if (!dict[key]) {
+        for (const [source, target] of entries) {
+          if (source.length > 2 && translated.includes(source)) {
+            translated = translated.split(source).join(target);
+          }
+        }
+      }
+
+      if (node.nodeValue !== translated) node.nodeValue = translated;
+      node.__wpLastTranslated = translated;
     }
 
-    document.querySelectorAll("input[placeholder]").forEach(input => {
-      if (input.dataset.wpOriginalPlaceholder === undefined) {
-        input.dataset.wpOriginalPlaceholder = input.placeholder;
+    // Translate placeholders, tooltips, accessibility labels and option text.
+    const translatableAttributes = ["placeholder", "title", "aria-label"];
+    document.querySelectorAll(
+      "input, textarea, button, select, [title], [aria-label], option"
+    ).forEach(element => {
+      translatableAttributes.forEach(attribute => {
+        if (!element.hasAttribute(attribute)) return;
+
+        const marker = "wpOriginal" +
+          attribute.replace(/(^|-)([a-z])/g, (_, p, c) => c.toUpperCase());
+        const lastMarker = "wpLastTranslated" +
+          attribute.replace(/(^|-)([a-z])/g, (_, p, c) => c.toUpperCase());
+        const current = element.getAttribute(attribute);
+
+        if (
+          element.dataset[marker] === undefined ||
+          (element.dataset[lastMarker] !== undefined &&
+           current !== element.dataset[lastMarker])
+        ) {
+          element.dataset[marker] = current;
+        }
+
+        const original = element.dataset[marker];
+        const translated = dict[original] || original;
+        if (current !== translated) element.setAttribute(attribute, translated);
+        element.dataset[lastMarker] = translated;
+      });
+
+      if (element.tagName === "OPTION") {
+        const current = element.textContent;
+        if (
+          element.dataset.wpOriginalText === undefined ||
+          (element.dataset.wpLastTranslatedText !== undefined &&
+           current !== element.dataset.wpLastTranslatedText)
+        ) {
+          element.dataset.wpOriginalText = current;
+        }
+        const original = element.dataset.wpOriginalText;
+        const translated = dict[original] || original;
+        if (current !== translated) element.textContent = translated;
+        element.dataset.wpLastTranslatedText = translated;
       }
-      const original = input.dataset.wpOriginalPlaceholder;
-      input.placeholder = dict[original] || original;
+
+      if (element.matches('input[type="button"], input[type="submit"]')) {
+        const current = element.value;
+        if (
+          element.dataset.wpOriginalValue === undefined ||
+          (element.dataset.wpLastTranslatedValue !== undefined &&
+           current !== element.dataset.wpLastTranslatedValue)
+        ) {
+          element.dataset.wpOriginalValue = current;
+        }
+        const original = element.dataset.wpOriginalValue;
+        const translated = dict[original] || original;
+        if (current !== translated) element.value = translated;
+        element.dataset.wpLastTranslatedValue = translated;
+      }
     });
 
     localStorage.setItem("workpilot_language", lang);
+
+    // Discard mutation records caused by this translation pass. This lets us
+    // watch dynamic text changes without creating an observer feedback loop.
+    if (translationObserver) translationObserver.takeRecords();
   }
+  window.__workpilotTranslatePage = translatePage;
+
+  // Re-translate dynamically rendered dashboard content.
+  let translationScheduled = false;
+  translationObserver = new MutationObserver(() => {
+    if (translationScheduled) return;
+    translationScheduled = true;
+
+    Promise.resolve().then(() => {
+      translationScheduled = false;
+      translatePage();
+    });
+  });
+
+  translationObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["placeholder", "title", "aria-label"]
+  });
 
   select.addEventListener("change", translatePage);
   const host = document.querySelector(".topbar") || document.querySelector("header") || document.body;
-  host.appendChild(select);
+  const loginCard = document.querySelector("#loginPage .login-card");
+  if (loginCard) {
+    const languageRow = document.createElement("div");
+    languageRow.style.cssText =
+      "display:flex;justify-content:flex-end;align-items:center;width:100%;";
+    languageRow.appendChild(select);
+    loginCard.insertBefore(languageRow, loginCard.querySelector("h2"));
+  }
+  window.__workpilotMoveLanguageSelector = function () {
+    if (host) host.appendChild(select);
+  };
   translatePage();
 })();
 </script>
 
+<script src="/help-chat.js" defer></script>
 </body>
 </html>
