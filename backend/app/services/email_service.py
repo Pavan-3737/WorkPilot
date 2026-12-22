@@ -39,5 +39,9 @@ def send_email(to: str, subject: str, html: str) -> dict:
         response.raise_for_status()
         return response.json()
 
+    except httpx.HTTPStatusError as exc:
+        print(f"RESEND ERROR: status={exc.response.status_code}, body={exc.response.text[:1000]}")
+        raise EmailDeliveryError("Unable to deliver email through Resend.") from exc
     except httpx.HTTPError as exc:
+        print(f"RESEND CONNECTION ERROR: {type(exc).__name__}")
         raise EmailDeliveryError("Unable to deliver email through Resend.") from exc
