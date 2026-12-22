@@ -788,6 +788,113 @@ $("requestService").onchange = () => {
   }
 };
 
+
+let portalRequestLabel = "repair request";
+
+function configureCustomerPortal(businessType) {
+  const type = String(businessType || "").toLowerCase();
+
+  let config = {
+    category: "Repairs & Maintenance",
+    tab: "New repair request",
+    heading: "Submit a repair request",
+    titleLabel: "What do you need help with?",
+    titlePlaceholder: "e.g. Washing machine not draining",
+    descriptionLabel: "Describe the issue",
+    descriptionPlaceholder: "Tell the business what happened...",
+    submit: "Submit repair request",
+    requestLabel: "repair request",
+    overview: "Manage your repair requests, quotations, appointments and service history."
+  };
+
+  if (/cloth|wear|fashion|handcraft|handicraft|retail|shop|gift|electronic|jewel|boutique/.test(type)) {
+    config = {
+      category: "Retail & Shopping",
+      tab: "Product enquiry",
+      heading: "Ask about a product",
+      titleLabel: "Which product are you interested in?",
+      titlePlaceholder: "e.g. Men's cotton shirt",
+      descriptionLabel: "Tell the business what you are looking for",
+      descriptionPlaceholder: "Mention size, colour, quantity or other details...",
+      submit: "Send product enquiry",
+      requestLabel: "product enquiry",
+      overview: "Explore this business and send product enquiries."
+    };
+  } else if (/food|grocery|restaurant|cafe|bakery|catering|supermarket/.test(type)) {
+    config = {
+      category: "Food & Grocery",
+      tab: "Product enquiry",
+      heading: "Ask about a product or item",
+      titleLabel: "What item are you looking for?",
+      titlePlaceholder: "e.g. Birthday cake",
+      descriptionLabel: "Share your requirements",
+      descriptionPlaceholder: "Tell the business what you need...",
+      submit: "Send enquiry",
+      requestLabel: "enquiry",
+      overview: "Explore this business and send enquiries about its products and items."
+    };
+  } else if (/salon|spa|clinic|appointment|booking|beauty/.test(type)) {
+    config = {
+      category: "Appointments & Bookings",
+      tab: "Request a service",
+      heading: "Request a service",
+      titleLabel: "Which service do you need?",
+      titlePlaceholder: "e.g. Haircut appointment",
+      descriptionLabel: "Share your preferences",
+      descriptionPlaceholder: "Add any details the business should know...",
+      submit: "Send service request",
+      requestLabel: "service request",
+      overview: "Explore services, send requests and manage appointments."
+    };
+  } else if (/professional|consult|agency|freelanc|account|legal|design|education|training/.test(type)) {
+    config = {
+      category: "Professional Services",
+      tab: "Service enquiry",
+      heading: "Send a service enquiry",
+      titleLabel: "What service do you need?",
+      titlePlaceholder: "e.g. Website design",
+      descriptionLabel: "Describe your requirements",
+      descriptionPlaceholder: "Share details about your project or requirements...",
+      submit: "Send service enquiry",
+      requestLabel: "service enquiry",
+      overview: "Explore professional services and send an enquiry about your requirements."
+    };
+  }
+
+  portalRequestLabel = config.requestLabel;
+
+  $("businessType").textContent =
+    (businessType || "Business") + " ? " + config.category;
+
+  const setText = (selector, value) => {
+    const element = document.querySelector(selector);
+    if (element) element.textContent = value;
+  };
+
+  setText('[data-customer-target="requestCard"]', config.tab);
+  setText("#requestCard h2", config.heading);
+  setText('label[for="requestTitle"]', config.titleLabel);
+  setText('label[for="requestDescription"]', config.descriptionLabel);
+  setText("#submitRequestBtn", config.submit);
+
+  $("requestTitle").placeholder = config.titlePlaceholder;
+  $("requestDescription").placeholder = config.descriptionPlaceholder;
+
+  const overview = document.querySelector("#overviewCard .portal-overview p");
+  if (overview) overview.textContent = config.overview;
+
+  const overviewDescription = document.querySelector("#overviewCard > p");
+  if (overviewDescription) overviewDescription.textContent = config.overview;
+
+  const requestListHeading = document.querySelector("#requestsCard h2");
+  if (requestListHeading) {
+    requestListHeading.textContent =
+      config.category === "Repairs & Maintenance"
+        ? "My requests & quotations"
+        : "My enquiries & updates";
+  }
+}
+
 async function selectPublicBusiness(business) {
   $("businessMessage").textContent = "Loading business...";
   hide("businessInfo");
@@ -798,7 +905,7 @@ async function selectPublicBusiness(business) {
       "/api/v1/businesses/public/" + encodeURIComponent(business.slug)
     );
     $("businessName").textContent = currentBusiness.name;
-    $("businessType").textContent = currentBusiness.business_type;
+    configureCustomerPortal(currentBusiness.business_type);
     await loadBusinessServices();
     show("linkBtn");
     $("linkMessage").textContent = "";
@@ -916,7 +1023,7 @@ $("submitRequestBtn").onclick = async () => {
       `/api/v1/customer/businesses/${currentBusiness.id}/requests`,
       {method: "POST", body: JSON.stringify(payload)}
     );
-    $("requestMessage").textContent = "Your repair request has been submitted.";
+    $("requestMessage").textContent = "Your " + portalRequestLabel + " has been submitted.";
     $("requestTitle").value = "";
     $("requestDescription").value = "";
     $("requestService").value = "";
