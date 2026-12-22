@@ -2666,6 +2666,12 @@ function isRetailBusiness(type) {
   );
 }
 
+function isFoodBusiness(type) {
+  return /food|grocery|restaurant|cafe|bakery|catering|supermarket/.test(
+    String(type || "").toLowerCase()
+  );
+}
+
 async function loadProducts() {
   const id = selectedBusiness?.id;
   if (!id) return;
@@ -2675,32 +2681,31 @@ async function loadProducts() {
 
   try {
     const products = await api(`/api/v1/businesses/${id}/products/`);
-    if (selectedBusiness?.id === id) renderProducts(products);
+    if (selectedBusiness?.id === id) renderProducts(products, isFoodBusiness(selectedBusiness?.business_type));
   } catch (error) {
     root.textContent = error.message || "Could not load products.";
   }
 }
 
-function renderProducts(products) {
+function renderProducts(products, foodMode = false) {
   const root = $("otherContent");
   root.innerHTML = "";
   products = Array.isArray(products) ? products : [];
 
   const heading = document.createElement("h2");
-  heading.textContent = "Products & Inventory";
+  heading.textContent = foodMode ? "Menu & Inventory" : "Products & Inventory";
   root.appendChild(heading);
 
   const summary = document.createElement("p");
   const stockUnits = products.reduce((sum, p) => sum + Number(p.stock_quantity || 0), 0);
   const outOfStock = products.filter(p => Number(p.stock_quantity || 0) <= 0).length;
-  summary.textContent =
-    `${products.length} active products · ${stockUnits} units in stock · ${outOfStock} out of stock`;
+  summary.textContent = `${products.length} active ${foodMode ? "items" : "products"} | ${stockUnits} ${foodMode ? "units available" : "units in stock"} | ${outOfStock} ${foodMode ? "unavailable" : "out of stock"}`;
   root.appendChild(summary);
 
   const panel = document.createElement("section");
   panel.style.cssText = "background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;";
   const formTitle = document.createElement("h3");
-  formTitle.textContent = "Add a product";
+  formTitle.textContent = foodMode ? "Add a menu item" : "Add a product";
   panel.appendChild(formTitle);
 
   const fields = {};
@@ -2724,12 +2729,12 @@ function renderProducts(products) {
     fields[name] = input;
   }
 
-  addField("Product name *", "name", "text", true);
+  addField(foodMode ? "Item name *" : "Product name *", "name", "text", true);
   addField("Description", "description", "text");
   addField("SKU", "sku", "text");
-  addField("Category", "category", "text");
+  addField(foodMode ? "Menu category" : "Category", "category", "text");
   addField("Price (INR) *", "price", "number", true);
-  addField("Stock quantity", "stock_quantity", "number");
+  addField(foodMode ? "Available quantity" : "Stock quantity", "stock_quantity", "number");
 
   const message = document.createElement("p");
   message.style.cssText = "margin:8px 0;color:#b45309;";
@@ -2737,11 +2742,11 @@ function renderProducts(products) {
 
   const addButton = document.createElement("button");
   addButton.type = "button";
-  addButton.textContent = "Add product";
+  addButton.textContent = foodMode ? "Add menu item" : "Add product";
   addButton.style.cssText = "padding:10px 16px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer;";
   addButton.addEventListener("click", async () => {
     if (!fields.name.value.trim() || fields.price.value === "") {
-      message.textContent = "Enter a product name and price.";
+      message.textContent = foodMode ? "Enter an item name and price." : "Enter a product name and price.";
       return;
     }
 
@@ -2762,7 +2767,7 @@ function renderProducts(products) {
     }
 
     addButton.disabled = true;
-    message.textContent = "Adding product...";
+    message.textContent = foodMode ? "Adding menu item..." : "Adding product...";
     try {
       await api(`/api/v1/businesses/${selectedBusiness.id}/products/`, {
         method: "POST",
@@ -2780,12 +2785,12 @@ function renderProducts(products) {
   const listPanel = document.createElement("section");
   listPanel.style.cssText = "background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:14px 0;";
   const listTitle = document.createElement("h3");
-  listTitle.textContent = "Product catalogue";
+  listTitle.textContent = foodMode ? "Menu & Items" : "Product catalogue";
   listPanel.appendChild(listTitle);
 
   const search = document.createElement("input");
   search.type = "search";
-  search.placeholder = "Search products by name, SKU or category...";
+  search.placeholder = foodMode ? "Search menu items by name or category..." : "Search products by name, SKU or category...";
   search.style.cssText = "width:100%;max-width:460px;padding:10px;border:1px solid #d1d5db;border-radius:7px;box-sizing:border-box;";
   listPanel.appendChild(search);
 
@@ -2805,8 +2810,8 @@ function renderProducts(products) {
     if (!filtered.length) {
       const empty = document.createElement("p");
       empty.textContent = products.length
-        ? "No products match your search."
-        : "No products yet. Add your first product above.";
+        ? foodMode ? "No menu items match your search." : "No products match your search."
+        : foodMode ? "No menu items yet. Add your first menu item above." : "No products yet. Add your first product above.";
       cards.appendChild(empty);
       return;
     }
@@ -2825,7 +2830,7 @@ function renderProducts(products) {
         `${product.category || "Uncategorised"}\n` +
         `SKU: ${product.sku || "—"}\n` +
         `Price: ${product.currency || "INR"} ${product.price}\n` +
-        `Stock: ${product.stock_quantity}`;
+        `${foodMode ? "Available" : "Stock"}: ${product.stock_quantity}`;
       card.appendChild(details);
 
       const edit = document.createElement("button");
@@ -2833,11 +2838,11 @@ function renderProducts(products) {
       edit.textContent = "Edit";
       edit.style.cssText = "padding:7px 11px;margin:4px;border:1px solid #ddd;border-radius:7px;background:white;cursor:pointer;";
       edit.addEventListener("click", async () => {
-        const nameValue = prompt("Product name:", product.name);
+        const nameValue = prompt(foodMode ? "Item name:" : "Product name:", product.name);
         if (nameValue === null) return;
         const priceValue = prompt("Price:", product.price);
         if (priceValue === null) return;
-        const stockValue = prompt("Stock quantity:", product.stock_quantity);
+        const stockValue = prompt(foodMode ? "Available quantity:" : "Stock quantity:", product.stock_quantity);
         if (stockValue === null) return;
 
         const price = Number(priceValue);
@@ -2868,10 +2873,10 @@ function renderProducts(products) {
 
       const deactivate = document.createElement("button");
       deactivate.type = "button";
-      deactivate.textContent = "Deactivate";
+      deactivate.textContent = foodMode ? "Mark unavailable" : "Deactivate";
       deactivate.style.cssText = "padding:7px 11px;margin:4px;border:1px solid #ddd;border-radius:7px;background:white;cursor:pointer;";
       deactivate.addEventListener("click", async () => {
-        if (!confirm(`Deactivate ${product.name}?`)) return;
+        if (!confirm(foodMode ? `Mark ${product.name} unavailable?` : `Deactivate ${product.name}?`)) return;
         deactivate.disabled = true;
         try {
           await api(`/api/v1/businesses/${selectedBusiness.id}/products/${product.id}/deactivate`, {
@@ -4653,7 +4658,10 @@ function showPage(page) {
   }
 
   if (page === "services") {
-    if (isRetailBusiness(selectedBusiness?.business_type)) {
+    if (
+      isRetailBusiness(selectedBusiness?.business_type) ||
+      isFoodBusiness(selectedBusiness?.business_type)
+    ) {
       loadProducts();
     } else {
       loadServices();
