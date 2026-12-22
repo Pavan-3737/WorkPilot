@@ -2340,7 +2340,7 @@ function renderCustomers(loading = false, error = "") {
     if (type !== "textarea") input.type = type || "text";
     else input.rows = 3;
     input.placeholder = labelText;
-    input.required = labelText === "Full name";
+    input.required = ["Full name", "Email", "Phone"].includes(labelText);
     input.style.width = "100%";
     input.style.boxSizing = "border-box";
     label.appendChild(input);
@@ -2349,8 +2349,8 @@ function renderCustomers(loading = false, error = "") {
   }
 
   const name = addField("Full name", "text");
-  const email = addField("Email (optional)", "email");
-  const phone = addField("Phone (optional)", "tel");
+  const email = addField("Email *", "email");
+  const phone = addField("Phone *", "tel");
   const address = addField("Address (optional)", "text");
   const notes = addField("Notes (optional)", "textarea");
 
@@ -2376,8 +2376,8 @@ function renderCustomers(loading = false, error = "") {
         method: "POST",
         body: JSON.stringify({
           full_name: name.value.trim(),
-          email: email.value.trim() || null,
-          phone: phone.value.trim() || null,
+          email: email.value.trim(),
+          phone: phone.value.trim(),
           address: address.value.trim() || null,
           notes: notes.value.trim() || null
         })
@@ -2475,10 +2475,14 @@ function renderCustomers(loading = false, error = "") {
         alert("Name must contain at least 2 characters.");
         return;
       }
-      const email = prompt("Email (optional):", customer.email || "");
+      const email = prompt("Email (required):", customer.email || "");
       if (email === null) return;
-      const phone = prompt("Phone (optional):", customer.phone || "");
+      const phone = prompt("Phone (required):", customer.phone || "");
       if (phone === null) return;
+      if (!email.trim() || !phone.trim()) {
+        alert("Email and phone number are required.");
+        return;
+      }
       const address = prompt("Address (optional):", customer.address || "");
       if (address === null) return;
       const notes = prompt("Notes (optional):", customer.notes || "");
@@ -2492,8 +2496,8 @@ function renderCustomers(loading = false, error = "") {
           method: "PATCH",
           body: JSON.stringify({
             full_name: full_name.trim(),
-            email: email.trim() || null,
-            phone: phone.trim() || null,
+            email: email.trim(),
+            phone: phone.trim(),
             address: address.trim() || null,
             notes: notes.trim() || null
           })
@@ -3408,8 +3412,8 @@ ${rows.map(([label, value]) => `<div class="row"><strong>${safe(label)}</strong>
         body: JSON.stringify({
           name: name.value.trim(),
           business_type: type.value.trim(),
-          email: email.value.trim() || null,
-          phone: phone.value.trim() || null,
+          email: email.value.trim(),
+          phone: phone.value.trim(),
           address: address.value.trim() || null
         })
       });
