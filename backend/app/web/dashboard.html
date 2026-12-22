@@ -1665,9 +1665,9 @@ async function loadBusinesses() {
           <form id="createBusinessForm">
             <label for="newBusinessName">Business name *</label>
             <input id="newBusinessName" required minlength="2" maxlength="200" placeholder="e.g. ABC Repair Services">
-            <label for="newBusinessSlug">Business URL *</label>
+            <label for="newBusinessSlug">Business username *</label>
             <input id="newBusinessSlug" required minlength="3" maxlength="220" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="abc-repair-services">
-            <p class="subtitle">Lowercase letters, numbers and hyphens only.</p>
+            <p class="subtitle">This becomes part of your WorkPilot business link. Use lowercase letters, numbers and hyphens only.</p>
             <label for="newBusinessType">Business type *</label>
             <input id="newBusinessType" required minlength="2" maxlength="100" placeholder="e.g. Repair Services">
             <label for="newBusinessEmail">Business email (optional)</label>
@@ -2967,7 +2967,7 @@ function renderBusinessDetails(messageText = "") {
   const address = wpField("Business address", "text", selectedBusiness.address || "");
   address.maxLength = 500;
 
-  const slug = wpField("Public business URL slug", "text", selectedBusiness.slug || "");
+  const slug = wpField("Business username", "text", selectedBusiness.slug || "");
   slug.disabled = true;
 
   const customerLink = document.createElement("input");
@@ -4768,7 +4768,9 @@ async function getWorkpilotServiceForRequest(request) {
         "Business category": "ವ್ಯವಹಾರದ ವರ್ಗ",
         "Business email": "ವ್ಯವಹಾರದ ಇಮೇಲ್",
         "Business phone": "ವ್ಯವಹಾರದ ದೂರವಾಣಿ",
-        "Public business URL slug": "ಸಾರ್ವಜನಿಕ ವ್ಯವಹಾರ URL ಸ್ಲಗ್",
+        "Business username": "ವ್ಯವಹಾರದ ಬಳಕೆದಾರ ಹೆಸರು",
+        "Business username *": "ವ್ಯವಹಾರದ ಬಳಕೆದಾರ ಹೆಸರು *",
+        "This becomes part of your WorkPilot business link. Use lowercase letters, numbers and hyphens only.": "ಇದು ನಿಮ್ಮ WorkPilot ವ್ಯವಹಾರ ಲಿಂಕ್‌ನ ಭಾಗವಾಗುತ್ತದೆ. ಇಂಗ್ಲಿಷ್ ಸಣ್ಣ ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು ಮತ್ತು ಹೈಫನ್‌ಗಳನ್ನು ಮಾತ್ರ ಬಳಸಿ.",
         "Shareable customer portal link": "ಹಂಚಿಕೊಳ್ಳಬಹುದಾದ ಗ್ರಾಹಕ ಪೋರ್ಟಲ್ ಲಿಂಕ್",
         "View our business and submit a repair request:": "ನಮ್ಮ ವ್ಯವಹಾರವನ್ನು ವೀಕ್ಷಿಸಿ ಮತ್ತು ದುರಸ್ತಿ ವಿನಂತಿ ಸಲ್ಲಿಸಿ:",
         "Share menu opened successfully.": "ಹಂಚಿಕೆ ಮೆನು ಯಶಸ್ವಿಯಾಗಿ ತೆರೆಯಲಾಗಿದೆ.",
@@ -5225,7 +5227,9 @@ async function getWorkpilotServiceForRequest(request) {
         "Business category": "व्यवसाय श्रेणी",
         "Business email": "व्यवसाय ईमेल",
         "Business phone": "व्यवसाय फ़ोन",
-        "Public business URL slug": "सार्वजनिक व्यवसाय URL स्लग",
+        "Business username": "व्यवसाय उपयोगकर्ता नाम",
+        "Business username *": "व्यवसाय उपयोगकर्ता नाम *",
+        "This becomes part of your WorkPilot business link. Use lowercase letters, numbers and hyphens only.": "यह आपके WorkPilot बिज़नेस लिंक का हिस्सा होगा। केवल छोटे अंग्रेज़ी अक्षर, अंक और हाइफ़न इस्तेमाल करें।",
         "Shareable customer portal link": "साझा करने योग्य ग्राहक पोर्टल लिंक",
         "View our business and submit a repair request:": "हमारा व्यवसाय देखें और मरम्मत अनुरोध भेजें:",
         "Share menu opened successfully.": "शेयर मेनू सफलतापूर्वक खुल गया।",
