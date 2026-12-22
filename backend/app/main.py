@@ -5,6 +5,7 @@ from sqlalchemy import text
 from backend.app.core.config import get_settings
 from backend.app.db.session import engine
 from backend.app.api.auth import router as auth_router
+from backend.app.api.customer_session import router as customer_session_router
 from backend.app.api.businesses import router as businesses_router
 from backend.app.api.team import router as team_router
 from backend.app.api.services import router as services_router
@@ -23,6 +24,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(customer_session_router)
 app.include_router(businesses_router)
 app.include_router(team_router)
 app.include_router(services_router)

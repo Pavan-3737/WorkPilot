@@ -17,5 +17,8 @@ __all__ = [
     "Appointment",
     "EmailVerificationToken",
     "PasswordResetToken",
+    "CustomerSessionToken",
 ]
 from backend.app.models.password_reset_token import PasswordResetToken
+from backend.app.models.customer_session_token import CustomerSessionToken
+

@@ -33,6 +33,8 @@ class Settings(BaseSettings):
         le=1440,
     )
 
+    customer_session_expire_days: int = Field(default=30, ge=1, le=90)
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",

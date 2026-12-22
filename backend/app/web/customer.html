@@ -612,7 +612,7 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none}
 </main>
 
 <script>
-let token = localStorage.getItem("workpilot_customer_token") || "";
+let token = "";
 let currentBusiness = null;
 let linked = false;
 
@@ -621,19 +621,42 @@ const show = id => $(id).classList.remove("hidden");
 const hide = id => $(id).classList.add("hidden");
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
+  const makeRequest = () => fetch(path, {
     ...options,
+    credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
       ...(token ? {"Authorization": "Bearer " + token} : {}),
       ...(options.headers || {})
     }
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    if (response.status === 401 && token) {
+
+  let response = await makeRequest();
+
+  if (response.status === 401 && token) {
+    try {
+      const refreshResponse = await fetch("/api/v1/customer-session/refresh", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+
+      if (refreshResponse.ok) {
+        const refreshed = await refreshResponse.json();
+        token = refreshed.access_token;
+        response = await makeRequest();
+      } else {
+        token = "";
+      }
+    } catch {
       token = "";
-      localStorage.removeItem("workpilot_customer_token");
+    }
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      token = "";
       hide("portal");
       show("loginCard");
       show("registerCard");
@@ -641,9 +664,9 @@ async function api(path, options = {}) {
     }
     throw new Error(data.detail || "Request failed (" + response.status + ")");
   }
+
   return data;
 }
-
 $("registerBtn").onclick = async () => {
   const button = $("registerBtn");
   const message = $("registerMessage");
@@ -700,7 +723,7 @@ $("registerBtn").onclick = async () => {
 $("loginBtn").onclick = async () => {
   $("loginMessage").textContent = "Signing in...";
   try {
-    const result = await api("/api/v1/auth/login", {
+    const result = await api("/api/v1/customer-session/login", {
       method: "POST",
       body: JSON.stringify({
         email: $("email").value.trim(),
@@ -708,7 +731,6 @@ $("loginBtn").onclick = async () => {
       })
     });
     token = result.access_token;
-    localStorage.setItem("workpilot_customer_token", token);
     hide("loginCard");
     hide("registerCard");
     show("portal");
@@ -718,18 +740,24 @@ $("loginBtn").onclick = async () => {
   }
 };
 
-$("logoutBtn").onclick = () => {
-  token = "";
-  localStorage.removeItem("workpilot_customer_token");
-  currentBusiness = null;
-  linked = false;
-  hide("portal");
-  show("loginCard");
-  show("registerCard");
-  hide("businessInfo");
-  hide("requestCard");
-  hide("requestsCard");
-  $("password").value = "";
+$("logoutBtn").onclick = async () => {
+  try {
+    await fetch("/api/v1/customer-session/logout", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+  } finally {
+    token = "";
+    currentBusiness = null;
+    linked = false;
+    hide("portal");
+    show("loginCard");
+    show("registerCard");
+    hide("businessInfo");
+    hide("requestCard");
+    hide("requestsCard");
+    $("password").value = "";
+  }
 };
 
 
@@ -1149,12 +1177,28 @@ document.querySelectorAll("[data-customer-target]").forEach(button => {
 
 $("refreshBtn").onclick = loadRequests;
 
-// Restore an existing customer session when the portal is reopened.
-if (token) {
-  hide("loginCard");
-  hide("registerCard");
-  show("portal");
-}
+// Restore an existing customer session using the secure cookie.
+(async () => {
+  try {
+    const response = await fetch("/api/v1/customer-session/refresh", {
+      method: "POST",
+      credentials: "same-origin"
+    });
+
+    if (!response.ok) return;
+
+    const restored = await response.json();
+    token = restored.access_token;
+
+    hide("loginCard");
+    hide("registerCard");
+    show("portal");
+    await loadRequests();
+  } catch (error) {
+    token = "";
+    console.error("Customer session restoration failed:", error);
+  }
+})();
 
 // Automatically open the business supplied in a shared customer link.
 const sharedBusinessSlug = new URLSearchParams(window.location.search).get("business");
