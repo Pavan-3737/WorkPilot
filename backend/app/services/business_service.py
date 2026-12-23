@@ -29,6 +29,7 @@ def create_business(
         name=business_data.name,
         slug=business_data.slug,
         business_type=business_data.business_type,
+        description=business_data.description,
         email=business_data.email,
         phone=business_data.phone,
         address=business_data.address,

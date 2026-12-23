@@ -1677,6 +1677,8 @@ async function loadBusinesses() {
   <option value="Food & Grocery">Food & Grocery</option>
   <option value="Professional Services">Professional Services</option>
 </select>
+            <label for="newBusinessDescription">Business description *</label>
+            <textarea id="newBusinessDescription" required maxlength="1000" rows="4" placeholder="Describe what your business offers, products or services, and what makes it unique."></textarea>
             <label for="newBusinessEmail">Business email (optional)</label>
             <input id="newBusinessEmail" type="email" maxlength="255" placeholder="business@example.com">
             <label for="newBusinessPhone">Phone (optional)</label>
@@ -1715,6 +1717,7 @@ async function loadBusinesses() {
               name: nameInput.value.trim(),
               slug: slugInput.value.trim(),
               business_type: $("newBusinessType").value.trim(),
+              description: $("newBusinessDescription").value.trim(),
               email: $("newBusinessEmail").value.trim() || null,
               phone: $("newBusinessPhone").value.trim() || null,
               address: $("newBusinessAddress").value.trim() || null
@@ -3269,6 +3272,16 @@ type.value = selectedBusiness.business_type || "";
   type.minLength = 2;
   type.maxLength = 100;
 
+  const descriptionWrap = document.createElement("label");
+  descriptionWrap.style.cssText = "display:block;margin:10px 0;";
+  descriptionWrap.appendChild(document.createTextNode("Business description"));
+  const description = document.createElement("textarea");
+  description.value = selectedBusiness.description || "";
+  description.maxLength = 1000;
+  description.rows = 4;
+  description.style.cssText = "display:block;width:100%;max-width:460px;padding:10px;margin-top:5px;border:1px solid #d8dce5;border-radius:8px;box-sizing:border-box;";
+  descriptionWrap.appendChild(description);
+
   const email = wpField("Business email", "email", selectedBusiness.email || "");
   email.maxLength = 255;
 
@@ -3698,6 +3711,7 @@ ${rows.map(([label, value]) => `<div class="row"><strong>${safe(label)}</strong>
   form.append(
     name.parentElement,
     type.parentElement,
+    descriptionWrap,
     email.parentElement,
     phone.parentElement,
     address.parentElement,
@@ -3723,6 +3737,7 @@ ${rows.map(([label, value]) => `<div class="row"><strong>${safe(label)}</strong>
         body: JSON.stringify({
           name: name.value.trim(),
           business_type: type.value.trim(),
+          description: description.value.trim() || null,
           email: email.value.trim(),
           phone: phone.value.trim(),
           address: address.value.trim() || null

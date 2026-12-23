@@ -553,6 +553,7 @@ button:disabled{opacity:.52;cursor:not-allowed;transform:none}
 <div id="businessInfo" class="hidden">
 <h3 id="businessName"></h3>
 <p class="muted" id="businessType"></p>
+<p id="businessDescription"></p>
 <button id="linkBtn">Link my customer account</button>
 <div id="linkMessage" class="message"></div>
 </div>
@@ -905,6 +906,7 @@ async function selectPublicBusiness(business) {
       "/api/v1/businesses/public/" + encodeURIComponent(business.slug)
     );
     $("businessName").textContent = currentBusiness.name;
+    $("businessDescription").textContent = currentBusiness.description || "";
     configureCustomerPortal(currentBusiness.business_type);
     await loadBusinessServices();
     show("linkBtn");

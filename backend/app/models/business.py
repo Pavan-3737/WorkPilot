@@ -1,7 +1,7 @@
 ﻿import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, String, func
+from sqlalchemy import Boolean, DateTime, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,6 +33,8 @@ class Business(Base):
         String(100),
         nullable=False,
     )
+
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     email: Mapped[str | None] = mapped_column(
         String(255),

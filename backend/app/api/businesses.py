@@ -57,6 +57,7 @@ def search_public_businesses(
             "name": business.name,
             "slug": business.slug,
             "business_type": business.business_type,
+        "description": business.description,
         }
         for business in businesses
     ]

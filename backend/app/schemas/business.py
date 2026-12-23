@@ -11,6 +11,7 @@ class BusinessCreate(BaseModel):
         pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$",
     )
     business_type: str = Field(min_length=2, max_length=100)
+    description: str | None = Field(default=None, max_length=1000)
     email: str | None = Field(default=None, max_length=255)
     phone: str | None = Field(default=None, max_length=30)
     address: str | None = Field(default=None, max_length=500)
@@ -32,6 +33,7 @@ class BusinessResponse(BaseModel):
     slug: str
     business_type: str
     is_active: bool
+    description: str | None = None
     email: str | None = None
     phone: str | None = None
     address: str | None = None
