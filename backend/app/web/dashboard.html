@@ -1837,6 +1837,7 @@ function configureBusinessWorkspace(business) {
 
 function selectBusiness(business) {
   selectedBusiness = business;
+  $("businessSidebar").classList.remove("hidden");
   configureBusinessWorkspace(business);
   $("businessChooser").classList.add("hidden");
   $("dashboardPage").classList.remove("hidden");
