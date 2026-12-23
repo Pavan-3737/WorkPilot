@@ -1451,7 +1451,92 @@ textarea:focus-visible {
 @media(max-width:760px) {
   .topbar-left { gap:9px; }
   .wp-back-businesses { padding:8px 10px; font-size:12px; }
-}</style>
+}
+#app.chooser-mode #businessList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  align-items: start;
+}
+
+#app.chooser-mode .wp-business-category {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--wp-border, #e5e7eb);
+  border-radius: 15px;
+  background: #fff;
+}
+
+.wp-category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wp-category-header h2 { margin: 0 0 5px; font-size: 18px; }
+.wp-category-header p { margin: 0; font-size: 12px; }
+
+.wp-category-count {
+  white-space: nowrap;
+  font-size: 12px;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 6px 9px;
+  border-radius: 20px;
+}
+
+.wp-category-businesses { display: grid; gap: 10px; }
+
+.wp-category-businesses .business-card {
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.wp-category-businesses .business-card h3 { margin: 0 0 5px; font-size: 16px; }
+.wp-category-businesses .business-card p { margin: 0 0 8px; font-size: 12px; }
+
+.wp-category-empty {
+  padding: 17px;
+  background: #f8fafc;
+  border-radius: 10px;
+  color: #475569;
+}
+
+.wp-category-empty p { margin: 7px 0 0; font-size: 13px; }
+
+.wp-category-add {
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px;
+  border: 1px dashed #a5b4fc;
+  border-radius: 9px;
+  background: #f5f7ff;
+  color: #465bc5;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wp-category-add:hover { background: #edf0ff; }
+
+.wp-category-cancel {
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  #app.chooser-mode #businessList { grid-template-columns: 1fr; }
+}
+</style>
 
 
 
@@ -1675,7 +1760,7 @@ async function loadBusinesses() {
       window.__workpilotMoveLanguageSelector();
     }
     $("userLabel").textContent = "Signed in";
-    if (!businesses.length || window.__workpilotCreateAnotherBusiness) {
+    if (window.__workpilotCreateAnotherBusiness) {
       $("app").classList.add("chooser-mode");
       $("dashboardPage").classList.add("hidden");
       $("businessChooser").classList.remove("hidden");
@@ -1711,6 +1796,22 @@ async function loadBusinesses() {
           </form>
         </div>`;
 
+      const pendingCategory = window.__workpilotPendingBusinessCategory || "";
+      if (pendingCategory) $("newBusinessType").value = pendingCategory;
+      window.__workpilotPendingBusinessCategory = "";
+
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.className = "wp-category-cancel";
+      cancelButton.textContent = "Back to My Businesses";
+      const createButton = $("createBusinessButton");
+      createButton.parentNode.insertBefore(cancelButton, createButton);
+      cancelButton.addEventListener("click", () => {
+        window.__workpilotCreateAnotherBusiness = false;
+        renderBusinesses();
+        showBusinessChooser();
+      });
+
       const nameInput = $("newBusinessName");
       const slugInput = $("newBusinessSlug");
       nameInput.addEventListener("input", () => {
@@ -1732,7 +1833,7 @@ async function loadBusinesses() {
         error.textContent = "";
 
         try {
-          const created = await api("/api/v1/businesses/", {
+          await api("/api/v1/businesses/", {
             method: "POST",
             body: JSON.stringify({
               name: nameInput.value.trim(),
@@ -1747,7 +1848,9 @@ async function loadBusinesses() {
 
           businesses = await api("/api/v1/businesses/");
           renderBusinesses();
-          selectBusiness(created);
+          window.__workpilotCreateAnotherBusiness = false;
+          window.__workpilotPendingBusinessCategory = "";
+          showBusinessChooser();
         } catch (err) {
           error.textContent = err.message || "Could not create your business. Please try again.";
           button.disabled = false;
@@ -1757,46 +1860,121 @@ async function loadBusinesses() {
       return;
     }
     renderBusinesses();
-    if (businesses.length === 1) selectBusiness(businesses[0]);
-    else showBusinessChooser();
+    showBusinessChooser();
   } catch (error) {
     if (accessToken) showLogin(error.message);
   }
 }
 
-function renderBusinesses() {
-  $("businessList").innerHTML = "";
-  businesses.forEach(business => {
-    const card = document.createElement("div");
-    card.className = "business-card";
-    const name = document.createElement("h2");
-    name.textContent = business.name;
-    const type = document.createElement("p");
-    type.className = "muted";
-    type.textContent = business.business_type;
-    const status = document.createElement("span");
-    status.className = "status";
-    status.textContent = business.is_active ? "Active" : "Inactive";
-    const button = document.createElement("button");
-    button.className = "primary";
-    button.textContent = "Open workspace";
-    button.disabled = !business.is_active;
-    button.addEventListener("click", () => selectBusiness(business));
-    card.append(name, type, status, button);
-    $("businessList").appendChild(card);
-  });
+function getBusinessCategory(type) {
+  const value = String(type || "").toLowerCase();
 
-  const addButton = document.createElement("button");
-  addButton.className = "primary";
-  addButton.textContent = "+ Create Another Business";
-  addButton.style.marginTop = "18px";
-  addButton.addEventListener("click", () => {
-    window.__workpilotCreateAnotherBusiness = true;
-    loadBusinesses();
-  });
-  $("businessList").appendChild(addButton);
+  if (/retail|shop|cloth|wear|fashion|handcraft|handicraft|gift|electronic|jewel|boutique/.test(value))
+    return "Retail & Shopping";
+  if (/appointment|booking|salon|spa|clinic|beauty/.test(value))
+    return "Appointments & Bookings";
+  if (/food|grocery|restaurant|cafe|bakery|catering|supermarket/.test(value))
+    return "Food & Grocery";
+  if (/professional|consult|agency|freelanc|account|legal|design|education|training/.test(value))
+    return "Professional Services";
+  return "Repairs & Maintenance";
 }
 
+function renderBusinesses() {
+  const categories = [
+    { name: "Retail & Shopping", description: "Manage your shops, stores and retail businesses." },
+    { name: "Appointments & Bookings", description: "Manage salons, clinics and appointment-based businesses." },
+    { name: "Repairs & Maintenance", description: "Manage repair, maintenance and service businesses." },
+    { name: "Food & Grocery", description: "Manage restaurants, cafes, grocery stores and food businesses." },
+    { name: "Professional Services", description: "Manage consulting, agencies and professional businesses." }
+  ];
+
+  const list = $("businessList");
+  list.innerHTML = "";
+
+  categories.forEach(category => {
+    const items = businesses.filter(
+      business => getBusinessCategory(business.business_type) === category.name
+    );
+
+    const section = document.createElement("section");
+    section.className = "wp-business-category";
+
+    const header = document.createElement("div");
+    header.className = "wp-category-header";
+
+    const headingWrap = document.createElement("div");
+    const heading = document.createElement("h2");
+    heading.textContent = category.name;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = category.description;
+    headingWrap.append(heading, description);
+
+    const count = document.createElement("span");
+    count.className = "wp-category-count";
+    count.textContent = items.length + (items.length === 1 ? " business" : " businesses");
+    header.append(headingWrap, count);
+    section.appendChild(header);
+
+    const cards = document.createElement("div");
+    cards.className = "wp-category-businesses";
+
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "wp-category-empty";
+
+      const message = document.createElement("strong");
+      message.textContent = "You don't have any businesses here yet.";
+
+      const hint = document.createElement("p");
+      hint.textContent = "Create one to get started in this category.";
+      empty.append(message, hint);
+      cards.appendChild(empty);
+    }
+
+    items.forEach(business => {
+      const card = document.createElement("div");
+      card.className = "business-card";
+
+      const name = document.createElement("h3");
+      name.textContent = business.name;
+
+      const type = document.createElement("p");
+      type.className = "muted";
+      type.textContent = category.name;
+
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = business.is_active ? "Active" : "Inactive";
+
+      const button = document.createElement("button");
+      button.className = "primary";
+      button.textContent = "Open workspace";
+      button.disabled = !business.is_active;
+      button.addEventListener("click", () => selectBusiness(business));
+
+      card.append(name, type, status, button);
+      cards.appendChild(card);
+    });
+
+    section.appendChild(cards);
+
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.className = "wp-category-add";
+    addButton.textContent = items.length ? "+ Add another business" : "+ Create a business";
+    addButton.addEventListener("click", () => {
+      window.__workpilotPendingBusinessCategory = category.name;
+      window.__workpilotCreateAnotherBusiness = true;
+      loadBusinesses();
+    });
+
+    section.appendChild(addButton);
+    list.appendChild(section);
+  });
+}
 function showBusinessChooser() {
   $("app").classList.add("chooser-mode");
   $("businessSidebar").classList.add("hidden");
