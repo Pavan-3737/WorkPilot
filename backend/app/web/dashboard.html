@@ -3527,7 +3527,7 @@ button,input,select,textarea{font-family:inherit}
 .logout{border:1px solid var(--wp-line);border-radius:10px;background:#fff;color:#667287;font-size:13px;font-weight:600}
 .logout:hover{background:#fff5f5;border-color:#f2dada;color:#b34a4a}
 .main{min-width:0;background:var(--wp-canvas)}
-#app.chooser-mode .main{width:100%!important;margin-left:0!important;}
+#app.chooser-mode{display:block!important;width:100%!important;}#app.chooser-mode > .main{display:block;width:100%!important;max-width:none!important;margin:0!important;flex:none!important;}
 #app.chooser-mode .content{max-width:none!important;width:100%!important;margin:0!important;padding:38px 48px!important;box-sizing:border-box;}
 #app.chooser-mode #businessChooser{max-width:none!important;width:100%!important;}
 #app.chooser-mode .business-list{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));width:100%;gap:20px;}
