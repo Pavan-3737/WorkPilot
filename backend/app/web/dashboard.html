@@ -1669,7 +1669,14 @@ async function loadBusinesses() {
             <input id="newBusinessSlug" required minlength="3" maxlength="220" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="abc-repair-services">
             <p class="subtitle">This becomes part of your WorkPilot business link. Use lowercase letters, numbers and hyphens only.</p>
             <label for="newBusinessType">Business category *</label>
-            <input id="newBusinessType" required minlength="2" maxlength="100" placeholder="e.g. Repair Services">
+            <select id="newBusinessType" required>
+  <option value="">Select business category</option>
+  <option value="Retail & Shopping">Retail & Shopping</option>
+  <option value="Appointments & Bookings">Appointments & Bookings</option>
+  <option value="Repairs & Maintenance">Repairs & Maintenance</option>
+  <option value="Food & Grocery">Food & Grocery</option>
+  <option value="Professional Services">Professional Services</option>
+</select>
             <label for="newBusinessEmail">Business email (optional)</label>
             <input id="newBusinessEmail" type="email" maxlength="255" placeholder="business@example.com">
             <label for="newBusinessPhone">Phone (optional)</label>
@@ -3256,7 +3263,9 @@ function renderBusinessDetails(messageText = "") {
   name.minLength = 2;
   name.maxLength = 200;
 
-  const type = wpField("Business category", "text", selectedBusiness.business_type || "", true);
+  const type = wpField("Business category", "select", selectedBusiness.business_type || "", true);
+type.innerHTML = `<option value="">Select business category</option><option>Retail & Shopping</option><option>Appointments & Bookings</option><option>Repairs & Maintenance</option><option>Food & Grocery</option><option>Professional Services</option>`;
+type.value = selectedBusiness.business_type || "";
   type.minLength = 2;
   type.maxLength = 100;
 
