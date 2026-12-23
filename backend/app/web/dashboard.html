@@ -1895,106 +1895,159 @@ function renderBusinesses() {
   const list = $("businessList");
   list.innerHTML = "";
 
-  categories.forEach(category => {
-    const items = businesses.filter(
-      business => getBusinessCategory(business.business_type) === category.name
-    );
+  const selectedCategory = window.__workpilotSelectedBusinessCategory || "";
+  const heading = document.querySelector("#businessChooser .heading h1");
+  const subtitle = document.querySelector("#businessChooser .heading .muted");
 
-    const section = document.createElement("section");
-    section.className = "wp-business-category";
+  if (!selectedCategory) {
+    if (heading) heading.textContent = "Select a business category";
+    if (subtitle) subtitle.textContent = "Choose a category to see your businesses.";
 
-    const header = document.createElement("div");
-    header.className = "wp-category-header";
+    categories.forEach(category => {
+      const items = businesses.filter(
+        business => getBusinessCategory(business.business_type) === category.name
+      );
 
-    const headingWrap = document.createElement("div");
-    const heading = document.createElement("h2");
-    heading.textContent = category.name;
+      const card = document.createElement("section");
+      card.className = "wp-business-category";
+      card.style.cursor = "pointer";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `Open ${category.name}`);
 
-    const description = document.createElement("p");
-    description.className = "muted";
-    description.textContent = category.description;
-    headingWrap.append(heading, description);
+      const title = document.createElement("h2");
+      title.textContent = category.name;
 
-    const count = document.createElement("span");
-    count.className = "wp-category-count";
-    count.textContent = items.length + (items.length === 1 ? " business" : " businesses");
-    header.append(headingWrap, count);
-    section.appendChild(header);
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = category.description;
 
-    const cards = document.createElement("div");
-    cards.className = "wp-category-businesses";
+      const count = document.createElement("span");
+      count.className = "wp-category-count";
+      count.textContent = `${items.length} ${items.length === 1 ? "business" : "businesses"}`;
 
-    if (!items.length) {
-      const empty = document.createElement("div");
-      empty.className = "wp-category-empty";
+      const action = document.createElement("p");
+      action.className = "muted";
+      action.textContent = "View businesses ?";
 
-      const message = document.createElement("strong");
-      message.textContent = "You don't have any businesses here yet.";
+      card.append(title, description, count, action);
 
-      const hint = document.createElement("p");
-      hint.textContent = "Create one to get started in this category.";
-      empty.append(message, hint);
-      cards.appendChild(empty);
+      const openCategory = () => {
+        window.__workpilotSelectedBusinessCategory = category.name;
+        renderBusinesses();
+      };
+
+      card.addEventListener("click", openCategory);
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openCategory();
+        }
+      });
+
+      list.appendChild(card);
+    });
+    return;
+  }
+
+  const category = categories.find(item => item.name === selectedCategory);
+  if (!category) {
+    window.__workpilotSelectedBusinessCategory = "";
+    renderBusinesses();
+    return;
+  }
+
+  if (heading) heading.textContent = category.name;
+  if (subtitle) subtitle.textContent = category.description;
+
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "secondary";
+  back.textContent = "? Back to Categories";
+  back.style.marginBottom = "18px";
+  back.addEventListener("click", () => {
+    window.__workpilotSelectedBusinessCategory = "";
+    renderBusinesses();
+  });
+  list.appendChild(back);
+
+  const items = businesses.filter(
+    business => getBusinessCategory(business.business_type) === category.name
+  );
+
+  const cards = document.createElement("div");
+  cards.className = "wp-category-businesses";
+
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "wp-category-empty";
+
+    const message = document.createElement("strong");
+    message.textContent = "You don't have any businesses here yet.";
+
+    const hint = document.createElement("p");
+    hint.textContent = "Create one to get started in this category.";
+    empty.append(message, hint);
+    cards.appendChild(empty);
+  }
+
+  items.forEach(business => {
+    const card = document.createElement("div");
+    card.className = "business-card";
+
+    const name = document.createElement("h3");
+    name.textContent = business.name;
+
+    const type = document.createElement("p");
+    type.className = "muted";
+    type.textContent = category.name;
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = business.is_active ? "Active" : "Inactive";
+
+    const button = document.createElement("button");
+    button.className = "primary";
+    button.textContent = "Open workspace";
+    button.disabled = !business.is_active;
+    button.addEventListener("click", () => selectBusiness(business));
+
+    card.append(name, type, status, button);
+
+    if (business.membership_role === "owner") {
+      const archiveButton = document.createElement("button");
+      archiveButton.type = "button";
+      archiveButton.className = "secondary";
+      archiveButton.textContent = "Archive";
+      archiveButton.style.marginTop = "8px";
+      archiveButton.addEventListener("click", async () => {
+        if (!confirm(`Archive "${business.name}"? You can restore it later.`)) return;
+        try {
+          await api(`/api/v1/businesses/${business.id}/archive`, { method: "POST" });
+          await loadBusinesses();
+        } catch (error) {
+          alert(error.message || "Could not archive this business.");
+        }
+      });
+      card.appendChild(archiveButton);
     }
 
-    items.forEach(business => {
-      const card = document.createElement("div");
-      card.className = "business-card";
-
-      const name = document.createElement("h3");
-      name.textContent = business.name;
-
-      const type = document.createElement("p");
-      type.className = "muted";
-      type.textContent = category.name;
-
-      const status = document.createElement("span");
-      status.className = "status";
-      status.textContent = business.is_active ? "Active" : "Inactive";
-
-      const button = document.createElement("button");
-      button.className = "primary";
-      button.textContent = "Open workspace";
-      button.disabled = !business.is_active;
-      button.addEventListener("click", () => selectBusiness(business));
-
-      card.append(name, type, status, button);
-
-      if (business.membership_role === "owner") {
-        const archiveButton = document.createElement("button");
-        archiveButton.type = "button";
-        archiveButton.className = "secondary";
-        archiveButton.textContent = "Archive";
-        archiveButton.style.marginTop = "8px";
-        archiveButton.addEventListener("click", async () => {
-          if (!confirm(`Archive "${business.name}"? You can restore it later.`)) return;
-          try {
-            await api(`/api/v1/businesses/${business.id}/archive`, { method: "POST" });
-            await loadBusinesses();
-          } catch (error) {
-            alert(error.message || "Could not archive this business.");
-          }
-        });
-        card.appendChild(archiveButton);
-      }
-      cards.appendChild(card);
-    });
-
-    section.appendChild(cards);
-
-    const addButton = document.createElement("button");
-    addButton.type = "button";
-    addButton.className = "wp-category-add";
-    addButton.textContent = items.length ? "+ Add another business" : "+ Create a business";
-    addButton.addEventListener("click", () => {
-      window.__workpilotPendingBusinessCategory = category.name;
-      window.__workpilotCreateAnotherBusiness = true;
-      loadBusinesses();
-    });
-
-    section.appendChild(addButton);
-    list.appendChild(section);
+    cards.appendChild(card);
   });
+
+  list.appendChild(cards);
+
+  const addButton = document.createElement("button");
+  addButton.type = "button";
+  addButton.className = "wp-category-add";
+  addButton.textContent = items.length ? "+ Add another business" : "+ Create a business";
+  addButton.addEventListener("click", () => {
+    window.__workpilotPendingBusinessCategory = category.name;
+    window.__workpilotCreateAnotherBusiness = true;
+    loadBusinesses();
+  });
+
+  list.appendChild(addButton);
 }
 async function showArchivedBusinesses() {
   try {
