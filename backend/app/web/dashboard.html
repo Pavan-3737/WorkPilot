@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1473,7 +1473,7 @@ textarea:focus-visible {
 </div>
 
 <div id="app" class="app hidden">
-  <aside class="sidebar">
+  <aside class="sidebar hidden" id="businessSidebar">
     <div class="logo">WorkPilot<span>.</span></div>
     <div class="nav-label">WORKSPACE</div>
     <nav class="nav">
@@ -1777,6 +1777,7 @@ function renderBusinesses() {
 }
 
 function showBusinessChooser() {
+  $("businessSidebar").classList.add("hidden");
   $("dashboardPage").classList.add("hidden");
   $("businessChooser").classList.remove("hidden");
   $("businessError").textContent = "";
