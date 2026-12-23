@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,3 +38,5 @@ class BusinessResponse(BaseModel):
     email: str | None = None
     phone: str | None = None
     address: str | None = None
+    archived_at: datetime | None = None
+    membership_role: str | None = None

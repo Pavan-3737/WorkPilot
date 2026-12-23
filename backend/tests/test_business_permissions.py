@@ -203,3 +203,20 @@ def test_non_member_cannot_access_business_services(setup):
     )
 
     assert response.status_code == 403
+
+
+
+def test_archived_business_blocks_normal_permissions(setup):
+    from datetime import datetime, timezone
+
+    business = setup["business"]
+    business.archived_at = datetime.now(timezone.utc)
+    setup["client"].app.dependency_overrides[get_current_user] = (
+        lambda: setup["owner"]
+    )
+
+    response = setup["client"].get(
+        f"/businesses/{business.id}/services"
+    )
+
+    assert response.status_code == 403

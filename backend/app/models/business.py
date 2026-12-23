@@ -51,6 +51,10 @@ class Business(Base):
         nullable=True,
     )
 
+    archived_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
+
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,

@@ -1,4 +1,4 @@
-﻿import uuid
+import uuid
 
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
@@ -32,7 +32,7 @@ def require_business_permission(permission: str):
 
         business = db.get(Business, business_id)
 
-        if business is None or not business.is_active:
+        if business is None or not business.is_active or business.archived_at is not None:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="This business is inactive or unavailable.",

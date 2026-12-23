@@ -1604,6 +1604,9 @@ textarea:focus-visible {
         <div class="heading">
           <div><h1>Select your business</h1><p class="muted">Choose a business workspace to continue.</p></div>
         </div>
+        <div style="display:flex;justify-content:flex-end;margin:0 0 18px">
+          <button type="button" class="secondary" id="showArchivedBusinesses">Archived businesses</button>
+        </div>
         <div id="businessList" class="business-list"></div>
         <div id="businessError" class="error"></div>
       </section>
@@ -1956,6 +1959,24 @@ function renderBusinesses() {
       button.addEventListener("click", () => selectBusiness(business));
 
       card.append(name, type, status, button);
+
+      if (business.membership_role === "owner") {
+        const archiveButton = document.createElement("button");
+        archiveButton.type = "button";
+        archiveButton.className = "secondary";
+        archiveButton.textContent = "Archive";
+        archiveButton.style.marginTop = "8px";
+        archiveButton.addEventListener("click", async () => {
+          if (!confirm(`Archive "${business.name}"? You can restore it later.`)) return;
+          try {
+            await api(`/api/v1/businesses/${business.id}/archive`, { method: "POST" });
+            await loadBusinesses();
+          } catch (error) {
+            alert(error.message || "Could not archive this business.");
+          }
+        });
+        card.appendChild(archiveButton);
+      }
       cards.appendChild(card);
     });
 
@@ -1975,7 +1996,91 @@ function renderBusinesses() {
     list.appendChild(section);
   });
 }
+async function showArchivedBusinesses() {
+  try {
+    const archived = await api("/api/v1/businesses/archived");
+    const list = $("businessList");
+    list.innerHTML = "";
+
+    const heading = document.querySelector("#businessChooser .heading h1");
+    const subtitle = document.querySelector("#businessChooser .heading .muted");
+    if (heading) heading.textContent = "Archived businesses";
+    if (subtitle) subtitle.textContent = "Restore a business or permanently delete it.";
+
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "secondary";
+    back.textContent = "Back to My Businesses";
+    back.style.marginBottom = "18px";
+    back.addEventListener("click", loadBusinesses);
+    list.appendChild(back);
+
+    if (!archived.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "You have no archived businesses.";
+      list.appendChild(empty);
+      return;
+    }
+
+    archived.forEach(business => {
+      const card = document.createElement("div");
+      card.className = "business-card";
+      const name = document.createElement("h3");
+      name.textContent = business.name;
+      const type = document.createElement("p");
+      type.className = "muted";
+      type.textContent = business.business_type;
+      const label = document.createElement("span");
+      label.className = "status";
+      label.textContent = "Archived";
+      card.append(name, type, label);
+
+      if (business.membership_role === "owner") {
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.className = "primary";
+        restore.textContent = "Restore";
+        restore.style.marginTop = "10px";
+        restore.addEventListener("click", async () => {
+          try {
+            await api(`/api/v1/businesses/${business.id}/restore`, { method: "POST" });
+            await loadBusinesses();
+          } catch (error) {
+            alert(error.message || "Could not restore this business.");
+          }
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "secondary";
+        remove.textContent = "Permanently delete";
+        remove.style.marginTop = "8px";
+        remove.addEventListener("click", async () => {
+          if (!confirm(
+            `Permanently delete "${business.name}"? This cannot be undone. All associated customers, products, services, bookings and business records will also be deleted.`
+          )) return;
+          try {
+            await api(`/api/v1/businesses/${business.id}`, { method: "DELETE" });
+            await showArchivedBusinesses();
+          } catch (error) {
+            alert(error.message || "Could not permanently delete this business.");
+          }
+        });
+        card.append(restore, remove);
+      }
+      list.appendChild(card);
+    });
+  } catch (error) {
+    $("businessError").textContent = error.message || "Could not load archived businesses.";
+  }
+}
+
 function showBusinessChooser() {
+  const heading = document.querySelector("#businessChooser .heading h1");
+  const subtitle = document.querySelector("#businessChooser .heading .muted");
+  if (heading) heading.textContent = "Select your business";
+  if (subtitle) subtitle.textContent = "Choose a business workspace to continue.";
   $("app").classList.add("chooser-mode");
   $("businessSidebar").classList.add("hidden");
   $("dashboardPage").classList.add("hidden");
@@ -4965,6 +5070,7 @@ document.querySelectorAll(".nav button").forEach(button => {
   button.addEventListener("click", () => showPage(button.dataset.page));
 });
 
+$("showArchivedBusinesses").addEventListener("click", showArchivedBusinesses);
 $("switchBusiness").addEventListener("click", showBusinessChooser);
 $("backToBusinesses").addEventListener("click", showBusinessChooser);
 

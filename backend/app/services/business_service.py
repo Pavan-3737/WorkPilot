@@ -61,16 +61,58 @@ def get_user_businesses(
     user: User,
 ) -> list[Business]:
     statement = (
-        select(Business)
-        .join(
-            BusinessMember,
-            BusinessMember.business_id == Business.id,
+        select(Business, BusinessMember.role)
+        .join(BusinessMember, BusinessMember.business_id == Business.id)
+        .where(
+            BusinessMember.user_id == user.id,
+            Business.archived_at.is_(None),
         )
-        .where(BusinessMember.user_id == user.id)
         .order_by(Business.created_at.desc())
     )
+    results = db.execute(statement).all()
+    businesses = []
+    for business, role in results:
+        business.membership_role = role
+        businesses.append(business)
+    return businesses
 
-    return list(db.scalars(statement).all())
+
+def get_user_archived_businesses(db: Session, user: User) -> list[Business]:
+    statement = (
+        select(Business, BusinessMember.role)
+        .join(BusinessMember, BusinessMember.business_id == Business.id)
+        .where(
+            BusinessMember.user_id == user.id,
+            Business.archived_at.is_not(None),
+        )
+        .order_by(Business.archived_at.desc())
+    )
+    results = db.execute(statement).all()
+    businesses = []
+    for business, role in results:
+        business.membership_role = role
+        businesses.append(business)
+    return businesses
+
+
+def archive_business(db: Session, business: Business) -> Business:
+    from datetime import datetime, timezone
+    business.archived_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(business)
+    return business
+
+
+def restore_business(db: Session, business: Business) -> Business:
+    business.archived_at = None
+    db.commit()
+    db.refresh(business)
+    return business
+
+
+def permanently_delete_business(db: Session, business: Business) -> None:
+    db.delete(business)
+    db.commit()
 
 
 def get_business_membership(

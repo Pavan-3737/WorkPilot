@@ -20,6 +20,11 @@ from backend.app.services.business_service import (
     BusinessSlugAlreadyExists,
     create_business,
     get_user_businesses,
+    get_user_archived_businesses,
+    archive_business,
+    restore_business,
+    permanently_delete_business,
+    get_business_membership,
     update_business,
 )
 
@@ -44,6 +49,7 @@ def search_public_businesses(
         db.query(Business)
         .filter(
             Business.is_active.is_(True),
+            Business.archived_at.is_(None),
             Business.name.ilike(f"%{search_term}%"),
         )
         .order_by(Business.name.asc())
@@ -72,6 +78,7 @@ def get_public_business_by_slug(
     business = db.query(Business).filter(
         Business.slug == slug,
         Business.is_active.is_(True),
+        Business.archived_at.is_(None),
     ).first()
 
     if business is None:
@@ -126,6 +133,64 @@ def list_my_businesses(
     )
 
 
+@router.get("/archived", response_model=list[BusinessResponse])
+def list_my_archived_businesses(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_user_archived_businesses(db=db, user=current_user)
+
+
+def _get_owned_business(db: Session, business_id: uuid.UUID, current_user: User):
+    business = db.get(Business, business_id)
+    if business is None:
+        raise HTTPException(status_code=404, detail="Business not found.")
+    membership = get_business_membership(db, business_id, current_user.id)
+    if membership is None or membership.role != "owner":
+        raise HTTPException(status_code=403, detail="Only the business owner can do this.")
+    return business
+
+
+@router.post("/{business_id}/archive", response_model=BusinessResponse)
+def archive_business_endpoint(
+    business_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    business = _get_owned_business(db, business_id, current_user)
+    if business.archived_at is not None:
+        raise HTTPException(status_code=409, detail="Business is already archived.")
+    return archive_business(db, business)
+
+
+@router.post("/{business_id}/restore", response_model=BusinessResponse)
+def restore_business_endpoint(
+    business_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    business = _get_owned_business(db, business_id, current_user)
+    if business.archived_at is None:
+        raise HTTPException(status_code=409, detail="Business is not archived.")
+    return restore_business(db, business)
+
+
+@router.delete("/{business_id}", status_code=status.HTTP_204_NO_CONTENT)
+def permanently_delete_business_endpoint(
+    business_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    business = _get_owned_business(db, business_id, current_user)
+    if business.archived_at is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Archive the business before permanently deleting it.",
+        )
+    permanently_delete_business(db, business)
+    return None
+
+
 @router.patch(
     "/{business_id}",
     response_model=BusinessResponse,
@@ -161,6 +226,7 @@ def get_public_business_services(
     business = db.query(Business).filter(
         Business.slug == slug,
         Business.is_active.is_(True),
+        Business.archived_at.is_(None),
     ).first()
 
     if business is None:
