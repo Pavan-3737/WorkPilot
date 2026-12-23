@@ -835,16 +835,16 @@ function configureCustomerPortal(businessType) {
     };
   } else if (/salon|spa|clinic|appointment|booking|beauty/.test(type)) {
     config = {
-      category: "Appointments & Bookings",
-      tab: "Request a service",
-      heading: "Request a service",
-      titleLabel: "Which service do you need?",
-      titlePlaceholder: "e.g. Haircut appointment",
-      descriptionLabel: "Share your preferences",
-      descriptionPlaceholder: "Add any details the business should know...",
-      submit: "Send service request",
-      requestLabel: "service request",
-      overview: "Explore services, send requests and manage appointments."
+    category: "Appointments & Bookings",
+    tab: "Book an appointment",
+    heading: "Request an appointment",
+    titleLabel: "Which service would you like to book?",
+    titlePlaceholder: "e.g. Haircut, facial or consultation",
+    descriptionLabel: "Any preferences or special instructions?",
+    descriptionPlaceholder: "Mention your preferred time, staff member or other details...",
+    submit: "Request appointment",
+    requestLabel: "appointment request",
+    overview: "Explore services, request appointments and manage your bookings."
     };
   } else if (/professional|consult|agency|freelanc|account|legal|design|education|training/.test(type)) {
     config = {
