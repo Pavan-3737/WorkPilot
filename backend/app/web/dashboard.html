@@ -1656,6 +1656,7 @@ async function loadBusinesses() {
     }
     $("userLabel").textContent = "Signed in";
     if (!businesses.length || window.__workpilotCreateAnotherBusiness) {
+      $("app").classList.add("chooser-mode");
       $("dashboardPage").classList.add("hidden");
       $("businessChooser").classList.remove("hidden");
       $("businessList").innerHTML = `
@@ -1777,6 +1778,7 @@ function renderBusinesses() {
 }
 
 function showBusinessChooser() {
+  $("app").classList.add("chooser-mode");
   $("businessSidebar").classList.add("hidden");
   $("dashboardPage").classList.add("hidden");
   $("businessChooser").classList.remove("hidden");
@@ -1836,6 +1838,7 @@ function configureBusinessWorkspace(business) {
 }
 
 function selectBusiness(business) {
+  $("app").classList.remove("chooser-mode");
   selectedBusiness = business;
   $("businessSidebar").classList.remove("hidden");
   configureBusinessWorkspace(business);
@@ -3524,6 +3527,8 @@ button,input,select,textarea{font-family:inherit}
 .logout{border:1px solid var(--wp-line);border-radius:10px;background:#fff;color:#667287;font-size:13px;font-weight:600}
 .logout:hover{background:#fff5f5;border-color:#f2dada;color:#b34a4a}
 .main{min-width:0;background:var(--wp-canvas)}
+#app.chooser-mode .main{width:100%!important;margin-left:0!important;}
+#app.chooser-mode .content{max-width:none!important;width:100%;box-sizing:border-box;}
 .topbar{
  height:72px;padding:0 clamp(20px,3vw,42px);background:rgba(255,255,255,.94);
  border-bottom:1px solid var(--wp-line);position:sticky;top:0;z-index:20;
