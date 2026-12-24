@@ -1981,6 +1981,10 @@ textarea:focus-visible {
         <div id="businessError" class="error"></div>
       </section>
 
+      <section id="businessSetup" class="hidden">
+        <div id="businessSetupContent"></div>
+      </section>
+
       <section id="dashboardPage">
         <div class="heading">
           <div><h1 id="pageTitle">Good to see you!</h1><p class="muted" id="pageSubtitle">Here's your business workspace at a glance.</p></div>
@@ -2133,11 +2137,13 @@ async function loadBusinesses() {
       window.__workpilotMoveLanguageSelector();
     }
     $("userLabel").textContent = "Signed in";
-    if (window.__workpilotCreateAnotherBusiness) {
+    if (window.__workpilotCreateAnotherBusiness || businesses.length === 0) {
+      window.__workpilotCreateAnotherBusiness = true;
       $("app").classList.add("chooser-mode");
       $("dashboardPage").classList.add("hidden");
-      $("businessChooser").classList.remove("hidden");
-      $("businessList").innerHTML = `
+      $("businessChooser").classList.add("hidden");
+      $("businessSetup").classList.remove("hidden");
+      $("businessSetupContent").innerHTML = `
         <div style="background:white;padding:24px;border-radius:16px;max-width:620px;margin:20px auto;box-shadow:var(--shadow)">
           <h2 style="margin-top:0">Create your business</h2>
           <p class="subtitle">Set up your business workspace to start using WorkPilot.</p>
@@ -2206,7 +2212,7 @@ async function loadBusinesses() {
         error.textContent = "";
 
         try {
-          await api("/api/v1/businesses/", {
+          const createdBusiness = await api("/api/v1/businesses/", {
             method: "POST",
             body: JSON.stringify({
               name: nameInput.value.trim(),
@@ -2220,10 +2226,18 @@ async function loadBusinesses() {
           });
 
           businesses = await api("/api/v1/businesses/");
-          renderBusinesses();
           window.__workpilotCreateAnotherBusiness = false;
           window.__workpilotPendingBusinessCategory = "";
-          showBusinessChooser();
+          $("businessSetup").classList.add("hidden");
+          const newBusiness = businesses.find(item =>
+            createdBusiness && item.id === createdBusiness.id
+          ) || businesses.find(item => item.slug === slugInput.value.trim());
+          if (newBusiness) {
+            selectBusiness(newBusiness);
+          } else {
+            renderBusinesses();
+            showBusinessChooser();
+          }
         } catch (err) {
           error.textContent = err.message || "Could not create your business. Please try again.";
           button.disabled = false;
@@ -2231,6 +2245,11 @@ async function loadBusinesses() {
         }
       });
       return;
+    }
+    $("businessSetup").classList.add("hidden");
+    if (!businesses.length) {
+      window.__workpilotCreateAnotherBusiness = true;
+      return loadBusinesses();
     }
     renderBusinesses();
     showBusinessChooser();
@@ -2519,6 +2538,7 @@ function showBusinessChooser() {
   $("app").classList.add("chooser-mode");
   $("businessSidebar").classList.add("hidden");
   $("dashboardPage").classList.add("hidden");
+  $("businessSetup").classList.add("hidden");
   $("businessChooser").classList.remove("hidden");
   $("businessError").textContent = "";
 }
