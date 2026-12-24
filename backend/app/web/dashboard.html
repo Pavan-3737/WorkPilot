@@ -2961,7 +2961,7 @@ function createRequestForm() {
 
     const payload = {
       title: title.value.trim(),
-      description: businessDescription.value.trim() || null,
+      description: description.value.trim() || null,
       customer_id: customerSelect.value || null,
       service_id: serviceSelect.value || null,
       preferred_date: date.value || null
@@ -3736,7 +3736,7 @@ function renderServices(services) {
   name.placeholder = "Example: Washing machine repair";
 
   const description = wpField("Description", "text", "", false);
-  businessDescription.maxLength = 1000;
+  description.maxLength = 1000;
   description.placeholder = "What does this service include?";
 
   const duration = wpField("Duration (minutes)", "number", "60", true);
@@ -3786,7 +3786,7 @@ function renderServices(services) {
         method: "POST",
         body: JSON.stringify({
           name: serviceName,
-          description: businessDescription.value.trim() || null,
+          description: description.value.trim() || null,
           duration_minutes: minutes,
           base_price: amount,
           currency: currencyCode
