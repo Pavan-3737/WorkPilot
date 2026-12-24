@@ -2396,7 +2396,11 @@ async function showArchivedBusinesses() {
   try {
     const archivedButton = $("showArchivedBusinesses");
     if (archivedButton) archivedButton.parentElement.classList.add("hidden");
-    const archived = await api("/api/v1/businesses/archived");
+    const allArchived = await api("/api/v1/businesses/archived");
+    const selectedCategory = window.__workpilotSelectedBusinessCategory || "";
+    const archived = allArchived.filter(
+      business => getBusinessCategory(business.business_type) === selectedCategory
+    );
     const list = $("businessList");
     list.innerHTML = "";
 
