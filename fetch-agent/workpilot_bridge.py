@@ -59,12 +59,14 @@ from confirmation_flow import (  # noqa: E402
 from llm_client import complete_sync  # noqa: E402
 
 _EXTRACTION_PROMPT = """Extract the repair request. Return only a JSON object with exactly
-these string fields: service, issue, location, preferred_time. Set service to
-washing_machine, air_conditioner, plumbing, or "" when unclear. Use "" for
-missing or unclear values. Preserve the requested time as written. Do not invent
-details, prices, availability, or booking confirmations."""
+these string fields: service, issue, location, preferred_time, requester_email.
+Set service to washing_machine, air_conditioner, plumbing, or "" when unclear.
+Use "" for missing or unclear values. Preserve the requested time as written.
+Capture requester_email only when the customer explicitly provides an email address.
+Otherwise use "". Email is optional and must not block request completion.
+Do not invent details, prices, availability, or booking confirmations."""
 
-_FIELDS = ("service", "issue", "location", "preferred_time")
+_FIELDS = ("service", "issue", "location", "preferred_time", "requester_email")
 _SERVICE_ALIASES = {
     "washing machine repair": "washing_machine",
     "washing machine": "washing_machine",
@@ -387,6 +389,7 @@ def _submit_pending_confirmation_to_v3(
                 "external_reference": request_ref,
                 "title": title,
                 "description": description or None,
+                "requester_email": request.get("requester_email") or None,
             },
             timeout=httpx.Timeout(3.0),
         )

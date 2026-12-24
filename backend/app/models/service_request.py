@@ -33,6 +33,11 @@ class ServiceRequest(Base):
         nullable=True,
     )
 
+    requester_email: Mapped[str | None] = mapped_column(
+        String(320),
+        nullable=True,
+    )
+
     customer_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("customers.id", ondelete="SET NULL"),

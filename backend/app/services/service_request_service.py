@@ -200,6 +200,7 @@ def create_fetch_service_request(
     business_id: uuid.UUID,
     request_data: ServiceRequestCreate,
     external_reference: str,
+    requester_email: str | None = None,
 ) -> ServiceRequest:
     existing = db.scalar(
         select(ServiceRequest).where(
@@ -221,6 +222,7 @@ def create_fetch_service_request(
     service_request = ServiceRequest(
         business_id=business_id,
         external_reference=external_reference,
+        requester_email=(requester_email or "").strip().lower() or None,
         **data,
     )
     db.add(service_request)

@@ -71,6 +71,7 @@ def submit_repair_request(
             connection.business_id,
             service_request,
             request_data.external_reference,
+            requester_email=request_data.requester_email,
         )
     except InvalidRequestReference as exc:
         raise HTTPException(

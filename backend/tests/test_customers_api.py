@@ -13,6 +13,7 @@ from backend.app.db.session import Base, get_db
 from backend.app.models.business import Business
 from backend.app.models.business_member import BusinessMember
 from backend.app.models.user import User
+from backend.app.models.service_request import ServiceRequest
 
 
 @pytest.fixture
@@ -344,6 +345,16 @@ def test_verified_customer_can_link_own_account(setup):
     )
     assert created.status_code == 201
 
+    fetch_request = ServiceRequest(
+        business_id=business_id,
+        customer_id=None,
+        requester_email=setup["owner"].email,
+        title="Washer repair from Fetch",
+        description="Washer is not draining",
+    )
+    setup["db"].add(fetch_request)
+    setup["db"].commit()
+
     response = client.post(
         f"/api/v1/businesses/{business_id}/customers/link-my-account"
     )
@@ -356,9 +367,11 @@ def test_verified_customer_can_link_own_account(setup):
         uuid.UUID(created.json()["id"]),
     )
     assert linked_customer.user_id == setup["owner"].id
+    setup["db"].refresh(fetch_request)
+    assert fetch_request.customer_id == linked_customer.id
 
 
-def test_unverified_customer_can_link_account(setup):
+def test_unverified_customer_cannot_link_account(setup):
     client = setup["client"]
     business_id = setup["business"].id
 
@@ -379,4 +392,4 @@ def test_unverified_customer_can_link_account(setup):
         f"/api/v1/businesses/{business_id}/customers/link-my-account"
     )
 
-    assert response.status_code == 200
+    assert response.status_code == 403

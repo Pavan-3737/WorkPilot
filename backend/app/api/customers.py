@@ -10,6 +10,7 @@ from backend.app.core.dependencies import get_current_user
 from backend.app.db.session import get_db
 from backend.app.models.business import Business
 from backend.app.models.customer import Customer
+from backend.app.models.service_request import ServiceRequest
 from backend.app.schemas.customer import (
     CustomerCreate,
     CustomerResponse,
@@ -70,6 +71,11 @@ def link_my_customer_account(
             detail="Business not found or unavailable.",
         )
 
+    if not current_user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Verify your email address before linking your customer account.",
+        )
 
     matches = list(db.scalars(
         select(Customer).where(
@@ -114,6 +120,16 @@ def link_my_customer_account(
         )
 
     customer.user_id = current_user.id
+
+    requests_to_claim = db.scalars(
+        select(ServiceRequest).where(
+            ServiceRequest.business_id == business_id,
+            ServiceRequest.customer_id.is_(None),
+            func.lower(ServiceRequest.requester_email) == current_user.email.lower(),
+        )
+    ).all()
+    for service_request in requests_to_claim:
+        service_request.customer_id = customer.id
 
     try:
         db.commit()

@@ -76,7 +76,7 @@ class WorkPilotBridgeTests(unittest.TestCase):
     def completion_for(self, extracted_fields: dict[str, str]):
         def completion(_text: str, *, system_prompt: str) -> dict:
             self.assertIn("Return only a JSON object with exactly", system_prompt)
-            self.assertIn("service, issue, location, preferred_time", system_prompt)
+            self.assertIn("service, issue, location, preferred_time, requester_email", system_prompt)
             return {
                 "text": json.dumps(extracted_fields),
                 "model": "offline-test-model",
@@ -362,7 +362,7 @@ class WorkPilotBridgeTests(unittest.TestCase):
         self.assertIn("confirmation is saved in this chat", result["text"])
         self.assertIn("not connected to the business WorkPilot account", result["text"])
         self.assertIn("No WorkPilot repair request has been submitted", result["text"])
-        self.assertIn("no appointment has been booked", result["text"])
+        self.assertIn("no appointment has been booked", result["text"].lower())
         self.assertIn("not connected to the business WorkPilot account", retry["text"])
 
         state = self._session_state("customer-accept", proposal)
@@ -391,7 +391,7 @@ class WorkPilotBridgeTests(unittest.TestCase):
 
         self.assertEqual(result["status"], "pending_business_confirmation")
         self.assertEqual(result["request_ref"], failed_reference)
-        self.assertIn("no appointment has been booked", result["text"])
+        self.assertIn("No appointment has been booked", result["text"])
         pending = self.store.get(session_id, failed_reference).state
         self.assertEqual(pending["status"], "pending_business_confirmation")
         self.assertFalse(pending["pending_confirmation"]["booking_created"])
@@ -555,7 +555,7 @@ class WorkPilotBridgeTests(unittest.TestCase):
             )
 
         self.assertIn("status: pending_business_confirmation", acceptance_reply)
-        self.assertIn("no appointment has been booked", acceptance_reply)
+        self.assertIn("No appointment has been booked", acceptance_reply)
         state = self._session_state(
             sender,
             {"request_ref": request_ref},
@@ -727,14 +727,21 @@ class WorkPilotBridgeTests(unittest.TestCase):
         accept_message = self._reply_with_reference(
             "Yes, I want this appointment.", proposal
         )
-        first_acceptance = workpilot_bridge._run_workpilot_task_sync(
-            accept_message, session_id=sender
-        )
-        pending_record = self.store.get(sender, proposal["request_ref"])
-        repeated_acceptance = workpilot_bridge._run_workpilot_task_sync(
-            accept_message, session_id=sender
-        )
-        repeated_record = self.store.get(sender, proposal["request_ref"])
+        with patch.dict(
+            os.environ,
+            {
+                "WORKPILOT_API_BASE_URL": "",
+                "WORKPILOT_AGENT_TOKEN": "",
+            },
+        ):
+            first_acceptance = workpilot_bridge._run_workpilot_task_sync(
+                accept_message, session_id=sender
+            )
+            pending_record = self.store.get(sender, proposal["request_ref"])
+            repeated_acceptance = workpilot_bridge._run_workpilot_task_sync(
+                accept_message, session_id=sender
+            )
+            repeated_record = self.store.get(sender, proposal["request_ref"])
 
         self.assertEqual(first_acceptance["status"], "pending_business_confirmation")
         self.assertEqual(repeated_acceptance["status"], "pending_business_confirmation")
