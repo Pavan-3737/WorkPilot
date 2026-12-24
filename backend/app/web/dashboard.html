@@ -1943,7 +1943,7 @@ textarea:focus-visible {
           <div><h1>Select your business</h1><p class="muted">Choose a business workspace to continue.</p></div>
         </div>
         <div style="display:flex;justify-content:flex-end;margin:0 0 18px">
-          <button type="button" class="secondary" id="showArchivedBusinesses">Archived businesses</button>
+          <button type="button" class="secondary hidden" id="showArchivedBusinesses">Archived businesses</button>
         </div>
         <div id="businessList" class="business-list"></div>
         <div id="businessError" class="error"></div>
@@ -2234,6 +2234,11 @@ function renderBusinesses() {
   list.innerHTML = "";
 
   const selectedCategory = window.__workpilotSelectedBusinessCategory || "";
+  const archivedButton = $("showArchivedBusinesses");
+  if (archivedButton) {
+    archivedButton.classList.toggle("hidden", !selectedCategory);
+    archivedButton.parentElement.classList.toggle("hidden", !selectedCategory);
+  }
   const heading = document.querySelector("#businessChooser .heading h1");
   const subtitle = document.querySelector("#businessChooser .heading .muted");
 
@@ -2389,6 +2394,8 @@ function renderBusinesses() {
 }
 async function showArchivedBusinesses() {
   try {
+    const archivedButton = $("showArchivedBusinesses");
+    if (archivedButton) archivedButton.parentElement.classList.add("hidden");
     const archived = await api("/api/v1/businesses/archived");
     const list = $("businessList");
     list.innerHTML = "";
