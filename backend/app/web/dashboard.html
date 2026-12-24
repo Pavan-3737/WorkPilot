@@ -2228,6 +2228,7 @@ async function loadBusinesses() {
           businesses = await api("/api/v1/businesses/");
           window.__workpilotCreateAnotherBusiness = false;
           window.__workpilotPendingBusinessCategory = "";
+          window.__workpilotSelectedBusinessCategory = "";
           $("businessSetup").classList.add("hidden");
           const newBusiness = businesses.find(item =>
             createdBusiness && item.id === createdBusiness.id
