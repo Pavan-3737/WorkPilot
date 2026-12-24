@@ -1132,6 +1132,13 @@ async function loadRequests() {
       }
 
       host.appendChild(card);
+
+      if (sharedRequestId && request.id === sharedRequestId && !sharedRequestFocused) {
+        sharedRequestFocused = true;
+        card.style.outline = "3px solid #7c83ff";
+        card.style.background = "#f0f2ff";
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
 
     if (!appointments.length) {
@@ -1310,7 +1317,10 @@ $("refreshBtn").onclick = loadRequests;
 })();
 
 // Automatically open the business supplied in a shared customer link.
-const sharedBusinessSlug = new URLSearchParams(window.location.search).get("business");
+const sharedParams = new URLSearchParams(window.location.search);
+const sharedBusinessSlug = sharedParams.get("business");
+const sharedRequestId = sharedParams.get("request");
+let sharedRequestFocused = false;
 if (sharedBusinessSlug) {
   $("businessMessage").textContent = "Opening your business...";
   selectPublicBusiness({slug: sharedBusinessSlug});
