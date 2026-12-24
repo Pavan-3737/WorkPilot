@@ -1667,7 +1667,7 @@ textarea:focus-visible {
 }
 
 #app.chooser-mode .wp-business-category::before {
-  content:"\01F3EC";
+  content:"\\01F3EC";
   display:grid;
   place-items:center;
   width:61px;
@@ -1690,25 +1690,25 @@ textarea:focus-visible {
   --category-tint:#ddf6ef;
   background:linear-gradient(145deg,#fff 0%,#effbf7 100%) !important;
 }
-#app.chooser-mode .wp-business-category:nth-child(2)::before { content:"\01F4C5"; }
+#app.chooser-mode .wp-business-category:nth-child(2)::before { content:"\\01F4C5"; }
 #app.chooser-mode .wp-business-category:nth-child(3) {
   --category-accent:#c77732;
   --category-tint:#fff0df;
   background:linear-gradient(145deg,#fff 0%,#fff7ed 100%) !important;
 }
-#app.chooser-mode .wp-business-category:nth-child(3)::before { content:"\01F6E0\0FE0F"; }
+#app.chooser-mode .wp-business-category:nth-child(3)::before { content:"\\01F6E0\\0FE0F"; }
 #app.chooser-mode .wp-business-category:nth-child(4) {
   --category-accent:#ce5877;
   --category-tint:#ffe8ef;
   background:linear-gradient(145deg,#fff 0%,#fff2f5 100%) !important;
 }
-#app.chooser-mode .wp-business-category:nth-child(4)::before { content:"\01F6D2"; }
+#app.chooser-mode .wp-business-category:nth-child(4)::before { content:"\\01F6D2"; }
 #app.chooser-mode .wp-business-category:nth-child(5) {
   --category-accent:#8662c4;
   --category-tint:#f0e9ff;
   background:linear-gradient(145deg,#fff 0%,#f8f3ff 100%) !important;
 }
-#app.chooser-mode .wp-business-category:nth-child(5)::before { content:"\01F4BC"; }
+#app.chooser-mode .wp-business-category:nth-child(5)::before { content:"\\01F4BC"; }
 
 #app.chooser-mode .wp-business-category:hover {
   transform:translateY(-6px);
@@ -2277,7 +2277,7 @@ function renderBusinesses() {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "secondary";
-  back.textContent = "? Back to Categories";
+  back.textContent = "\u2190 Back to Categories";
   back.style.marginBottom = "18px";
   back.addEventListener("click", () => {
     window.__workpilotSelectedBusinessCategory = "";
@@ -4701,6 +4701,186 @@ a{color:#4f5bd5}
   }
 }
 /* END WORKPILOT_WORKSPACE_PREMIUM_V2 */
+
+
+
+/* WORKPILOT_CATEGORY_LISTING_PREMIUM_V1 */
+#app.chooser-mode #businessList:has(.wp-category-businesses) {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  gap:22px !important;
+  align-items:start;
+}
+#app.chooser-mode #businessList > button.secondary {
+  justify-self:start;
+  margin:0 !important;
+  padding:11px 17px;
+  border:1px solid #e2e7f4;
+  border-radius:12px;
+  background:linear-gradient(110deg,#fff,#f4f6ff);
+  color:#5364bd;
+  font-size:13px;
+  font-weight:750;
+  box-shadow:0 4px 13px rgba(45,60,110,.045);
+  transition:all .2s ease;
+}
+#app.chooser-mode #businessList > button.secondary:hover {
+  transform:translateX(-3px);
+  border-color:#bdc9f2;
+  background:#eef1ff;
+}
+#app.chooser-mode .wp-category-businesses {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+#app.chooser-mode .wp-category-businesses .business-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  min-height:205px;
+  padding:25px !important;
+  overflow:hidden;
+  border:1px solid #e5eaf5 !important;
+  border-radius:20px !important;
+  background:linear-gradient(145deg,#fff 0%,#f8f9ff 100%) !important;
+  box-shadow:0 8px 23px rgba(42,57,100,.055) !important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+#app.chooser-mode .wp-category-businesses .business-card::before {
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:4px;
+  background:linear-gradient(90deg,#6878df,#9b8ce8,#78cfc0);
+}
+#app.chooser-mode .wp-category-businesses .business-card::after {
+  content:"\\01F3EA";
+  display:grid;
+  place-items:center;
+  width:45px;
+  height:45px;
+  margin-bottom:15px;
+  border:1px solid #e8eaff;
+  border-radius:14px;
+  background:#f0f2ff;
+  font-size:21px;
+}
+#app.chooser-mode .wp-category-businesses .business-card:nth-child(2n)::after {
+  content:"\\01F4BC";
+  background:#f5efff;
+  border-color:#eee4ff;
+}
+#app.chooser-mode .wp-category-businesses .business-card h3 {
+  margin:0 0 7px;
+  color:#273653;
+  font-size:19px;
+  font-weight:820;
+  letter-spacing:-.45px;
+  overflow-wrap:anywhere;
+}
+#app.chooser-mode .wp-category-businesses .business-card p {
+  margin:0 0 15px;
+  color:#7c879e;
+  font-size:12px;
+  line-height:1.6;
+}
+#app.chooser-mode .wp-category-businesses .business-card .status {
+  margin-bottom:18px;
+  padding:7px 11px;
+  border:1px solid #d9f1e6;
+  border-radius:999px;
+  background:#edfaf3;
+  color:#25845d;
+  font-size:11px;
+  font-weight:800;
+}
+#app.chooser-mode .wp-category-businesses .business-card .status:not(:empty) {
+  letter-spacing:.15px;
+}
+#app.chooser-mode .wp-category-businesses .business-card button {
+  min-height:40px;
+  margin-top:auto;
+  padding:10px 16px;
+  border-radius:11px;
+  font-size:12px;
+  font-weight:750;
+}
+#app.chooser-mode .wp-category-businesses .business-card button.primary {
+  box-shadow:0 5px 13px rgba(82,103,223,.16);
+}
+#app.chooser-mode .wp-category-businesses .business-card button.secondary {
+  margin-top:9px;
+  border:1px solid #e4e8f2;
+  background:#f8f9fc;
+  color:#65718a;
+}
+#app.chooser-mode .wp-category-businesses .business-card button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+}
+#app.chooser-mode .wp-category-empty {
+  grid-column:1/-1;
+  padding:35px !important;
+  border:1px dashed #cfd8ef !important;
+  border-radius:20px !important;
+  background:linear-gradient(135deg,#f8f9ff,#f1f8ff) !important;
+  text-align:center;
+}
+#app.chooser-mode .wp-category-empty strong {
+  display:block;
+  margin-bottom:8px;
+  color:#344365;
+  font-size:17px;
+}
+#app.chooser-mode .wp-category-empty p {
+  margin:0;
+  color:#7b879e;
+  font-size:13px;
+}
+#app.chooser-mode #businessList > .wp-category-add {
+  justify-self:start;
+  min-height:47px;
+  padding:13px 20px;
+  border:1px dashed #9ba9e8;
+  border-radius:13px;
+  background:linear-gradient(110deg,#edf0ff,#eef9ff);
+  color:#5364c4;
+  font-size:13px;
+  font-weight:800;
+  box-shadow:0 5px 15px rgba(75,91,180,.06);
+  transition:all .2s ease;
+}
+#app.chooser-mode #businessList > .wp-category-add:hover {
+  transform:translateY(-2px);
+  border-color:#7183dc;
+  box-shadow:0 9px 20px rgba(75,91,180,.12);
+}
+@media(max-width:760px) {
+  #app.chooser-mode .wp-category-businesses {
+    grid-template-columns:1fr;
+    gap:14px;
+  }
+  #app.chooser-mode .wp-category-businesses .business-card {
+    min-height:190px;
+    padding:21px !important;
+  }
+  #app.chooser-mode .wp-category-empty {
+    padding:25px 18px !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #app.chooser-mode .wp-category-businesses .business-card,
+  #app.chooser-mode #businessList > button {
+    transition:none !important;
+  }
+}
+/* END WORKPILOT_CATEGORY_LISTING_PREMIUM_V1 */
 
 </style></head><body>
 <h1>Business Profile Report</h1>
