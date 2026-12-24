@@ -2233,7 +2233,7 @@ async function loadBusinesses() {
             createdBusiness && item.id === createdBusiness.id
           ) || businesses.find(item => item.slug === slugInput.value.trim());
           if (newBusiness) {
-            selectBusiness(newBusiness);
+            showBusinessChooser();
           } else {
             renderBusinesses();
             showBusinessChooser();
