@@ -2230,15 +2230,8 @@ async function loadBusinesses() {
           window.__workpilotPendingBusinessCategory = "";
           window.__workpilotSelectedBusinessCategory = "";
           $("businessSetup").classList.add("hidden");
-          const newBusiness = businesses.find(item =>
-            createdBusiness && item.id === createdBusiness.id
-          ) || businesses.find(item => item.slug === slugInput.value.trim());
-          if (newBusiness) {
-            showBusinessChooser();
-          } else {
-            renderBusinesses();
-            showBusinessChooser();
-          }
+          renderBusinesses();
+          showBusinessChooser();
         } catch (err) {
           error.textContent = err.message || "Could not create your business. Please try again.";
           button.disabled = false;
