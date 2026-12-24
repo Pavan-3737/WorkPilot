@@ -1874,6 +1874,38 @@ textarea:focus-visible {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%237C3AED' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='16' width='34' height='25' rx='4'/%3E%3Cpath d='M17 16v-5h14v5M7 26h34M20 26v4h8v-4'/%3E%3C/svg%3E") !important;
 }
 /* END WORKPILOT_CATEGORY_SVG_ICONS_V1 */
+
+/* WORKPILOT_CATEGORY_TOOLBAR_V1 */
+#app.chooser-mode .wp-category-toolbar {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+#app.chooser-mode .wp-category-toolbar > button {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+#app.chooser-mode .wp-category-businesses {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  #app.chooser-mode .wp-category-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  #app.chooser-mode .wp-category-toolbar > button {
+    max-width: 100%;
+  }
+}
+/* END WORKPILOT_CATEGORY_TOOLBAR_V1 */
+
 </style>
 
 
@@ -2303,16 +2335,18 @@ function renderBusinesses() {
   if (heading) heading.textContent = category.name;
   if (subtitle) subtitle.textContent = category.description;
 
+  const toolbar = document.createElement("div");
+  toolbar.className = "wp-category-toolbar";
+
   const back = document.createElement("button");
   back.type = "button";
   back.className = "secondary";
   back.textContent = "\u2190 Back to Categories";
-  back.style.marginBottom = "18px";
   back.addEventListener("click", () => {
     window.__workpilotSelectedBusinessCategory = "";
     renderBusinesses();
   });
-  list.appendChild(back);
+  toolbar.appendChild(back);
 
   const items = businesses.filter(
     business => getBusinessCategory(business.business_type) === category.name
@@ -2378,8 +2412,6 @@ function renderBusinesses() {
     cards.appendChild(card);
   });
 
-  list.appendChild(cards);
-
   const addButton = document.createElement("button");
   addButton.type = "button";
   addButton.className = "wp-category-add";
@@ -2390,7 +2422,8 @@ function renderBusinesses() {
     loadBusinesses();
   });
 
-  list.appendChild(addButton);
+  toolbar.appendChild(addButton);
+  list.append(toolbar, cards);
 }
 async function showArchivedBusinesses() {
   try {
