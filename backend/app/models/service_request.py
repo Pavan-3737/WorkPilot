@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, func
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -11,6 +11,9 @@ from backend.app.db.session import Base
 
 class ServiceRequest(Base):
     __tablename__ = "service_requests"
+    __table_args__ = (
+        UniqueConstraint("business_id", "external_reference", name="uq_service_requests_business_external_reference"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
@@ -23,6 +26,11 @@ class ServiceRequest(Base):
         ForeignKey("businesses.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
+    )
+
+    external_reference: Mapped[str | None] = mapped_column(
+        String(120),
+        nullable=True,
     )
 
     customer_id: Mapped[uuid.UUID | None] = mapped_column(

@@ -22,3 +22,6 @@ __all__ = [
 from backend.app.models.password_reset_token import PasswordResetToken
 from backend.app.models.customer_session_token import CustomerSessionToken
 from backend.app.models.product import Product
+from backend.app.models.fetch_agent_connection import FetchAgentConnection
+
+__all__.append("FetchAgentConnection")

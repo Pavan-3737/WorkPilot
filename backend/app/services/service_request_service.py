@@ -1,6 +1,7 @@
 ﻿import uuid
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.app.models.customer import Customer
@@ -191,3 +192,51 @@ def update_service_request(
     db.refresh(service_request)
 
     return service_request
+
+
+
+def create_fetch_service_request(
+    db: Session,
+    business_id: uuid.UUID,
+    request_data: ServiceRequestCreate,
+    external_reference: str,
+) -> ServiceRequest:
+    existing = db.scalar(
+        select(ServiceRequest).where(
+            ServiceRequest.business_id == business_id,
+            ServiceRequest.external_reference == external_reference,
+        )
+    )
+    if existing is not None:
+        return existing
+
+    data = request_data.model_dump()
+    validate_request_references(
+        db,
+        business_id,
+        data["customer_id"],
+        data["service_id"],
+    )
+
+    service_request = ServiceRequest(
+        business_id=business_id,
+        external_reference=external_reference,
+        **data,
+    )
+    db.add(service_request)
+
+    try:
+        db.commit()
+        db.refresh(service_request)
+        return service_request
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(
+            select(ServiceRequest).where(
+                ServiceRequest.business_id == business_id,
+                ServiceRequest.external_reference == external_reference,
+            )
+        )
+        if existing is not None:
+            return existing
+        raise

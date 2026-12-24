@@ -59,7 +59,7 @@ def create_request(
         return create_service_request(db, business_id, request_data)
     except InvalidRequestReference as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 
@@ -102,7 +102,7 @@ def update_request(
         ) from exc
     except InvalidRequestReference as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
     except InvalidRequestStatusTransition as exc:
@@ -159,7 +159,7 @@ def customer_create_request(
         )
     except InvalidRequestReference as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=str(exc),
         ) from exc
 

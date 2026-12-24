@@ -10,10 +10,12 @@ import re
 import secrets
 import sys
 import threading
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+
+import httpx
 
 # The starter runs from fetch-agent/, while the existing application package is
 # in its parent directory. Keep both project areas intact and import WorkPilot
@@ -347,6 +349,185 @@ def _resolve_alternative_selection(
     return None
 
 
+
+def _submit_pending_confirmation_to_v3(
+    request_ref: str,
+    pending_confirmation: dict[str, Any],
+) -> dict[str, Any]:
+    """Submit a customer-confirmed repair request to the connected V3 business."""
+    base_url = os.getenv("WORKPILOT_API_BASE_URL", "").strip().rstrip("/")
+    token = os.getenv("WORKPILOT_AGENT_TOKEN", "").strip()
+    if not base_url or not token:
+        return {"status": "not_configured"}
+
+    request = pending_confirmation.get("request") or {}
+    service = str(request.get("service") or "").strip()
+    title = _SERVICE_NAMES.get(
+        service, service.replace("_", " ").title()
+    ).strip()
+    if len(title) < 3:
+        title = "Repair service"
+
+    details = [
+        ("Issue", request.get("issue")),
+        ("Location", request.get("location")),
+        ("Customer preferred time", request.get("preferred_time")),
+    ]
+    description = "\n".join(
+        f"{label}: {str(value).strip()}"
+        for label, value in details
+        if value and str(value).strip()
+    )[:5000]
+
+    try:
+        response = httpx.post(
+            f"{base_url}/api/v1/fetch-agent/repair-requests",
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "external_reference": request_ref,
+                "title": title,
+                "description": description or None,
+            },
+            timeout=httpx.Timeout(3.0),
+        )
+        response.raise_for_status()
+        data = response.json()
+        if (
+            not isinstance(data, dict)
+            or not data.get("id")
+            or data.get("status") != "pending"
+        ):
+            return {"status": "failed", "reason": "invalid_response"}
+        return {
+            "status": "submitted",
+            "request_id": str(data["id"]),
+            "v3_status": data["status"],
+        }
+    except httpx.TimeoutException:
+        return {"status": "failed", "reason": "timeout"}
+    except httpx.HTTPStatusError as exc:
+        LOGGER.warning(
+            "event=v3_submission_failed request_ref=%s http_status=%s",
+            request_ref,
+            exc.response.status_code,
+        )
+        return {"status": "failed", "reason": "http_error"}
+    except (httpx.RequestError, ValueError, TypeError):
+        LOGGER.warning(
+            "event=v3_submission_failed request_ref=%s reason=connection_or_response_error",
+            request_ref,
+        )
+        return {"status": "failed", "reason": "connection_or_response_error"}
+
+
+def _claim_v3_submission(
+    session_id: str,
+    request_ref: str,
+) -> dict[str, Any]:
+    """Atomically reserve one V3 submission with abandoned-claim recovery."""
+    store = _confirmation_store()
+    now = datetime.now(timezone.utc)
+    attempt_id = secrets.token_urlsafe(18)
+
+    def claim(current: dict[str, Any]) -> TransitionDecision:
+        if current.get("status") != "pending_business_confirmation":
+            return TransitionDecision(None, value={"status": "state_changed"})
+
+        pending = current.get("pending_confirmation")
+        if not isinstance(pending, dict):
+            return TransitionDecision(None, value={"status": "state_changed"})
+
+        status = pending.get("v3_submission_status")
+        if status == "submitted":
+            return TransitionDecision(None, value={"status": "submitted"})
+
+        if status == "submitting":
+            try:
+                started = datetime.fromisoformat(
+                    pending.get("v3_submission_started_at", "")
+                )
+                if started.tzinfo is None:
+                    started = started.replace(tzinfo=timezone.utc)
+                age = (now - started).total_seconds()
+            except (TypeError, ValueError):
+                age = 30
+
+            if 0 <= age < 30:
+                return TransitionDecision(None, value={"status": "in_progress"})
+
+        updated_pending = {
+            **pending,
+            "v3_submission_status": "submitting",
+            "v3_submission_attempt_id": attempt_id,
+            "v3_submission_started_at": now.isoformat(),
+        }
+        return TransitionDecision(
+            {**current, "pending_confirmation": updated_pending},
+            value={"status": "claimed", "attempt_id": attempt_id},
+        )
+
+    try:
+        result = store.transition(session_id, request_ref, claim)
+        return result.value or {"status": "state_changed"}
+    except (ConfirmationNotFoundError, ConfirmationConflictError):
+        return {"status": "state_changed"}
+
+
+def _record_v3_submission_result(
+    session_id: str,
+    request_ref: str,
+    result: dict[str, Any],
+    attempt_id: str,
+) -> dict[str, Any]:
+    """Persist an outcome only while this attempt owns the claim."""
+    store = _confirmation_store()
+
+    def record(current: dict[str, Any]) -> TransitionDecision:
+        if current.get("status") != "pending_business_confirmation":
+            return TransitionDecision(None, value={"status": "state_changed"})
+
+        pending = current.get("pending_confirmation")
+        if not isinstance(pending, dict):
+            return TransitionDecision(None, value={"status": "state_changed"})
+
+        if pending.get("v3_submission_status") == "submitted":
+            return TransitionDecision(None, value={"status": "submitted"})
+
+        if pending.get("v3_submission_attempt_id") != attempt_id:
+            return TransitionDecision(None, value={"status": "claim_lost"})
+
+        updated_pending = {
+            **pending,
+            "v3_submission_status": result["status"],
+        }
+        updated_pending.pop("v3_submission_attempt_id", None)
+        updated_pending.pop("v3_submission_started_at", None)
+
+        if result["status"] == "submitted":
+            updated_pending["v3_request_id"] = result["request_id"]
+            updated_pending["v3_status"] = result["v3_status"]
+            updated_pending.pop("v3_error", None)
+        else:
+            updated_pending["v3_error"] = result.get("reason", "unknown")
+            updated_pending.pop("v3_request_id", None)
+            updated_pending.pop("v3_status", None)
+
+        return TransitionDecision(
+            {**current, "pending_confirmation": updated_pending},
+            value={"status": result["status"]},
+        )
+
+    try:
+        transition = store.transition(session_id, request_ref, record)
+        return transition.value or {"status": "state_changed"}
+    except (ConfirmationNotFoundError, ConfirmationConflictError):
+        LOGGER.warning(
+            "event=v3_submission_result_not_saved request_ref=%s",
+            request_ref,
+        )
+        return {"status": "state_changed"}
+
+
 def _with_reference(text: str, request_ref: str | None) -> str:
     if not request_ref:
         return text
@@ -413,7 +594,7 @@ def _handle_confirmation_reply(text: str, session_id: str | None) -> dict[str, A
             result = _handle_confirmation_reply_locked(text, session_id)
         except ConfirmationNotFoundError:
             result = _flow_result(
-                "I couldnâ€™t find an active repair request with that reference for this chat. No action has been taken.",
+                "I couldn’t find an active repair request with that reference for this chat. No action has been taken.",
                 status="request_context_not_found",
                 request_ref=request_ref,
             )
@@ -747,16 +928,9 @@ def _handle_confirmation_reply_locked(text: str, session_id: str | None) -> dict
         outcome = accepted.value["outcome"]
         if outcome == "cancelled":
             return _reply_to_unclear(state, request_ref)
-        if outcome == "already_pending":
-            return _flow_result(
-                "Your request is already recorded as pending business confirmation. No appointment has been booked, and the business has not been contacted by this simulated workflow.",
-                status="pending_business_confirmation",
-                proposal=proposal,
-                request_ref=request_ref,
-            )
         if outcome == "awaiting_time_selection":
             return _flow_result(
-                "Please choose one of the listed times first. I won’t choose an appointment time for you.",
+                "Please choose one of the listed times first. I will not choose an appointment time for you.",
                 status="awaiting_time_selection",
                 proposal=proposal,
                 request_ref=request_ref,
@@ -770,38 +944,82 @@ def _handle_confirmation_reply_locked(text: str, session_id: str | None) -> dict
             )
         if outcome == "time_unavailable":
             return _flow_result(
-                "That time is not available in the simulated schedule, so I can’t record it for confirmation. Ask for another time or cancel this request. No booking has been made.",
+                "That time is not available in the simulated schedule. Ask for another time or cancel this request. No booking has been made.",
                 status="time_unavailable",
                 proposal=proposal,
                 request_ref=request_ref,
             )
         if outcome == "time_passed":
             return _flow_result(
-                "That appointment time has passed in the simulated schedule. Ask for another available time. No business-confirmation request has been recorded, and no appointment has been booked.",
+                "That appointment time has passed in the simulated schedule. Ask for another available time. No confirmation request or appointment has been created.",
                 status="time_unavailable",
                 proposal=proposal,
                 request_ref=request_ref,
             )
         if outcome == "schedule_unavailable":
             return _schedule_unavailable_result()
-        LOGGER.info(
-            "event=confirmation_transition sender_fp=%s request_ref=%s pid=%s storage_backend=%s intent=accept prior_status=%s result_status=pending_business_confirmation booking_created=False",
-            sender_fingerprint(session_id),
-            request_ref,
-            os.getpid(),
-            type(store).__name__,
-            accepted.value["prior_status"],
-        )
-        return _flow_result(
-            _with_reference(
-                f"I’ve recorded your request for {_display_slot(proposal['availability']['requested_time'])} as pending business confirmation. This is only a pending request: I have not contacted the business, and no appointment has been booked. A real booking would require business confirmation and a booking integration.",
+        if outcome not in {"accepted", "already_pending"}:
+            return _reply_to_unclear(state, request_ref)
+
+        if outcome == "accepted":
+            LOGGER.info(
+                "event=confirmation_transition sender_fp=%s request_ref=%s pid=%s storage_backend=%s intent=accept prior_status=%s result_status=pending_business_confirmation booking_created=False",
+                sender_fingerprint(session_id),
                 request_ref,
-            ),
+                os.getpid(),
+                type(store).__name__,
+                accepted.value["prior_status"],
+            )
+
+        pending_confirmation = state.get("pending_confirmation") or {}
+        base_url = os.getenv("WORKPILOT_API_BASE_URL", "").strip()
+        token = os.getenv("WORKPILOT_AGENT_TOKEN", "").strip()
+
+        if not base_url or not token:
+            message = (
+                "Your confirmation is saved in this chat, but this Fetch agent is not connected to the business WorkPilot account yet. No WorkPilot repair request has been submitted, and no appointment has been booked."
+            )
+        else:
+            claim = _claim_v3_submission(session_id, request_ref)
+
+            if claim["status"] == "submitted":
+                message = (
+                    "Your repair request has already been sent to WorkPilot and is pending business review. No quotation has been approved and no appointment has been booked."
+                )
+            elif claim["status"] == "in_progress":
+                message = (
+                    "Your repair request is currently being sent to WorkPilot. Please wait briefly before trying again. No appointment has been booked."
+                )
+            elif claim["status"] != "claimed":
+                message = (
+                    "Your confirmation is saved, but its submission state could not be verified. Please try again shortly. No appointment has been booked."
+                )
+            else:
+                submission = _submit_pending_confirmation_to_v3(
+                    request_ref,
+                    pending_confirmation,
+                )
+                recorded = _record_v3_submission_result(
+                    session_id,
+                    request_ref,
+                    submission,
+                    claim["attempt_id"],
+                )
+
+                if recorded.get("status") == "submitted":
+                    message = (
+                        "Your repair request has been sent to WorkPilot and is now pending business review. No quotation has been approved and no appointment has been booked."
+                    )
+                else:
+                    message = (
+                        "Your confirmation is saved in this chat, but WorkPilot could not confirm receipt of the repair request. Please reply Yes with the same request reference to retry. No appointment has been booked."
+                    )
+        return _flow_result(
+            _with_reference(message, request_ref),
             status="pending_business_confirmation",
             proposal=proposal,
             request_ref=request_ref,
         )
-
     return _reply_to_unclear(state, request_ref)
 
 

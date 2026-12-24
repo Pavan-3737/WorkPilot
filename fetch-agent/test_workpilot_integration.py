@@ -216,20 +216,166 @@ class WorkPilotBridgeTests(unittest.TestCase):
         )
         return record.state if record else None
 
-    def test_acceptance_records_pending_confirmation_without_booking(self):
-        proposal = self._start_session_proposal("customer-accept")
-        result = workpilot_bridge._run_workpilot_task_sync(
-            self._reply_with_reference("Yes, I want this appointment.", proposal), session_id="customer-accept"
+    def test_acceptance_submits_pending_request_to_v3(self):
+        session_id = "customer-v3-success"
+        proposal = self._start_session_proposal(session_id)
+        response = SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {"id": "v3-request-123", "status": "pending"},
         )
 
+        with patch.dict(
+            os.environ,
+            {
+                "WORKPILOT_API_BASE_URL": "https://workpilot.example",
+                "WORKPILOT_AGENT_TOKEN": "test-token",
+            },
+        ), patch.object(
+            workpilot_bridge.httpx,
+            "post",
+            return_value=response,
+        ) as post:
+            result = workpilot_bridge._run_workpilot_task_sync(
+                self._reply_with_reference("Yes, I want this appointment.", proposal),
+                session_id=session_id,
+            )
+
         self.assertEqual(result["status"], "pending_business_confirmation")
-        self.assertIn("pending business confirmation", result["text"])
-        self.assertIn("I have not contacted the business", result["text"])
+        self.assertIn("pending business review", result["text"])
+        post.assert_called_once()
+        args, kwargs = post.call_args
+        self.assertEqual(
+            args[0],
+            "https://workpilot.example/api/v1/fetch-agent/repair-requests",
+        )
+        self.assertEqual(kwargs["headers"]["Authorization"], "Bearer test-token")
+        self.assertEqual(
+            kwargs["json"]["external_reference"],
+            proposal["request_ref"],
+        )
+
+        state = self._session_state(session_id, proposal)
+        self.assertEqual(state["pending_confirmation"]["v3_submission_status"], "submitted")
+        self.assertEqual(state["pending_confirmation"]["v3_request_id"], "v3-request-123")
+        self.assertEqual(state["pending_confirmation"]["v3_status"], "pending")
+        self.assertFalse(state["pending_confirmation"]["booking_created"])
+
+    def test_v3_submission_failure_remains_retryable(self):
+        session_id = "customer-v3-retry"
+        proposal = self._start_session_proposal(session_id)
+
+        with patch.dict(
+            os.environ,
+            {
+                "WORKPILOT_API_BASE_URL": "https://workpilot.example",
+                "WORKPILOT_AGENT_TOKEN": "test-token",
+            },
+        ), patch.object(
+            workpilot_bridge.httpx,
+            "post",
+            side_effect=workpilot_bridge.httpx.ConnectError("offline"),
+        ) as post:
+            result = workpilot_bridge._run_workpilot_task_sync(
+                self._reply_with_reference("Yes, I want this appointment.", proposal),
+                session_id=session_id,
+            )
+
+        self.assertEqual(result["status"], "pending_business_confirmation")
+        self.assertIn("reply Yes", result["text"])
+        post.assert_called_once()
+
+        state = self._session_state(session_id, proposal)
+        self.assertEqual(state["pending_confirmation"]["v3_submission_status"], "failed")
+        self.assertFalse(state["pending_confirmation"]["booking_created"])
+
+    def test_v3_retry_reuses_reference_and_does_not_resubmit_after_success(self):
+        session_id = "customer-v3-idempotent-retry"
+        proposal = self._start_session_proposal(session_id)
+        response = SimpleNamespace(
+            raise_for_status=lambda: None,
+            json=lambda: {"id": "v3-request-retried", "status": "pending"},
+        )
+
+        with patch.dict(
+            os.environ,
+            {
+                "WORKPILOT_API_BASE_URL": "https://workpilot.example",
+                "WORKPILOT_AGENT_TOKEN": "test-token",
+            },
+        ), patch.object(
+            workpilot_bridge.httpx,
+            "post",
+            side_effect=[
+                workpilot_bridge.httpx.ConnectError("offline"),
+                response,
+            ],
+        ) as post:
+            first = workpilot_bridge._run_workpilot_task_sync(
+                self._reply_with_reference("Yes, I want this appointment.", proposal),
+                session_id=session_id,
+            )
+            second = workpilot_bridge._run_workpilot_task_sync(
+                self._reply_with_reference("Yes, I want this appointment.", proposal),
+                session_id=session_id,
+            )
+            third = workpilot_bridge._run_workpilot_task_sync(
+                self._reply_with_reference("Yes, I want this appointment.", proposal),
+                session_id=session_id,
+            )
+
+        self.assertIn("reply Yes", first["text"])
+        self.assertIn("pending business review", second["text"])
+        self.assertEqual(second["status"], "pending_business_confirmation")
+        self.assertEqual(third["status"], "pending_business_confirmation")
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual(
+            post.call_args_list[0].kwargs["json"]["external_reference"],
+            proposal["request_ref"],
+        )
+        self.assertEqual(
+            post.call_args_list[1].kwargs["json"]["external_reference"],
+            proposal["request_ref"],
+        )
+
+        state = self._session_state(session_id, proposal)
+        self.assertEqual(state["pending_confirmation"]["v3_submission_status"], "submitted")
+        self.assertEqual(state["pending_confirmation"]["v3_request_id"], "v3-request-retried")
+        self.assertFalse(state["pending_confirmation"]["booking_created"])
+    def test_acceptance_records_pending_confirmation_without_booking(self):
+        proposal = self._start_session_proposal("customer-accept")
+        reply = self._reply_with_reference("Yes, I want this appointment.", proposal)
+
+        with patch.dict(
+            os.environ,
+            {"WORKPILOT_API_BASE_URL": "", "WORKPILOT_AGENT_TOKEN": ""},
+        ):
+            result = workpilot_bridge._run_workpilot_task_sync(
+                reply,
+                session_id="customer-accept",
+            )
+            retry = workpilot_bridge._run_workpilot_task_sync(
+                reply,
+                session_id="customer-accept",
+            )
+
+        self.assertEqual(result["status"], "pending_business_confirmation")
+        self.assertIn("confirmation is saved in this chat", result["text"])
+        self.assertIn("not connected to the business WorkPilot account", result["text"])
+        self.assertIn("No WorkPilot repair request has been submitted", result["text"])
         self.assertIn("no appointment has been booked", result["text"])
+        self.assertIn("not connected to the business WorkPilot account", retry["text"])
+
         state = self._session_state("customer-accept", proposal)
         self.assertEqual(state["status"], "pending_business_confirmation")
         self.assertFalse(state["pending_confirmation"]["booking_created"])
-
+        self.assertNotEqual(
+            state["pending_confirmation"].get("v3_submission_status"),
+            "submitting",
+        )
+        self.assertNotIn(
+            "v3_submission_attempt_id",
+            state["pending_confirmation"],
+        )
     def test_exact_live_acceptance_message_records_pending_confirmation(self):
         session_id = "customer-live-acceptance"
         proposal = self._start_session_proposal(session_id)

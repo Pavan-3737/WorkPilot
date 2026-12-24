@@ -14,6 +14,7 @@ from backend.app.api.customers import router as customers_router
 from backend.app.api.service_requests import customer_router as customer_service_requests_router, router as service_requests_router
 from backend.app.api.analytics import router as analytics_router
 from backend.app.api.help_chat import router as help_chat_router
+from backend.app.api.fetch_agent import router as fetch_agent_router
 
 
 settings = get_settings()
@@ -35,6 +36,7 @@ app.include_router(service_requests_router)
 app.include_router(customer_service_requests_router)
 app.include_router(analytics_router)
 app.include_router(help_chat_router)
+app.include_router(fetch_agent_router)
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)
