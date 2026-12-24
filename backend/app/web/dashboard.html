@@ -2525,16 +2525,14 @@ async function showArchivedBusinesses() {
 }
 
 function showBusinessChooser() {
-  const heading = document.querySelector("#businessChooser .heading h1");
-  const subtitle = document.querySelector("#businessChooser .heading .muted");
-  if (heading) heading.textContent = "Select your business";
-  if (subtitle) subtitle.textContent = "Choose a business workspace to continue.";
+  window.__workpilotSelectedBusinessCategory = "";
   $("app").classList.add("chooser-mode");
   $("businessSidebar").classList.add("hidden");
   $("dashboardPage").classList.add("hidden");
   $("businessSetup").classList.add("hidden");
   $("businessChooser").classList.remove("hidden");
   $("businessError").textContent = "";
+  renderBusinesses();
 }
 
 
