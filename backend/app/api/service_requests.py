@@ -1,7 +1,9 @@
 import uuid
+import html
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from backend.app.core.business_permissions import require_business_permission
@@ -10,12 +12,16 @@ from backend.app.db.session import get_db
 from backend.app.models.business import Business
 from backend.app.models.customer import Customer
 from backend.app.models.service_request import ServiceRequest
+from backend.app.models.user import User
+from backend.app.models.quotation_followup import QuotationFollowup
+from backend.app.schemas.quotation_followup import QuotationFollowupResponse
 from backend.app.schemas.service_request import (
     CustomerRequestDecision,
     ServiceRequestCreate,
     ServiceRequestResponse,
     ServiceRequestUpdate,
 )
+from backend.app.services.email_service import EmailDeliveryError, send_email
 from backend.app.services.service_request_service import (
     InvalidRequestReference,
     InvalidRequestStatusTransition,
@@ -254,3 +260,231 @@ def customer_decide_quote(
     db.commit()
     db.refresh(request)
     return request
+
+
+def _get_followup_request(db, business_id, request_id):
+    request = db.scalar(
+        select(ServiceRequest).where(
+            ServiceRequest.id == request_id,
+            ServiceRequest.business_id == business_id,
+        )
+    )
+    if request is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Service request not found.",
+        )
+    if request.status != "quoted":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Follow-ups are only available for active quotations.",
+        )
+    return request
+
+
+def _get_verified_followup_customer(db, request):
+    if request.customer_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The request has no linked customer account.",
+        )
+
+    customer = db.get(Customer, request.customer_id)
+    if customer is None or not customer.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The linked customer is unavailable.",
+        )
+
+    if customer.business_id != request.business_id or customer.user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The request has no verified linked customer account.",
+        )
+
+    user = db.get(User, customer.user_id)
+    if user is None or not user.is_active or not user.is_verified or not user.email:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The linked customer account must be active and verified.",
+        )
+
+    return customer, user
+
+
+@router.post(
+    "/{request_id}/followups",
+    response_model=QuotationFollowupResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_quotation_followup(
+    business_id: uuid.UUID,
+    request_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    membership=Depends(require_business_permission("manage_requests")),
+):
+    request = _get_followup_request(db, business_id, request_id)
+    customer, user = _get_verified_followup_customer(db, request)
+
+    amount = (
+        f"{request.quote_currency} {request.quoted_amount:.2f}"
+        if request.quoted_amount is not None
+        else "the quotation"
+    )
+    notes = html.escape(request.quote_notes or "")
+    safe_title = html.escape(request.title)
+
+    body = (
+        f"<p>Hello {html.escape(customer.full_name)},</p>"
+        f"<p>We are following up on the quotation for "
+        f"<strong>{safe_title}</strong>.</p>"
+        f"<p>Quoted amount: <strong>{html.escape(amount)}</strong></p>"
+        f"{f'<p>{notes}</p>' if notes else ''}"
+        "<p>Please let us know if you have any questions or would like "
+        "to proceed.</p>"
+        "<p>Thank you.</p>"
+    )
+
+    followup = QuotationFollowup(
+        business_id=business_id,
+        service_request_id=request.id,
+        recipient_email=user.email,
+        subject="Following up on your quotation",
+        html_body=body,
+        status="draft",
+    )
+    db.add(followup)
+    db.commit()
+    db.refresh(followup)
+    return followup
+
+
+@router.get(
+    "/{request_id}/followups",
+    response_model=list[QuotationFollowupResponse],
+)
+def list_quotation_followups(
+    business_id: uuid.UUID,
+    request_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    membership=Depends(require_business_permission("view_business")),
+):
+    request = db.scalar(
+        select(ServiceRequest).where(
+            ServiceRequest.id == request_id,
+            ServiceRequest.business_id == business_id,
+        )
+    )
+    if request is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Service request not found.",
+        )
+
+    return list(
+        db.scalars(
+            select(QuotationFollowup)
+            .where(
+                QuotationFollowup.business_id == business_id,
+                QuotationFollowup.service_request_id == request_id,
+            )
+            .order_by(QuotationFollowup.created_at.desc())
+        ).all()
+    )
+
+
+@router.post(
+    "/{request_id}/followups/{followup_id}/send",
+    response_model=QuotationFollowupResponse,
+)
+def approve_and_send_quotation_followup(
+    business_id: uuid.UUID,
+    request_id: uuid.UUID,
+    followup_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    membership=Depends(require_business_permission("manage_requests")),
+    current_user=Depends(get_current_user),
+):
+    if membership.role != "owner":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the business owner can approve and send follow-ups.",
+        )
+
+    request = _get_followup_request(db, business_id, request_id)
+    customer, user = _get_verified_followup_customer(db, request)
+
+    followup = db.scalar(
+        select(QuotationFollowup).where(
+            QuotationFollowup.id == followup_id,
+            QuotationFollowup.business_id == business_id,
+            QuotationFollowup.service_request_id == request_id,
+        )
+    )
+    if followup is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Quotation follow-up not found.",
+        )
+
+    if followup.status != "draft":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only an unsent draft can be approved and sent.",
+        )
+
+    if followup.recipient_email != user.email:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="The customer's verified email has changed. Create a new draft.",
+        )
+
+    now = datetime.now(timezone.utc)
+    claim = db.execute(
+        update(QuotationFollowup)
+        .where(
+            QuotationFollowup.id == followup_id,
+            QuotationFollowup.status == "draft",
+        )
+        .values(
+            status="sending",
+            approved_by=current_user.id,
+            approved_at=now,
+            error_message=None,
+        )
+    )
+    if claim.rowcount != 1:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This follow-up has already been claimed for sending.",
+        )
+
+    db.commit()
+
+    try:
+        result = send_email(
+            to=user.email,
+            subject=followup.subject,
+            html=followup.html_body,
+        )
+    except EmailDeliveryError as exc:
+        failed = db.get(QuotationFollowup, followup_id)
+        failed.status = "failed"
+        failed.error_message = "Email delivery failed."
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Email delivery failed. This follow-up will not be retried automatically.",
+        ) from exc
+
+    sent = db.get(QuotationFollowup, followup_id)
+    sent.status = "sent"
+    sent.sent_at = datetime.now(timezone.utc)
+    sent.provider_message_id = (
+        result.get("id") if isinstance(result, dict) else None
+    )
+    sent.error_message = None
+    db.commit()
+    db.refresh(sent)
+    return sent

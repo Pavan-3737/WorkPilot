@@ -2794,6 +2794,7 @@ function renderServiceRequests(loading = false, error = "") {
     } else if (item.status === "quoted") {
       addAction("Decline", () => updateRequestStatus(item, "declined"));
       addAction("Cancel", () => updateRequestStatus(item, "cancelled"));
+      renderQuotationFollowups(item, card);
     } else if (item.status === "accepted") {
       addAction("Schedule appointment", async () => {
         const startAt = prompt("Appointment date and time (YYYY-MM-DDTHH:MM):");
@@ -2843,6 +2844,101 @@ function renderServiceRequests(loading = false, error = "") {
   root.appendChild(list);
 }
 
+
+// WORKPILOT_QUOTATION_FOLLOWUPS_V1
+async function renderQuotationFollowups(item, card) {
+  const businessId = encodeURIComponent(selectedBusiness.id);
+  const requestId = encodeURIComponent(item.id);
+  const role = selectedBusiness.membership_role;
+  const canManage = ["owner", "manager"].includes(role);
+  const canSend = role === "owner";
+
+  const panel = requestElement("section", "request-quote");
+  panel.appendChild(requestElement("strong", "", "Quotation follow-ups"));
+  const history = requestElement("div", "request-meta", "Loading follow-up history...");
+  panel.appendChild(history);
+
+  const controls = requestElement("div", "request-actions");
+
+  if (canManage) {
+    const createButton = requestElement("button", "", "Create follow-up draft");
+    createButton.type = "button";
+    createButton.addEventListener("click", async () => {
+      createButton.disabled = true;
+      try {
+        await api(`/api/v1/businesses/${businessId}/requests/${requestId}/followups`, {
+          method: "POST"
+        });
+        await loadHistory();
+      } catch (error) {
+        alert("Could not create follow-up draft: " + error.message);
+      } finally {
+        createButton.disabled = false;
+      }
+    });
+    controls.appendChild(createButton);
+  }
+
+  panel.appendChild(controls);
+  card.appendChild(panel);
+
+  async function loadHistory() {
+    history.textContent = "Loading follow-up history...";
+    try {
+      const entries = await api(
+        `/api/v1/businesses/${businessId}/requests/${requestId}/followups`
+      );
+      history.replaceChildren();
+
+      if (!entries.length) {
+        history.textContent = "No follow-ups created yet.";
+        return;
+      }
+
+      entries.forEach(entry => {
+        const row = requestElement("div", "request-message");
+        row.appendChild(requestElement("strong", "", "Status: " + entry.status));
+        row.appendChild(requestElement("div", "request-meta", "Recipient: " + entry.recipient_email));
+        row.appendChild(requestElement("div", "request-meta", "Subject: " + entry.subject));
+
+        if (entry.sent_at) {
+          row.appendChild(requestElement("div", "request-meta", "Sent: " + requestDate(entry.sent_at)));
+        }
+
+        if (entry.error_message) {
+          row.appendChild(requestElement("div", "request-meta", entry.error_message));
+        }
+
+        if (canSend && entry.status === "draft") {
+          const send = requestElement("button", "", "Approve and send");
+          send.type = "button";
+          send.addEventListener("click", async () => {
+            if (!confirm("Send this quotation follow-up to " + entry.recipient_email + "?")) return;
+            send.disabled = true;
+            try {
+              await api(
+                `/api/v1/businesses/${businessId}/requests/${requestId}/followups/${encodeURIComponent(entry.id)}/send`,
+                { method: "POST" }
+              );
+              alert("Quotation follow-up sent successfully.");
+              await loadHistory();
+            } catch (error) {
+              alert("Could not send follow-up: " + error.message);
+              await loadHistory();
+            }
+          });
+          row.appendChild(send);
+        }
+
+        history.appendChild(row);
+      });
+    } catch (error) {
+      history.textContent = "Could not load follow-up history: " + error.message;
+    }
+  }
+
+  await loadHistory();
+}
 
 // WORKPILOT_CREATE_REQUEST_V1
 function createRequestForm() {

@@ -25,3 +25,6 @@ from backend.app.models.product import Product
 from backend.app.models.fetch_agent_connection import FetchAgentConnection
 
 __all__.append("FetchAgentConnection")
+
+from backend.app.models.quotation_followup import QuotationFollowup
+__all__.append("QuotationFollowup")

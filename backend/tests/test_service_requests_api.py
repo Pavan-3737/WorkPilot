@@ -783,3 +783,178 @@ def test_customer_cannot_decide_appointment_after_request_cancelled(setup):
     )
 
     assert response.status_code == 409
+
+def _create_quoted_linked_request(setup):
+    client = setup["client"]
+    business_id = setup["business"].id
+
+    create_linked_customer(setup)
+
+    created = client.post(
+        f"/api/v1/customer/businesses/{business_id}/requests",
+        json={
+            "title": "Repair washing machine",
+            "description": "Machine is not draining water.",
+        },
+    )
+    assert created.status_code == 201
+    request_id = created.json()["id"]
+
+    reviewed = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "in_review"},
+    )
+    assert reviewed.status_code == 200
+
+    quoted = client.patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={
+            "status": "quoted",
+            "quoted_amount": "1250.00",
+            "quote_currency": "INR",
+            "quote_notes": "Includes inspection and labour.",
+        },
+    )
+    assert quoted.status_code == 200
+
+    return request_id
+
+
+def test_owner_can_create_and_list_quotation_followup_draft(setup):
+    business_id = setup["business"].id
+    request_id = _create_quoted_linked_request(setup)
+
+    created = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+
+    assert created.status_code == 201
+    body = created.json()
+    assert body["status"] == "draft"
+    assert body["recipient_email"] == setup["owner"].email
+    assert body["subject"] == "Following up on your quotation"
+    assert "1250.00" in body["html_body"]
+
+    listed = setup["client"].get(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+    assert listed.json()[0]["id"] == body["id"]
+
+
+def test_followup_draft_requires_linked_verified_customer(setup):
+    business_id = setup["business"].id
+    created = create_test_request(setup["client"], business_id)
+    request_id = created.json()["id"]
+
+    setup["client"].patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={"status": "in_review"},
+    )
+    setup["client"].patch(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}",
+        json={
+            "status": "quoted",
+            "quoted_amount": "500.00",
+            "quote_currency": "INR",
+        },
+    )
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert response.status_code == 409
+
+
+def test_only_owner_can_send_quotation_followup(setup):
+    business_id = setup["business"].id
+    request_id = _create_quoted_linked_request(setup)
+
+    draft = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert draft.status_code == 201
+
+    setup["current_user"]["user"] = setup["manager"]
+    response = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}"
+        f"/followups/{draft.json()['id']}/send"
+    )
+
+    assert response.status_code == 403
+
+
+def test_owner_can_send_followup_only_once(setup, monkeypatch):
+    business_id = setup["business"].id
+    request_id = _create_quoted_linked_request(setup)
+
+    draft = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert draft.status_code == 201
+    followup_id = draft.json()["id"]
+
+    calls = []
+
+    def fake_send_email(to, subject, html):
+        calls.append((to, subject, html))
+        return {"id": "resend-test-message"}
+
+    monkeypatch.setattr(
+        "backend.app.api.service_requests.send_email",
+        fake_send_email,
+    )
+
+    sent = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}"
+        f"/followups/{followup_id}/send"
+    )
+
+    assert sent.status_code == 200
+    assert sent.json()["status"] == "sent"
+    assert sent.json()["provider_message_id"] == "resend-test-message"
+    assert sent.json()["approved_by"] == str(setup["owner"].id)
+    assert len(calls) == 1
+
+    duplicate = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}"
+        f"/followups/{followup_id}/send"
+    )
+    assert duplicate.status_code == 409
+    assert len(calls) == 1
+
+
+def test_failed_followup_email_is_recorded(setup, monkeypatch):
+    business_id = setup["business"].id
+    request_id = _create_quoted_linked_request(setup)
+
+    draft = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert draft.status_code == 201
+    followup_id = draft.json()["id"]
+
+    from backend.app.services.email_service import EmailDeliveryError
+
+    def fake_send_email(to, subject, html):
+        raise EmailDeliveryError("Simulated delivery failure")
+
+    monkeypatch.setattr(
+        "backend.app.api.service_requests.send_email",
+        fake_send_email,
+    )
+
+    response = setup["client"].post(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}"
+        f"/followups/{followup_id}/send"
+    )
+
+    assert response.status_code == 502
+
+    history = setup["client"].get(
+        f"/api/v1/businesses/{business_id}/requests/{request_id}/followups"
+    )
+    assert history.status_code == 200
+    assert history.json()[0]["status"] == "failed"
+    assert history.json()[0]["error_message"] == "Email delivery failed."
