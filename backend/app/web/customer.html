@@ -1050,8 +1050,9 @@ async function loadRequests() {
     let appointments = [];
     try {
       appointments = await api("/api/v1/customer/appointments");
-    } catch (_) {
+    } catch (error) {
       appointments = [];
+      console.error("Customer appointments API failed:", error);
     }
 
     host.replaceChildren();
