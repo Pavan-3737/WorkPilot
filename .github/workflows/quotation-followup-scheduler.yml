@@ -1,0 +1,27 @@
+﻿name: WorkPilot quotation follow-up scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quotation-followup-scheduler
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger WorkPilot scheduler
+        env:
+          SCHEDULER_TOKEN: ${{ secrets.WORKPILOT_SCHEDULER_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 240 \
+            --request POST \
+            --url "https://workpilot-v3.onrender.com/api/v1/internal/quotation-followups/run" \
+            --header "X-WorkPilot-Scheduler-Token: ${SCHEDULER_TOKEN}"
