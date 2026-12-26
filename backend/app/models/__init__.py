@@ -28,3 +28,6 @@ __all__.append("FetchAgentConnection")
 
 from backend.app.models.quotation_followup import QuotationFollowup
 __all__.append("QuotationFollowup")
+
+from backend.app.models.quotation_followup_schedule import QuotationFollowupSchedule
+__all__.append("QuotationFollowupSchedule")

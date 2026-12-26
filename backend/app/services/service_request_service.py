@@ -1,4 +1,5 @@
 ﻿import uuid
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -7,6 +8,7 @@ from sqlalchemy.orm import Session
 from backend.app.models.customer import Customer
 from backend.app.models.service import Service
 from backend.app.models.service_request import ServiceRequest
+from backend.app.models.quotation_followup_schedule import QuotationFollowupSchedule
 from backend.app.schemas.service_request import (
     ServiceRequestCreate,
     ServiceRequestUpdate,
@@ -185,8 +187,22 @@ def update_service_request(
                 f"'{service_request.status}' to '{new_status}'."
             )
 
+    is_new_quote = new_status == "quoted" and service_request.status != "quoted"
+
     for field, value in update_data.items():
         setattr(service_request, field, value)
+
+    if is_new_quote:
+        quoted_at = datetime.now(timezone.utc)
+        service_request.quoted_at = quoted_at
+        db.add(
+            QuotationFollowupSchedule(
+                business_id=business_id,
+                service_request_id=service_request.id,
+                due_at=quoted_at + timedelta(hours=24),
+                status="scheduled",
+            )
+        )
 
     db.commit()
     db.refresh(service_request)

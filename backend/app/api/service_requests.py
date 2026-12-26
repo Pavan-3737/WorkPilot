@@ -22,6 +22,9 @@ from backend.app.schemas.service_request import (
     ServiceRequestUpdate,
 )
 from backend.app.services.email_service import EmailDeliveryError, send_email
+from backend.app.services.quotation_followup_service import (
+    build_quotation_followup_draft,
+)
 from backend.app.services.service_request_service import (
     InvalidRequestReference,
     InvalidRequestStatusTransition,
@@ -323,36 +326,28 @@ def create_quotation_followup(
     db: Session = Depends(get_db),
     membership=Depends(require_business_permission("manage_requests")),
 ):
-    request = _get_followup_request(db, business_id, request_id)
+    request = db.scalar(
+        select(ServiceRequest)
+        .where(
+            ServiceRequest.id == request_id,
+            ServiceRequest.business_id == business_id,
+        )
+        .with_for_update()
+    )
+    if request is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Service request not found.",
+        )
+    if request.status != "quoted":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Follow-ups are only available for active quotations.",
+        )
+
     customer, user = _get_verified_followup_customer(db, request)
 
-    amount = (
-        f"{request.quote_currency} {request.quoted_amount:.2f}"
-        if request.quoted_amount is not None
-        else "the quotation"
-    )
-    notes = html.escape(request.quote_notes or "")
-    safe_title = html.escape(request.title)
-
-    body = (
-        f"<p>Hello {html.escape(customer.full_name)},</p>"
-        f"<p>We are following up on the quotation for "
-        f"<strong>{safe_title}</strong>.</p>"
-        f"<p>Quoted amount: <strong>{html.escape(amount)}</strong></p>"
-        f"{f'<p>{notes}</p>' if notes else ''}"
-        "<p>Please let us know if you have any questions or would like "
-        "to proceed.</p>"
-        "<p>Thank you.</p>"
-    )
-
-    followup = QuotationFollowup(
-        business_id=business_id,
-        service_request_id=request.id,
-        recipient_email=user.email,
-        subject="Following up on your quotation",
-        html_body=body,
-        status="draft",
-    )
+    followup = build_quotation_followup_draft(request, customer, user)
     db.add(followup)
     db.commit()
     db.refresh(followup)
@@ -411,7 +406,25 @@ def approve_and_send_quotation_followup(
             detail="Only the business owner can approve and send follow-ups.",
         )
 
-    request = _get_followup_request(db, business_id, request_id)
+    request = db.scalar(
+        select(ServiceRequest)
+        .where(
+            ServiceRequest.id == request_id,
+            ServiceRequest.business_id == business_id,
+        )
+        .with_for_update()
+    )
+    if request is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Service request not found.",
+        )
+    if request.status != "quoted":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Follow-ups are only available for active quotations.",
+        )
+
     customer, user = _get_verified_followup_customer(db, request)
 
     followup = db.scalar(
