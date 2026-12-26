@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+﻿from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy import text
 
@@ -15,6 +15,7 @@ from backend.app.api.service_requests import customer_router as customer_service
 from backend.app.api.analytics import router as analytics_router
 from backend.app.api.help_chat import router as help_chat_router
 from backend.app.api.fetch_agent import router as fetch_agent_router
+from backend.app.api.quotation_scheduler import router as quotation_scheduler_router
 
 
 settings = get_settings()
@@ -37,6 +38,7 @@ app.include_router(customer_service_requests_router)
 app.include_router(analytics_router)
 app.include_router(help_chat_router)
 app.include_router(fetch_agent_router)
+app.include_router(quotation_scheduler_router)
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)
@@ -98,3 +100,4 @@ def help_chat_javascript():
         Path(__file__).parent / "web" / "help-chat.js",
         media_type="application/javascript",
     )
+
